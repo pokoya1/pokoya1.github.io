@@ -25,6 +25,10 @@
     </div>
 
     <label class="field">
+      <span>プロファイル</span>
+      <select id="profile"></select>
+    </label>
+    <label class="field">
       <span>キャラクター</span>
       <select id="character"></select>
     </label>
@@ -43,6 +47,14 @@
   <section class="card">
     <h2>表情・ポーズ・服装・構図・背景</h2>
     <div id="selects"></div>
+    <label class="field">
+      <span>表情の強さ</span>
+      <select id="intensity"></select>
+    </label>
+    <label class="field">
+      <span>カスタム追加（自由記述・英語／日本語可、構図の末尾に足されます）</span>
+      <input type="text" id="customAdd" placeholder="例：holding a small rocket, cherry blossom petals">
+    </label>
     <label class="switch"><input type="checkbox" id="bokeh" checked><span>背景ぼかし</span></label>
     <label class="switch"><input type="checkbox" id="noText" checked><span>文字・透かし除去（no text 等）</span></label>
     <label class="switch"><input type="checkbox" id="noSnow"><span>雪モチーフ禁止</span></label>
@@ -54,6 +66,23 @@
   </section>
 
   <section class="card">
+    <h2>組み合わせプリセット（この端末に保存）</h2>
+    <label class="field"><span>プリセット名</span><input type="text" id="presetName" placeholder="例：note扉絵の定番"></label>
+    <div class="actions">
+      <button id="presetSave" type="button">保存する</button>
+    </div>
+    <label class="field" style="margin-top:12px"><span>保存済みプリセット</span><select id="presetList"></select></label>
+    <div class="actions">
+      <button id="presetLoad" type="button" class="primary">読み込む</button>
+      <button id="presetDelete" type="button">削除</button>
+    </div>
+    <div class="actions">
+      <button id="presetExport" type="button">JSONで書き出す</button>
+      <label class="importLabel">JSONを取り込む<input type="file" id="presetImportFile" accept="application/json,.json" hidden></label>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>生成プロンプト（直接編集もできます）</h2>
     <textarea id="preview" rows="14" aria-label="生成プロンプト"></textarea>
     <div class="actions">
@@ -61,6 +90,11 @@
       <button id="resetBtn" type="button">リセット</button>
     </div>
     <p class="note">選択を変えるとプレビューは再合成されます。コピー先のAIに、参照画像と一緒に貼ってください。</p>
+  </section>
+
+  <section class="card">
+    <h2>コピー履歴（最新10件・タップで復元）</h2>
+    <div id="historyList"></div>
   </section>
 </main>
 
