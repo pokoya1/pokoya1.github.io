@@ -35,10 +35,15 @@ function buildPrompt(data, state) {
 
   /* [Scene & Composition] : 距離→角度→表情→ポーズ→仕草→服装→背景→ぼかし→アスペクト比 */
   var scene = [];
-  ['distances', 'angles', 'expressions', 'poses', 'gestures'].forEach(function (cat) {
+  ['distances', 'angles', 'poses', 'gestures'].forEach(function (cat) {
     var t = pickText(sel(cat), ai);
     if (t) scene.push(t);
   });
+  var expText = pickText(sel('expressions'), ai);
+  if (expText) {
+    var inten = findItem(data.intensity, state.intensity) || { prefix: '' };
+    scene.splice(2, 0, (inten.prefix || '') + expText);
+  }
   if (outfit) {
     if (!(state.useReference && !outfitChanged)) {
       var ot = pickText(outfit, ai);
@@ -54,6 +59,8 @@ function buildPrompt(data, state) {
   }
   var ar = pickText(sel('aspectRatios'), ai);
   if (ar) scene.push(ar);
+  var customAdd = (state.customAdd || '').trim();
+  if (customAdd) scene.push(customAdd);
 
   var out = [];
   out.push('[Character]');
@@ -93,8 +100,11 @@ if (typeof document !== 'undefined') {
     function c(id) { var el = $(id); return el ? el.checked : false; }
     return {
       ai: (document.querySelector('input[name="ai"]:checked') || {}).value || 'gemini',
+      profile: v('profile'),
       character: v('character'),
       useReference: c('useReference'),
+      intensity: v('intensity'),
+      customAdd: v('customAdd'),
       expressions: v('expressions'), poses: v('poses'), gestures: v('gestures'), outfits: v('outfits'),
       angles: v('angles'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
@@ -112,9 +122,20 @@ if (typeof document !== 'undefined') {
     wrap.className = 'field';
     var span = document.createElement('span'); span.textContent = labelText;
     var select = document.createElement('select'); select.id = cat;
-    (DATA.categories[cat].items || []).forEach(function (item) {
-      var o = document.createElement('option'); o.value = item.id; o.textContent = item.label; select.appendChild(o);
-    });
+    var catData = DATA.categories[cat];
+    if (catData.groups) {
+      catData.groups.forEach(function (gLabel) {
+        var grp = document.createElement('optgroup'); grp.label = gLabel;
+        (catData.items || []).filter(function (i) { return i.group === gLabel; }).forEach(function (item) {
+          var o = document.createElement('option'); o.value = item.id; o.textContent = item.label; grp.appendChild(o);
+        });
+        if (grp.children.length) select.appendChild(grp);
+      });
+    } else {
+      (catData.items || []).forEach(function (item) {
+        var o = document.createElement('option'); o.value = item.id; o.textContent = item.label; select.appendChild(o);
+      });
+    }
     select.addEventListener('change', function () { manualEdit = false; refresh(); });
     wrap.appendChild(span); wrap.appendChild(select);
     $('selects').appendChild(wrap);
@@ -140,6 +161,93 @@ if (typeof document !== 'undefined') {
 
     Object.keys(data.categories).forEach(function (cat) { addSelect(cat, data.categories[cat].label || cat); });
 
+    var profSel = $('profile');
+    (data.profiles || []).forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; profSel.appendChild(o);
+    });
+    profSel.addEventListener('change', function () {
+      var p = findItem(data.profiles, profSel.value);
+      if (p) { setValLater('character', p.character); $('useReference').checked = !!p.useReference; var ch = findItem(data.characters, p.character); if (ch && ch.note) $('charNote').textContent = ch.note; }
+      manualEdit = false; refresh();
+    });
+    var intenSel = $('intensity');
+    (data.intensity || []).forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; intenSel.appendChild(o);
+    });
+    intenSel.value = 'normal';
+    intenSel.addEventListener('change', function () { manualEdit = false; refresh(); });
+    $('customAdd').addEventListener('input', function () { manualEdit = false; refresh(); });
+    function setValLater(id, val) { var el = $(id); if (el && val) el.value = val; }
+
+    /* プリセット保存（localStorage） */
+    var PKEY = 'pb_presets_v1', HKEY = 'pb_history_v1';
+    function loadPresets() { try { return JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { return {}; } }
+    function renderPresets() {
+      var sel = $('presetList'); sel.innerHTML = '';
+      Object.keys(loadPresets()).forEach(function (name) {
+        var o = document.createElement('option'); o.value = name; o.textContent = name; sel.appendChild(o);
+      });
+    }
+    $('presetSave').addEventListener('click', function () {
+      var name = $('presetName').value.trim(); if (!name) { toast('プリセット名を入れてください'); return; }
+      var all = loadPresets(); all[name] = currentState();
+      try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
+      renderPresets(); toast('保存しました');
+    });
+    function applyState(s) {
+      if (!s) return;
+      setValLater('profile', s.profile); setValLater('character', s.character);
+      ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setValLater(cat, s[cat]); });
+      setValLater('intensity', s.intensity);
+      $('useReference').checked = !!s.useReference; $('bokeh').checked = !!s.bokeh; $('noText').checked = !!s.noText; $('noSnow').checked = !!s.noSnow;
+      $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
+      if (s.ai) { var r = document.querySelector('input[name="ai"][value="' + s.ai + '"]'); if (r) r.checked = true; }
+      manualEdit = false; refresh();
+    }
+    $('presetLoad').addEventListener('click', function () {
+      var name = $('presetList').value; if (!name) { toast('プリセットがありません'); return; }
+      applyState(loadPresets()[name]); toast('読み込みました');
+    });
+    $('presetDelete').addEventListener('click', function () {
+      var name = $('presetList').value; if (!name) return;
+      var all = loadPresets(); delete all[name];
+      try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (e) {}
+      renderPresets(); toast('削除しました');
+    });
+    $('presetExport').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(loadPresets(), null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'prompt-builder-presets.json'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+    $('presetImportFile').addEventListener('change', function () {
+      var f = $('presetImportFile').files[0]; if (!f) return;
+      f.text().then(function (t) {
+        try { var obj = JSON.parse(t); var all = loadPresets(); Object.keys(obj).forEach(function (k) { all[k] = obj[k]; }); localStorage.setItem(PKEY, JSON.stringify(all)); renderPresets(); toast('取り込みました'); }
+        catch (e) { toast('取り込めませんでした'); }
+      });
+    });
+    renderPresets();
+
+    /* コピー履歴 */
+    function renderHistory() {
+      var box = $('historyList'); box.innerHTML = '';
+      var hist = []; try { hist = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) {}
+      hist.forEach(function (h) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'histItem';
+        b.textContent = new Date(h.ts).toLocaleString() + '｜' + h.text.split('\n').slice(0, 3).join(' ').slice(0, 80) + '…';
+        b.addEventListener('click', function () { manualEdit = true; $('preview').value = h.text; });
+        box.appendChild(b);
+      });
+      if (!hist.length) { var p = document.createElement('p'); p.className = 'note'; p.textContent = 'まだ履歴はありません（コピーすると残ります）'; box.appendChild(p); }
+    }
+    window.__pbRecordHistory = function (text) {
+      var hist = []; try { hist = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (e) {}
+      hist.unshift({ ts: Date.now(), text: text }); hist = hist.slice(0, 10);
+      try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) {}
+      renderHistory();
+    };
+    renderHistory();
+
     var d = data.defaults || {};
     function setVal(id, val) { var el = $(id); if (el && val) el.value = val; }
     function setChk(id, val) { var el = $(id); if (el && typeof val === 'boolean') el.checked = val; }
@@ -159,7 +267,7 @@ if (typeof document !== 'undefined') {
 
     $('copyBtn').addEventListener('click', function () {
       var text = $('preview').value;
-      function done() { toast('コピーしました'); }
+      function done() { toast('コピーしました'); if (window.__pbRecordHistory) window.__pbRecordHistory(text); }
       function fallback() {
         $('preview').select();
         try { document.execCommand('copy'); done(); } catch (e) { toast('コピーできませんでした。長押しで選択してください'); }
@@ -178,6 +286,7 @@ if (typeof document !== 'undefined') {
       ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, def[cat]); });
       setChk('useReference', def.useReference); setChk('bokeh', def.bokeh); setChk('noText', def.noText); setChk('noSnow', def.noSnow);
       $('theme').value = def.theme || '';
+      $('customAdd').value = ''; $('intensity').value = 'normal';
       $('cornerIconToggle').checked = false; $('cornerIcon').hidden = true;
       if (def.ai) { var r = document.querySelector('input[name="ai"][value="' + def.ai + '"]'); if (r) r.checked = true; }
     }
