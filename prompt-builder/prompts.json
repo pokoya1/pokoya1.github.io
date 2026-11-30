@@ -156,66 +156,157 @@
    "label": "カメラ距離"
   },
   "expressions": {
+   "groups": [
+    "喜",
+    "怒",
+    "哀",
+    "楽",
+    "基本・その他"
+   ],
    "items": [
     {
      "common": "gentle smile, warm expression, relaxed eyes",
+     "group": "喜",
      "id": "exp_smile_gentle",
      "label": "穏やかな笑顔"
     },
     {
      "common": "big bright smile, joyful expression, sparkling eyes",
+     "group": "喜",
      "id": "exp_smile_big",
      "label": "満面の笑み"
     },
     {
      "common": "shy smile, slight blush, embarrassed expression",
+     "group": "喜",
      "id": "exp_smile_shy",
      "label": "照れ笑い"
     },
     {
-     "common": "surprised expression, wide eyes, open mouth",
-     "id": "exp_surprised",
-     "label": "驚き"
-    },
-    {
-     "common": "troubled expression, furrowed eyebrows, awkward smile",
-     "id": "exp_troubled",
-     "label": "困り顔"
-    },
-    {
-     "common": "serious expression, earnest look, calm and determined eyes",
-     "id": "exp_serious",
-     "label": "真剣"
-    },
-    {
-     "common": "sharp confident expression, cool determined look, dramatic posed expression",
-     "id": "exp_kime",
-     "label": "キリッ（キメ顔）"
-    },
-    {
-     "common": "thinking expression, looking slightly upward, pensive",
-     "id": "exp_thinking",
-     "label": "考え中"
-    },
-    {
-     "common": "deeply concentrated expression, focused eyes, slight frown of concentration",
-     "id": "exp_focus",
-     "label": "集中"
-    },
-    {
      "common": "playful wink, one eye closed, cheerful smile",
+     "group": "喜",
      "id": "exp_wink",
      "label": "ウィンク"
     },
     {
+     "common": "closed-eye smile, happy smiling eyes, sweet cheerful expression",
+     "group": "喜",
+     "id": "exp_nikkori",
+     "label": "にっこり"
+    },
+    {
+     "common": "laughing out loud, open-mouth laugh, very joyful expression",
+     "group": "喜",
+     "id": "exp_laugh",
+     "label": "大笑い"
+    },
+    {
      "common": "half-lidded eyes, deadpan expression, unimpressed look",
+     "group": "怒",
      "id": "exp_deadpan",
      "label": "ジト目"
     },
     {
      "common": "pouting, slightly angry expression, puffed cheeks",
+     "group": "怒",
      "id": "exp_pout",
      "label": "少し怒り"
+    },
+    {
+     "common": "angry expression, glaring eyes, furrowed brows",
+     "group": "怒",
+     "id": "exp_angry",
+     "label": "本気で怒る"
+    },
+    {
+     "common": "exasperated look, sighing, fed-up expression",
+     "group": "怒",
+     "id": "exp_exasperated",
+     "label": "呆れ"
+    },
+    {
+     "common": "troubled expression, furrowed eyebrows, awkward smile",
+     "group": "哀",
+     "id": "exp_troubled",
+     "label": "困り顔"
+    },
+    {
+     "common": "sad expression, downturned eyes, small frown",
+     "group": "哀",
+     "id": "exp_sad",
+     "label": "悲しい"
+    },
+    {
+     "common": "about to cry, watery eyes, trembling lips",
+     "group": "哀",
+     "id": "exp_tearful",
+     "label": "泣きそう"
+    },
+    {
+     "common": "crying, tears streaming down cheeks, emotional expression",
+     "group": "哀",
+     "id": "exp_crying",
+     "label": "涙"
+    },
+    {
+     "common": "dejected look, gloomy expression, slumped posture",
+     "group": "哀",
+     "id": "exp_dejected",
+     "label": "落ち込む"
+    },
+    {
+     "common": "excited expression, sparkling eyes, eager smile",
+     "group": "楽",
+     "id": "exp_excited",
+     "label": "ワクワク"
+    },
+    {
+     "common": "relaxed laid-back expression, calm content smile",
+     "group": "楽",
+     "id": "exp_relaxed",
+     "label": "のんびり"
+    },
+    {
+     "common": "sleepy expression, droopy eyes, small yawn",
+     "group": "楽",
+     "id": "exp_sleepy",
+     "label": "眠い"
+    },
+    {
+     "common": "surprised expression, wide eyes, open mouth",
+     "group": "基本・その他",
+     "id": "exp_surprised",
+     "label": "驚き"
+    },
+    {
+     "common": "serious expression, earnest look, calm and determined eyes",
+     "group": "基本・その他",
+     "id": "exp_serious",
+     "label": "真剣"
+    },
+    {
+     "common": "sharp confident expression, cool determined look, dramatic posed expression",
+     "group": "基本・その他",
+     "id": "exp_kime",
+     "label": "キリッ（キメ顔）"
+    },
+    {
+     "common": "thinking expression, looking slightly upward, pensive",
+     "group": "基本・その他",
+     "id": "exp_thinking",
+     "label": "考え中"
+    },
+    {
+     "common": "deeply concentrated expression, focused eyes, slight frown of concentration",
+     "group": "基本・その他",
+     "id": "exp_focus",
+     "label": "集中"
+    },
+    {
+     "common": "neutral expression, calm face, relaxed gaze",
+     "group": "基本・その他",
+     "id": "exp_neutral",
+     "label": "通常"
     }
    ],
    "label": "表情"
@@ -423,6 +514,23 @@
   "theme": "",
   "useReference": true
  },
+ "intensity": [
+  {
+   "id": "soft",
+   "label": "ほんのり",
+   "prefix": "slightly "
+  },
+  {
+   "id": "normal",
+   "label": "普通",
+   "prefix": ""
+  },
+  {
+   "id": "strong",
+   "label": "強め",
+   "prefix": "very "
+  }
+ ],
  "options": {
   "bokeh": {
    "common": "shallow depth of field, soft bokeh background",
@@ -437,11 +545,25 @@
    "label": "文字・透かし除去"
   }
  },
+ "profiles": [
+  {
+   "character": "pon",
+   "id": "ponchan",
+   "label": "ポーンちゃん（私用）",
+   "useReference": true
+  },
+  {
+   "character": "generic",
+   "id": "general",
+   "label": "汎用（他ユーザー向け）",
+   "useReference": true
+  }
+ ],
  "referenceAnchors": {
   "common": "Keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image. Change only the expression, pose, and outfit as specified below.",
   "gptOutfitChange": "If the outfit is specified, change the outfit from the reference image to the specified outfit below.",
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "1.1.0"
+ "version": "2.0.0"
 }
