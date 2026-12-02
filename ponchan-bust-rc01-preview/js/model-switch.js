@@ -56,6 +56,7 @@
   }
 
   function toRc01() {
+    if (window.pawnDevModes) window.pawnDevModes.stopAll();
     if (mode === 'rc01' || recordingGuard()) return;
     mode = 'rc01';
     const stopBtn = $('stop'); if (stopBtn) stopBtn.click();
@@ -73,6 +74,7 @@
   }
 
   function toBust() {
+    if (window.pawnDevModes) window.pawnDevModes.stopAll();
     if (mode === 'bust' || recordingGuard()) return;
     mode = 'bust';
     if (frame) { frame.remove(); frame = null; }
