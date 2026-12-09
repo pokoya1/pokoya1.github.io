@@ -15,7 +15,12 @@ h2{font-size:1rem;margin:0 0 12px;color:var(--accent)}
 .ai-tabs input:focus-visible+span{outline:2px solid var(--accent2);outline-offset:2px}
 .field{display:block;margin-bottom:12px}
 .field span{display:block;font-size:.85rem;font-weight:600;margin-bottom:5px}
-select,textarea,input[type="text"]{width:100%;font:inherit;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fffdfa;color:var(--text)}
+select,textarea,input[type="text"]{width:100%;font:inherit;font-size:16px;min-height:44px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fffdfa;color:var(--text)}
+select:disabled{opacity:.45;background:#f3ece4}
+button{min-height:44px}
+.guide{background:#fdf3e3;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:.9rem;font-weight:600;margin:4px 0 12px;overflow-wrap:anywhere}
+.note.warn{color:#a33c00;font-weight:600}
+#compositePanel{border-top:1px dashed var(--border);margin-top:10px;padding-top:12px}
 .importLabel{flex:1;text-align:center;font-weight:700;padding:13px;border-radius:11px;border:1.5px solid var(--border);background:#fff;cursor:pointer}
 .histItem{display:block;width:100%;text-align:left;font-weight:400;font-size:.84rem;margin-bottom:8px;padding:10px 12px}
 textarea{resize:vertical}
