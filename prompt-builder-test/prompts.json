@@ -500,66 +500,56 @@
  "composite": {
   "assetALayout": [
    {
-    "common": "placed as a clean semi-transparent floating UI card in the upper-left area, keeping all charts, numbers, and text sharp and legible",
-    "id": "asset_card_tl",
-    "label": "左上にカードUIとして大きく配置"
-   },
-   {
-    "common": "placed as a clean semi-transparent floating UI card in the upper-right area, keeping all charts, numbers, and text sharp and legible",
-    "id": "asset_card_tr",
-    "label": "右上にカードUIとして大きく配置"
-   },
-   {
-    "common": "displayed naturally on the screen of a tablet placed on the desk in front of the character",
-    "id": "asset_tablet",
-    "label": "机上のタブレット画面内に表示"
-   },
-   {
-    "common": "displayed naturally on a computer monitor screen in the scene",
-    "id": "asset_monitor",
-    "label": "PCモニター画面内に表示"
-   },
-   {
     "common": "",
     "id": "asset_none",
-    "label": "素材a（グラフ等）は添付しない"
+    "label": "添付しない"
+   },
+   {
+    "common": "placed cleanly as a distinct overlay/card while keeping its details and legibility intact",
+    "id": "asset_overlay",
+    "label": "独立した枠・UIとして見やすく配置"
+   },
+   {
+    "common": "integrated naturally into the scene",
+    "id": "asset_inline",
+    "label": "シーン内になじませて配置"
+   },
+   {
+    "common": "placed according to the additional note below",
+    "id": "asset_custom",
+    "label": "配置は補足欄で指定"
    }
   ],
   "bgRole": [
    {
-    "common": "as the scenery visible outside the window",
-    "id": "bg_img_window",
-    "label": "窓の外の風景として使用"
-   },
-   {
-    "common": "as the full background behind the character",
-    "id": "bg_img_full",
-    "label": "画面全体の背景として使用"
-   },
-   {
     "common": "",
     "id": "bg_img_none",
-    "label": "背景画像は添付しない（通常の背景設定を使用）"
+    "label": "添付しない（通常の背景設定を使用）"
+   },
+   {
+    "common": "as the background of the scene",
+    "id": "bg_img_use",
+    "label": "背景画像として使用する"
    }
   ],
   "bgStyle": [
    {
-    "common": "preserve the exact photorealistic style and details of this background image without converting it into anime style",
-    "id": "bg_style_keep_photo",
-    "label": "実写の質感・画風をそのまま維持"
-   },
-   {
-    "common": "preserve the original art style and details of this background image",
+    "common": "preserve the original art style, texture, and details of this background image",
     "id": "bg_style_keep",
-    "label": "元画像の画風をそのまま維持"
+    "label": "元画像の画風・質感を維持"
    },
    {
-    "common": "blend subtly into the anime illustration style while keeping the layout",
+    "common": "blend naturally into the character's art style while keeping the layout",
     "id": "bg_style_blend",
-    "label": "キャラに合わせてアニメ調になじませる"
+    "label": "キャラの画風になじませる"
    }
   ],
   "charPosition": [
+   {
+    "common": "",
+    "id": "pos_none",
+    "label": "指定なし（おまかせ）"
+   },
    {
     "common": "positioned on the left side of the frame",
     "id": "pos_left",
@@ -578,19 +568,24 @@
   ],
   "textPosition": [
    {
-    "common": "placed neatly inside a readable white/semi-transparent card directly below the chart/material image",
-    "id": "text_below_asset",
-    "label": "素材aの下にカード表示"
+    "common": "",
+    "id": "text_none",
+    "label": "指定なし（おまかせ）"
    },
    {
-    "common": "placed cleanly inside a readable caption panel at the bottom of the image",
-    "id": "text_bottom_banner",
-    "label": "画面下部にキャプション表示"
+    "common": "placed neatly inside a readable card/panel",
+    "id": "text_card",
+    "label": "枠・カード内に読みやすく配置"
    },
    {
-    "common": "displayed cleanly alongside the chart inside the device screen",
-    "id": "text_inside_device",
-    "label": "タブレット・画面内に併記"
+    "common": "placed cleanly at the bottom of the image",
+    "id": "text_bottom",
+    "label": "画面下部に配置"
+   },
+   {
+    "common": "",
+    "id": "text_custom",
+    "label": "配置は自由記述で指定"
    }
   ]
  },
@@ -662,5 +657,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.1.0"
+ "version": "2.2.0"
 }
