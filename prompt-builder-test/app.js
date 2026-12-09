@@ -87,20 +87,22 @@ function buildPrompt(data, state) {
   var out = [];
   if (comp) {
     out.push('[Multi-Image Composition]');
-    out.push('Combine the attached images into a single cohesive illustration according to the following layer instructions:');
-    out.push('- Image ' + charNo + ' (Character): Keep the exact same character\'s face, hairstyle, hair ornaments, and anime art style from Image ' + charNo + (cPos && pickText(cPos, ai) ? ', ' + pickText(cPos, ai) : '') + '.');
+    out.push('Combine the attached images into a single cohesive illustration according to the following instructions:');
+    out.push('- Image ' + charNo + ' (Character): Keep the exact same character\'s face, hairstyle, and art style from Image ' + charNo + (cPos && pickText(cPos, ai) ? ', ' + pickText(cPos, ai) : '') + '.');
     if (bgUsed) {
-      out.push('- Image ' + bgNo + ' (Background): Use Image ' + bgNo + ' ' + pickText(bgRole, ai) + '.' + (bgStyle && pickText(bgStyle, ai) ? ' ' + pickText(bgStyle, ai) + '.' : ''));
+      var bNote = (state.bgNote || '').trim();
+      out.push('- Image ' + bgNo + ' (Background): Use Image ' + bgNo + ' ' + pickText(bgRole, ai) + '.' + (bgStyle && pickText(bgStyle, ai) ? ' ' + pickText(bgStyle, ai) + '.' : '') + (bNote ? ' Note: ' + bNote : ''));
     }
     if (assetUsed) {
       var aNote = (state.assetNote || '').trim();
-      out.push('- Image ' + assetNo + ' (Material / Chart): Use Image ' + assetNo + ', ' + pickText(assetA, ai) + '.' + (aNote ? ' Note: ' + aNote : ''));
+      out.push('- Image ' + assetNo + ' (Additional Material): Use Image ' + assetNo + ', ' + pickText(assetA, ai) + '.' + (aNote ? ' Note: ' + aNote : ''));
     }
     if (textB) {
-      out.push('- Overlay Text: Render the following Japanese text clearly and accurately without typos, ' + (textPos ? pickText(textPos, ai) : '') + ':');
+      var tp = textPos ? pickText(textPos, ai) : '';
+      out.push('- Overlay Text: Render the following text clearly and accurately without typos' + (tp ? ', ' + tp : '') + ':');
       out.push('「' + textB + '」');
     }
-    out.push('- Overall Integration: Match lighting, shadows, and color tone naturally across the scene while preserving the specified styles.');
+    out.push('- Overall Integration: Match lighting, shadows, and color tone naturally across the image while preserving the specified styles.');
     out.push('');
   }
   out.push('[Character]');
@@ -154,7 +156,7 @@ if (typeof document !== 'undefined') {
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
       theme: v('theme'),
       compositeMode: c('compositeMode'),
-      charPosition: v('charPosition'), bgRole: v('bgRole'), bgStyle: v('bgStyle'),
+      charPosition: v('charPosition'), bgRole: v('bgRole'), bgStyle: v('bgStyle'), bgNote: v('bgNote'),
       assetALayout: v('assetALayout'), assetNote: v('assetNote'),
       textPosition: v('textPosition'), textB: v('textB')
     };
@@ -251,7 +253,7 @@ if (typeof document !== 'undefined') {
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
       $('compositeMode').checked = !!s.compositeMode;
       ['charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { setValLater(id, s[id]); });
-      $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || '';
+      $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || ''; $('bgNote').value = s.bgNote || '';
       if (window.__pbSyncComposite) window.__pbSyncComposite();
       if (s.ai) { var r = document.querySelector('input[name="ai"][value="' + s.ai + '"]'); if (r) r.checked = true; }
       manualEdit = false; refresh();
@@ -326,20 +328,22 @@ if (typeof document !== 'undefined') {
       var bgUsedNow = !!nums.bg, assetUsedNow = !!nums.asset;
       var bgSel = $('backgrounds'); if (bgSel) bgSel.disabled = on && bgUsedNow;
       $('bgStyleField').hidden = !bgUsedNow;
+      $('bgNoteField').hidden = !bgUsedNow;
       $('assetNoteField').hidden = !assetUsedNow;
+      $('textPosition').disabled = !$('textB').value.trim();
       $('textBNote').hidden = !$('textB').value.trim();
       var aiNow = (document.querySelector('input[name="ai"]:checked') || {}).value || 'gemini';
       $('museCompositeNote').hidden = !(on && aiNow === 'muse');
       var parts = ['1枚目：キャラクター画像'];
       if (bgUsedNow) parts.push(nums.bg + '枚目：背景画像');
-      if (assetUsedNow) parts.push(nums.asset + '枚目：素材a（グラフ・画像）');
+      if (assetUsedNow) parts.push(nums.asset + '枚目：追加画像素材');
       $('attachGuide').textContent = 'AIチャットへの添付順 → ' + parts.join(' → ');
     }
     window.__pbSyncComposite = syncCompositeUI;
     ['compositeMode','charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) {
       $(id).addEventListener('change', function () { manualEdit = false; syncCompositeUI(); refresh(); });
     });
-    ['assetNote','textB'].forEach(function (id) {
+    ['assetNote','textB','bgNote'].forEach(function (id) {
       $(id).addEventListener('input', function () { manualEdit = false; syncCompositeUI(); refresh(); });
     });
     $('useReference').addEventListener('change', function () {
@@ -390,7 +394,7 @@ if (typeof document !== 'undefined') {
       $('customAdd').value = ''; $('intensity').value = 'normal';
       $('compositeMode').checked = false;
       ['charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
-      $('assetNote').value = ''; $('textB').value = '';
+      $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = '';
       var bgSel2 = $('backgrounds'); if (bgSel2) bgSel2.disabled = false;
       if (window.__pbSyncComposite) window.__pbSyncComposite();
       $('cornerIconToggle').checked = false; $('cornerIcon').hidden = true;
