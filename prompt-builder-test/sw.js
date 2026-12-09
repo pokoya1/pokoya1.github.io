@@ -3,7 +3,7 @@
    - fetch は自アプリ scope 内の同一オリジン GET に限定する
    - prompts.json は Network First（オフライン時はキャッシュフォールバック）
    - 欠損した JS / JSON / CSS を HTML で返さない */
-const CACHE = 'prompt-builder-v4';
+const CACHE = 'prompt-builder-v5';
 const PREFIX = 'prompt-builder-';
 const STATIC_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json'];
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
