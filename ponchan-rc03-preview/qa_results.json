@@ -1,0 +1,24 @@
+{
+  "date_jst": "2026-12-09",
+  "source": "preview_RC01.html (2026-12-02)",
+  "source_sha256": "2b7195e74d7042d1c82e9f3746d2049062cf9415e6fb46925fa162beeca6c856",
+  "results": {
+    "unique_png": 139,
+    "png_sha256_exact_match_to_source": true,
+    "js_syntax": "PASS",
+    "scene_samples_at_30fps_including_endpoints": 901,
+    "geometry_pose_checks": 2176,
+    "neck_row_monotonic": "PASS",
+    "neck_attachment_points": "PASS",
+    "deterministic_scene": "PASS",
+    "neutral_transform_identity": "PASS",
+    "neutral_draw_command_restoration": "PASS",
+    "renderer_mock_draw_calls": "PASS",
+    "ui_mock_lifecycle": "PASS",
+    "ui_mock_single_raf": "PASS",
+    "ui_mock_play_pause_seek_reset": "PASS",
+    "offline_review_video": {"duration_seconds":30,"frames":720,"fps":24,"width":520,"height":590,"codec":"h264","silent":true,"backend":"Pillow replay of JS Canvas draw commands, not browser recording"},
+    "visual_review": "Offline stills at neutral, -4deg, +4deg, nod, combined pose, scene sample reviewed. Existing neck/collar art still visible; exact browser appearance and user aesthetic approval pending."
+  },
+  "not_verified": ["actual browser execution (local Chrome binary unavailable; remote local HTTP connection refused)", "physical iPhone playback and controls", "browser Canvas pixel equivalence", "real-time FPS and long run", "Muse integration", "live recording feature"]
+}
