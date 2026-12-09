@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b5651d">
+<title>キャラクター画像生成プロンプトビルダー</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>">
+</head>
+<body>
+<header>
+  <h1>⭐ キャラクター画像生成<br>プロンプトビルダー</h1>
+  <p class="sub">選ぶだけで、Gemini / GPT / Muse 向けの英語プロンプトを合成します</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>出力先AI</h2>
+    <div class="ai-tabs" role="radiogroup" aria-label="出力先AI">
+      <label><input type="radio" name="ai" value="gemini" checked><span>Gemini</span></label>
+      <label><input type="radio" name="ai" value="gpt"><span>GPT</span></label>
+      <label><input type="radio" name="ai" value="muse"><span>Muse</span></label>
+    </div>
+
+    <label class="field">
+      <span>プロファイル</span>
+      <select id="profile"></select>
+    </label>
+    <label class="field">
+      <span>キャラクター</span>
+      <select id="character"></select>
+    </label>
+    <p id="charNote" class="note"></p>
+
+    <label class="switch">
+      <input type="checkbox" id="useReference" checked>
+      <span>参照画像を添付して使う（顔・髪型・画風を維持）</span>
+    </label>
+    <label class="switch">
+      <input type="checkbox" id="cornerIconToggle">
+      <span>左下のアイコンを表示</span>
+    </label>
+
+    <label class="switch">
+      <input type="checkbox" id="compositeMode">
+      <span>複数素材の画像合成モード（キャラ＋背景＋素材a＋テキスト）</span>
+    </label>
+    <div id="compositePanel" hidden>
+      <p id="attachGuide" class="guide"></p>
+      <label class="field">
+        <span>1. キャラクターの配置位置</span>
+        <select id="charPosition"></select>
+      </label>
+      <label class="field">
+        <span>2. 背景画像の扱い</span>
+        <select id="bgRole"></select>
+      </label>
+      <label class="field" id="bgStyleField">
+        <span>背景画像の画風処理</span>
+        <select id="bgStyle"></select>
+      </label>
+      <label class="field">
+        <span>3. 素材a（グラフ・画像）の配置</span>
+        <select id="assetALayout"></select>
+      </label>
+      <label class="field" id="assetNoteField">
+        <span>素材aの補足（任意）</span>
+        <input type="text" id="assetNote" placeholder="例：数値やグラフ形状を正確に維持">
+      </label>
+      <label class="field">
+        <span>4. 素材b（テキスト）の配置</span>
+        <select id="textPosition"></select>
+      </label>
+      <label class="field">
+        <span>素材b（画像内に表示するテキスト・任意）</span>
+        <textarea id="textB" rows="2" placeholder="例：SNS投稿文など、画像内にそのまま描画したい文章"></textarea>
+      </label>
+      <p id="textBNote" class="note" hidden>※テキスト入力があるため、[Constraints] から「no text」は自動で外れます。</p>
+      <p id="museCompositeNote" class="note warn" hidden>※複数画像の同時合成・日本語テキスト描画は Gemini / GPT 推奨</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>表情・ポーズ・服装・構図・背景</h2>
+    <div id="selects"></div>
+    <label class="field">
+      <span>表情の強さ</span>
+      <select id="intensity"></select>
+    </label>
+    <label class="field">
+      <span>カスタム追加（自由記述・英語／日本語可、構図の末尾に足されます）</span>
+      <input type="text" id="customAdd" placeholder="例：holding a small rocket, cherry blossom petals">
+    </label>
+    <label class="switch"><input type="checkbox" id="bokeh" checked><span>背景ぼかし</span></label>
+    <label class="switch"><input type="checkbox" id="noText" checked><span>文字・透かし除去（no text 等）</span></label>
+    <label class="switch"><input type="checkbox" id="noSnow"><span>雪モチーフ禁止</span></label>
+  </section>
+
+  <section class="card">
+    <h2>テーマ・コンテンツ指示（日本語のまま出力）</h2>
+    <textarea id="theme" rows="3" placeholder="例：記事の扉絵。野球の魅力を楽しく伝える雰囲気"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>組み合わせプリセット（この端末に保存）</h2>
+    <label class="field"><span>プリセット名</span><input type="text" id="presetName" placeholder="例：note扉絵の定番"></label>
+    <div class="actions">
+      <button id="presetSave" type="button">保存する</button>
+    </div>
+    <label class="field" style="margin-top:12px"><span>保存済みプリセット</span><select id="presetList"></select></label>
+    <div class="actions">
+      <button id="presetLoad" type="button" class="primary">読み込む</button>
+      <button id="presetDelete" type="button">削除</button>
+    </div>
+    <div class="actions">
+      <button id="presetExport" type="button">JSONで書き出す</button>
+      <label class="importLabel">JSONを取り込む<input type="file" id="presetImportFile" accept="application/json,.json" hidden></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>生成プロンプト（直接編集もできます）</h2>
+    <textarea id="preview" rows="14" aria-label="生成プロンプト"></textarea>
+    <div class="actions">
+      <button id="copyBtn" type="button" class="primary">📋 コピーする</button>
+      <button id="resetBtn" type="button">リセット</button>
+    </div>
+    <p class="note">選択を変えるとプレビューは再合成されます。コピー先のAIに、参照画像と一緒に貼ってください。</p>
+  </section>
+
+  <section class="card">
+    <h2>コピー履歴（最新10件・タップで復元）</h2>
+    <div id="historyList"></div>
+  </section>
+</main>
+
+<footer><p>完全オフライン動作 ・ データは prompts.json で編集できます</p></footer>
+<div id="cornerIcon" hidden aria-hidden="true">⭐</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="./app.js"></script>
+</body>
+</html>
