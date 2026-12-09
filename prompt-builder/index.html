@@ -42,6 +42,48 @@
       <input type="checkbox" id="cornerIconToggle">
       <span>左下のアイコンを表示</span>
     </label>
+
+    <label class="switch">
+      <input type="checkbox" id="compositeMode">
+      <span>複数素材の画像合成モード（キャラ＋背景＋追加素材＋テキスト）</span>
+    </label>
+    <div id="compositePanel" hidden>
+      <p id="attachGuide" class="guide"></p>
+      <label class="field">
+        <span>1. キャラクターの配置位置</span>
+        <select id="charPosition"></select>
+      </label>
+      <label class="field">
+        <span>2. 背景画像の使用</span>
+        <select id="bgRole"></select>
+      </label>
+      <label class="field" id="bgStyleField">
+        <span>背景画像の画風処理</span>
+        <select id="bgStyle"></select>
+      </label>
+      <label class="field" id="bgNoteField">
+        <span>背景画像の補足（任意）</span>
+        <input type="text" id="bgNote" placeholder="例：配置や使い方の個別指示がある場合のみ入力">
+      </label>
+      <label class="field">
+        <span>3. 追加画像素材（素材a）の扱い</span>
+        <select id="assetALayout"></select>
+      </label>
+      <label class="field" id="assetNoteField">
+        <span>追加画像素材の補足（任意）</span>
+        <input type="text" id="assetNote" placeholder="例：配置場所や維持したい要素など">
+      </label>
+      <label class="field">
+        <span>4. 画像内テキスト（素材b）の配置</span>
+        <select id="textPosition"></select>
+      </label>
+      <label class="field">
+        <span>画像内テキスト（素材b・任意）</span>
+        <textarea id="textB" rows="2" placeholder="画像内にそのまま描画したい文章"></textarea>
+      </label>
+      <p id="textBNote" class="note" hidden>※テキスト入力があるため、[Constraints] から「no text」は自動で外れます。</p>
+      <p id="museCompositeNote" class="note warn" hidden>※複数画像の同時合成・日本語テキスト描画は Gemini / GPT 推奨</p>
+    </div>
   </section>
 
   <section class="card">
