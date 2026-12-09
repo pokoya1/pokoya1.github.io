@@ -479,18 +479,6 @@
  },
  "characters": [
   {
-   "common": "(anime style, clean line art, warm cel shading, soft watercolor-like shading), young woman, shoulder-length brown bob hair with bangs and subtle orange gradient tips, three yellow star hairpins on the left side, large amber-orange eyes with highlights, soft pink blush on both cheeks, bright and cheerful personality",
-   "id": "pon",
-   "label": "いつもの女の子（ポーン）",
-   "note": "ポーンちゃん 2D設定画 v1.0（2026-11-24 正本）準拠。顔・髪・左側の星飾りが同一性の核。"
-  },
-  {
-   "common": "(anime style, clean line art, warm cel shading, soft watercolor-like shading), young woman, shoulder-length brown bob hair with bangs and subtle orange gradient tips, three yellow star hairpins on the left side, large amber-orange eyes with highlights, soft pink blush on both cheeks, wearing a white NASA-style spacesuit with orange accents, NASA patch on the left arm, US flag patch on the right arm",
-   "id": "pon_spacesuit",
-   "label": "ポーン（宇宙服・設定画基準）",
-   "note": "設定画 v1.0 の基準衣装版。服装テンプレートで変更も可能。"
-  },
-  {
    "common": "(anime style), original character",
    "id": "generic",
    "label": "汎用キャラ（カスタム枠）",
@@ -595,7 +583,7 @@
   "aspectRatios": "ar_16_9",
   "backgrounds": "bg_cafe",
   "bokeh": true,
-  "character": "pon",
+  "character": "generic",
   "distances": "dist_bust",
   "expressions": "exp_smile_gentle",
   "gestures": "gest_hold_cup",
@@ -638,12 +626,6 @@
   }
  },
  "profiles": [
-  {
-   "character": "pon",
-   "id": "ponchan",
-   "label": "ポーンちゃん（私用）",
-   "useReference": true
-  },
   {
    "character": "generic",
    "id": "general",
