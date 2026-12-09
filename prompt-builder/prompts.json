@@ -497,6 +497,98 @@
    "note": "後から追加・編集するための空き枠。prompts.json を編集して差し替えてください。"
   }
  ],
+ "composite": {
+  "assetALayout": [
+   {
+    "common": "",
+    "id": "asset_none",
+    "label": "添付しない"
+   },
+   {
+    "common": "placed cleanly as a distinct overlay/card while keeping its details and legibility intact",
+    "id": "asset_overlay",
+    "label": "独立した枠・UIとして見やすく配置"
+   },
+   {
+    "common": "integrated naturally into the scene",
+    "id": "asset_inline",
+    "label": "シーン内になじませて配置"
+   },
+   {
+    "common": "placed according to the additional note below",
+    "id": "asset_custom",
+    "label": "配置は補足欄で指定"
+   }
+  ],
+  "bgRole": [
+   {
+    "common": "",
+    "id": "bg_img_none",
+    "label": "添付しない（通常の背景設定を使用）"
+   },
+   {
+    "common": "as the background of the scene",
+    "id": "bg_img_use",
+    "label": "背景画像として使用する"
+   }
+  ],
+  "bgStyle": [
+   {
+    "common": "preserve the original art style, texture, and details of this background image",
+    "id": "bg_style_keep",
+    "label": "元画像の画風・質感を維持"
+   },
+   {
+    "common": "blend naturally into the character's art style while keeping the layout",
+    "id": "bg_style_blend",
+    "label": "キャラの画風になじませる"
+   }
+  ],
+  "charPosition": [
+   {
+    "common": "",
+    "id": "pos_none",
+    "label": "指定なし（おまかせ）"
+   },
+   {
+    "common": "positioned on the left side of the frame",
+    "id": "pos_left",
+    "label": "左寄り"
+   },
+   {
+    "common": "positioned on the right side of the frame",
+    "id": "pos_right",
+    "label": "右寄り"
+   },
+   {
+    "common": "positioned in the center of the frame",
+    "id": "pos_center",
+    "label": "中央"
+   }
+  ],
+  "textPosition": [
+   {
+    "common": "",
+    "id": "text_none",
+    "label": "指定なし（おまかせ）"
+   },
+   {
+    "common": "placed neatly inside a readable card/panel",
+    "id": "text_card",
+    "label": "枠・カード内に読みやすく配置"
+   },
+   {
+    "common": "placed cleanly at the bottom of the image",
+    "id": "text_bottom",
+    "label": "画面下部に配置"
+   },
+   {
+    "common": "",
+    "id": "text_custom",
+    "label": "配置は自由記述で指定"
+   }
+  ]
+ },
  "defaults": {
   "ai": "gemini",
   "angles": "angle_eye",
@@ -565,5 +657,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.0.0"
+ "version": "2.2.0"
 }
