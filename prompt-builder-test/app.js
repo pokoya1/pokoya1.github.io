@@ -146,8 +146,8 @@ if (typeof document !== 'undefined') {
     function c(id) { var el = $(id); return el ? el.checked : false; }
     return {
       ai: (document.querySelector('input[name="ai"]:checked') || {}).value || 'gemini',
-      profile: v('profile'),
-      character: v('character'),
+      profile: v('profile') || ((DATA && DATA.defaults) ? '' : ''),
+      character: v('character') || ((DATA && DATA.defaults && DATA.defaults.character) || ''),
       useReference: c('useReference'),
       intensity: v('intensity'),
       customAdd: v('customAdd'),
@@ -198,28 +198,35 @@ if (typeof document !== 'undefined') {
 
   function init(data) {
     DATA = data;
+    /* プロファイル／キャラクターのセレクトは当面廃止（後日JSON読み込み方式へ）。
+       キャラクターは prompts.json の defaults.character で決まる。要素が無い前提でガードする。 */
     var cs = $('character');
-    data.characters.forEach(function (ch) {
-      var o = document.createElement('option'); o.value = ch.id; o.textContent = ch.label; cs.appendChild(o);
-    });
-    if (data.characters[0] && data.characters[0].note) $('charNote').textContent = data.characters[0].note;
-    cs.addEventListener('change', function () {
-      var ch = findItem(data.characters, cs.value);
-      $('charNote').textContent = ch && ch.note ? ch.note : '';
-      manualEdit = false; refresh();
-    });
+    if (cs) {
+      data.characters.forEach(function (ch) {
+        var o = document.createElement('option'); o.value = ch.id; o.textContent = ch.label; cs.appendChild(o);
+      });
+      cs.addEventListener('change', function () {
+        var ch = findItem(data.characters, cs.value);
+        $('charNote').textContent = ch && ch.note ? ch.note : '';
+        manualEdit = false; refresh();
+      });
+    }
+    var defChar = findItem(data.characters, (data.defaults || {}).character) || data.characters[0];
+    if (defChar && defChar.note) $('charNote').textContent = defChar.note;
 
     Object.keys(data.categories).forEach(function (cat) { addSelect(cat, data.categories[cat].label || cat); });
 
     var profSel = $('profile');
-    (data.profiles || []).forEach(function (p) {
-      var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; profSel.appendChild(o);
-    });
-    profSel.addEventListener('change', function () {
-      var p = findItem(data.profiles, profSel.value);
-      if (p) { setValLater('character', p.character); $('useReference').checked = !!p.useReference; var ch = findItem(data.characters, p.character); if (ch && ch.note) $('charNote').textContent = ch.note; }
-      manualEdit = false; refresh();
-    });
+    if (profSel) {
+      (data.profiles || []).forEach(function (p) {
+        var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; profSel.appendChild(o);
+      });
+      profSel.addEventListener('change', function () {
+        var p = findItem(data.profiles, profSel.value);
+        if (p) { setValLater('character', p.character); $('useReference').checked = !!p.useReference; var ch = findItem(data.characters, p.character); if (ch && ch.note) $('charNote').textContent = ch.note; }
+        manualEdit = false; refresh();
+      });
+    }
     var intenSel = $('intensity');
     (data.intensity || []).forEach(function (p) {
       var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; intenSel.appendChild(o);
@@ -360,7 +367,7 @@ if (typeof document !== 'undefined') {
     ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, d[cat]); });
     setChk('useReference', d.useReference); setChk('bokeh', d.bokeh); setChk('noText', d.noText); setChk('noSnow', d.noSnow);
     if (d.ai) { var r = document.querySelector('input[name="ai"][value="' + d.ai + '"]'); if (r) r.checked = true; }
-    var ch0 = findItem(data.characters, cs.value); if (ch0 && ch0.note) $('charNote').textContent = ch0.note;
+    var ch0 = cs ? findItem(data.characters, cs.value) : defChar; if (ch0 && ch0.note) $('charNote').textContent = ch0.note;
 
     ['useReference','bokeh','noText','noSnow'].forEach(function (id) { $(id).addEventListener('change', function () { manualEdit = false; refresh(); }); });
     $('cornerIconToggle').addEventListener('change', function () {
