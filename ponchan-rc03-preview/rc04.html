@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポーンちゃん | RC04 開発版</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f1ece6;color:#342c29;font:15px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:14px}.preview{position:sticky;top:0;z-index:1;background:#f1ece6;padding-bottom:4px}.preview canvas{max-height:min(54vh,590px)}@media(max-width:669px){.preview canvas{max-height:42vh}}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 9px}p{margin:5px 0 12px}small,.sub{color:#665951;font-size:12px;line-height:1.5}.stage{background:#fffaf4;border-radius:16px;border:1px solid #decec1;overflow:hidden;position:relative}.stage canvas{visibility:hidden}.stage.ready canvas{visibility:visible}.stage.ready .poster{display:none}.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}canvas{display:block;width:100%;max-height:590px;object-fit:contain;aspect-ratio:520/590}button,input,select{font:inherit}button,select{border:1px solid #cab6a6;border-radius:10px;padding:10px 12px;background:#fff;color:inherit}button:disabled{opacity:.45}button.active,button[aria-pressed=true]{background:#f9d5af;border-color:#b87133}button.primary{background:#ad5b30;color:white;border-color:#ad5b30}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b87133;outline-offset:2px}section{margin-top:12px;padding:12px;border:1px solid #dfd2c6;background:#fffdf9;border-radius:12px}.line{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:6px 0}.row-between{display:flex;justify-content:space-between;gap:10px;align-items:center}.seek{display:flex;gap:8px;align-items:center;width:100%}.seek input{flex:1;min-width:0}label{display:flex;align-items:center;gap:8px}input[type=range]{accent-color:#ad5b30;min-width:0;flex:1}output{font-variant-numeric:tabular-nums;font-size:13px;min-width:52px;text-align:right}details{margin-top:10px}summary{cursor:pointer;font-weight:600}.sliders{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0}.sliders label span{width:72px;flex:none}.status{font-size:12px;color:#665951}.error{color:#9f271c}.num{font-variant-numeric:tabular-nums}.badge{font-size:11px;background:#f5e2cf;padding:4px 7px;border-radius:5px;white-space:nowrap}.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between} @media(min-width:670px){.layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.sliders{gap:10px}.controls section:first-child{margin-top:0}}
+</style>
+</head>
+<body><main>
+<div class="head"><h1>ポーンちゃん RC04 開発版</h1></div>
+<p class="sub">呼吸・腕・首・表情の動作を確認できます。腕を見るときは「全体表示」を選んでください。</p>
+<div class="layout"><div class="preview">
+<div class="stage"><img class="poster" src="addons/upper-body/poster.jpg" alt="ポーンちゃんの正面イラスト"><canvas id="stage" width="520" height="590" aria-label="ポーンちゃんのバストショット"></canvas></div>
+<div class="row-between"><noscript>ブラウザで開くと操作できます。</noscript><small id="status" role="status">画像を読み込み中…</small><small id="poseInfo" class="num"></small></div>
+</div><div class="controls">
+<section>
+<h2>30秒の動作確認</h2>
+<div class="line"><button id="play" class="primary" disabled>▶ 再生</button><button id="pause" disabled>一時停止</button><button id="reset" disabled>正面に戻す</button></div>
+<div class="seek"><input id="seek" type="range" min="0" max="30" step="0.0333333333" value="0" aria-label="再生位置" disabled><output id="time">0.0 / 30秒</output></div>
+<small>開始・停止・シークで全パーツを同じ時刻から描画します。</small>
+</section>
+<section>
+<h2>画角と全体の揺れ</h2>
+<div class="line"><button id="swayToggle" aria-pressed="true" disabled>揺れ ON</button><button id="closeupToggle" aria-pressed="true" disabled>鎖骨より上</button><button data-test="sway" disabled>揺れだけ試験</button></div>
+<label>揺れの強さ <input id="swayStrength" type="range" min="0" max="150" step="5" value="100" disabled><output id="swayValue">100%</output></label>
+<small id="swayInfo" class="num">揺れなし</small>
+<p class="sub">背景固定。キャラクター全体を一体で微動させます。30秒再生と揺れ単独試験のみ有効。手動・他の単独試験・全体表示では停止。</p>
+</section>
+<section>
+<h2>動作を単独確認</h2>
+<div class="line" id="tests">
+<button data-test="neck" disabled>首・左右</button><button data-test="nod" disabled>うなずき</button><button data-test="hair" disabled>髪追従</button><button data-test="breath" disabled>呼吸</button><button data-test="eyes" disabled>瞬き</button><button data-test="mouth" disabled>口パク</button><button data-test="arms" disabled>腕</button><button data-test="strings" disabled>紐</button></div>
+
+</section>
+<section>
+<h2>手動調整</h2>
+<div class="sliders">
+<label><span>頭・首角度</span><input id="roll" type="range" min="-4" max="4" step=".1" value="0" disabled><output id="rollVal">0.0°</output></label>
+<label><span>うなずき</span><input id="nod" type="range" min="0" max="1" step=".02" value="0" disabled><output id="nodVal">0%</output></label>
+<label><span>呼吸</span><input id="breath" type="range" min="0" max="1" step=".02" value="0" disabled><output id="breathVal">0%</output></label>
+<label><span>まぶた</span><input id="eye" type="range" min="0" max="12" step="1" value="0" disabled><output id="eyeVal">0/12</output></label>
+<label><span>口の開き</span><input id="mouth" type="range" min="0" max="1" step=".02" value="0" disabled><output id="mouthVal">0%</output></label>
+</div>
+<div class="line"><label>表情 <select id="expr" disabled><option value="neutral">通常</option><option value="raised">眉上げ</option><option value="focus">集中</option><option value="concern">困惑</option><option value="smile">笑い目</option></select></label><label>視線 <select id="gaze" disabled><option value="center">正面</option><option value="left">左</option><option value="right">右</option><option value="up">上</option><option value="down">下</option></select></label></div>
+<small>手動操作は再生を停止します。首の上端と下端の追従は常に有効です。</small>
+</section>
+<section>
+<h2>比較・表示</h2>
+<p class="sub"><a href="rc03.html">RC03の画面を開く</a></p>
+<div class="line"><button id="modeToggle" disabled>表示：統合</button><button id="splitHair" disabled>髪：RC03</button></div>
+<small id="integrationInfo" role="status"></small>
+<div class="line"><button id="hairOn" aria-pressed="true" disabled>髪追従 ON</button><button id="anchors" aria-pressed="false" disabled>接続点を表示</button><button id="full" aria-pressed="false" disabled>全体表示</button></div>
+<small>接続点は橙が頭側、緑が襟側です。</small>
+</section><section><h2>腕 右（画面左）</h2><div class="sliders"><label><span>肩を開く</span><input id="armR" type="range" min="0" max="8" step=".1" value="0" disabled><output id="armRVal">0°</output></label><label><span>肘を曲げる</span><input id="elbowR" type="range" min="0" max="10" step=".1" value="0" disabled><output id="elbowRVal">0°</output></label><label><span>肩を上げる</span><input id="liftR" type="range" min="-3" max="3" step=".1" value="0" disabled><output id="liftRVal">0 px</output></label></div><h2>腕 左（画面右）</h2><div class="sliders"><label><span>肩を開く</span><input id="armL" type="range" min="0" max="8" step=".1" value="0" disabled><output id="armLVal">0°</output></label><label><span>肘を曲げる</span><input id="elbowL" type="range" min="0" max="10" step=".1" value="0" disabled><output id="elbowLVal">0°</output></label><label><span>肩を上げる</span><input id="liftL" type="range" min="-3" max="3" step=".1" value="0" disabled><output id="liftLVal">0 px</output></label></div>
+</section></div></div>
+</main>
+<script src="model-data.js"></script><script src="motion.js"></script><script src="rig.js"></script><script src="addons/upper-body/renderer.js"></script><script src="addons/upper-body/data.js"></script><script src="addons/upper-body/renderer-addon.js"></script><script src="addons/sway/sway.js"></script><script src="addons/sway/adapter.js"></script><script src="addons/upper-body/app.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "base_files_byte_identical": 155,
+  "externalized_images_byte_identical": 90,
+  "legacy_assets": 139,
+  "legacy_suites_passed": 3,
+  "simulated_timeline_frames": 1801,
+  "simulated_timeline_seconds": 30,
+  "canvas_rc03_rgba_matching_samples": 18,
+  "canvas_stage08_rgba_matching_samples": 6,
+  "canvas_combined_poses": 18,
+  "joint_area_min_alpha": 255,
+  "neck_area_min_alpha": 255,
+  "missing_extension_assets_rc03_fallback": "pass",
+  "iphone_safari": "pending device verification",
+  "chatgpt_inline_stage09": "user reported controls did not work",
+  "public_deployment": "not performed"
+}
