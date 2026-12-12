@@ -14,7 +14,7 @@ const Crossing = (() => {
   class Actor extends Bilateral.Actor {
     constructor(newCanvas,...assets){
       super(newCanvas,...assets);
-      this.depth=new Depth();
+      this.crossDepth=new Depth();
       this.order=order.R;
       this.probe=newCanvas(1,1);
       this.rest={};
@@ -73,7 +73,7 @@ const Crossing = (() => {
     }
     paintArms(poses,t,opt,face){
       this.arms=poses;
-      this.order=this.depth.resolve(()=>{
+      this.order=this.crossDepth.resolve(()=>{
         if(this.checked?.L!==poses.L||this.checked?.R!==poses.R){
           this.checked={...poses,clear:this.separated()};
         }

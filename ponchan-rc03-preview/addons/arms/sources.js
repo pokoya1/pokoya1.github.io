@@ -1,6 +1,10 @@
 // External asset URLs for the bilateral-arms addon (extracted from the
 // Stage03 refined standalone build; no base64 embedding).
 const Sources={
+  "assets/face01-skin.png":"addons/arms/assets/face01-skin.png",
+  "assets/face01-nose.png":"addons/arms/assets/face01-nose.png",
+  "assets/face01-earL.png":"addons/arms/assets/face01-earL.png",
+  "assets/face01-earR.png":"addons/arms/assets/face01-earR.png",
   "assets/top_image.png":"addons/arms/assets/top_image.png",
   "assets/mouth_rest_image.png":"addons/arms/assets/mouth_rest_image.png",
   "assets/mouth_small_image.png":"addons/arms/assets/mouth_small_image.png",

@@ -8,7 +8,7 @@
   let frame=0,last=0,elapsed=0,playing=false,clipTime=0,bridge=null,trial=null;
   const controls=Object.fromEntries(Bilateral.ids.map(id=>[id,PerformanceRig.home(id)]));
   const currentPoses=()=>({L:controls.L.pose,R:controls.R.pose});
-  const opts=()=>({face,motion:motion.checked,follow:Number(follow.value)/100,gaze:gaze.value,blink:blink.checked,talk:talk.checked});
+  const opts=()=>({face,motion:motion.checked,follow:Number(follow.value)/100,gaze:gaze.value,blink:blink.checked,talk:talk.checked,...(window.FaceControl?FaceControl.opts():{})});
   const body=()=>actor?.scene?.body||[1,0,0,1,0,0];
   function toBody(point,matrix){
     const box=canvas.getBoundingClientRect(),v=Stage.camera(canvas.width,canvas.height,view);
@@ -216,7 +216,7 @@
   }
   const loader=new PawnRenderer(newCanvas(1,1),window.PAWN_MODEL);
   Promise.all([loader.load(),image(Sources.arm),image(Sources.torso)]).then(([,tex,matte])=>{
-    actor=new Crossing.Actor(newCanvas,loader.images,tex,matte);actor.depth=depth;
+    actor=new Crossing.Actor(newCanvas,loader.images,tex,matte);actor.crossDepth=depth;
     el('loading').hidden=true;settings();
   }).catch(()=>{el('loading').textContent='素材を読み込めませんでした。骨格を操作できます。';});
   if(window.ResizeObserver)new ResizeObserver(resize).observe(canvas);

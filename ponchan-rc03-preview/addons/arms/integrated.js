@@ -9,20 +9,33 @@ const Integrated = (() => {
     const det=a*d-b*c;
     return [d/det,-b/det,-c/det,a/det,(c*y-d*x)/det,(b*x-a*y)/det];
   }
-  function bodyAt(t,{motion,follow}){
-    if(!motion)return {roll:0,nod:0,breath:0,shoulder:0};
-    t=Math.max(0,t);
-    const u=t%8;
-    const roll=curve([[0,0],[1.55,-3.8],[3.4,-3.8],[5.45,3.7],[6.7,3.7],[8,0]],u);
-    const nod=PawnMotion.pulse(u,3.25,1.25)*.78;
-    const breath=(1-Math.cos(t*2*Math.PI/4))*.38*follow;
-    return {roll,nod,breath,shoulder:clamp(roll/3.8*follow,-1,1)};
+  // Face02 drive/sample adapted for continuous RC05 use (2026-12-12).
+  // Manual locks (yaw/pitch/roll, including 0) take priority over auto tracks.
+  function drive(t,o){
+    const u=((t%12)+12)%12;
+    const locks=o.locks||[null,null,null];
+    const auto=o.motion!==false;
+    const allow=(i)=>locks[i]==null&&auto;
+    const nod=allow(1)&&o.autoNod!==false ? .58*(PawnMotion.pulse(u,.55,1.05)+PawnMotion.pulse(u,4.3,.9)+PawnMotion.pulse(u,8.35,1.1)+.65*PawnMotion.pulse(u,9.6,.85)):0;
+    const tilt=allow(2)&&o.autoTilt!==false?curve([[0,0],[1.7,-1.8],[3.45,1.7],[5.9,-1.6],[8,0],[9.25,1.9],[10.65,-1.4],[11.6,0],[12,0]],u):0;
+    const yawAuto=auto?9*PawnMotion.pulse(u,8,3.5):0;
+    const yaw=clamp(locks[0]??yawAuto,-20,20),pitch=clamp(locks[1]??0,-6,6);
+    const roll=clamp(locks[2]??tilt,-4,4);
+    const follow=o.follow??.75;
+    const lean=o.torso===false?0:clamp((.38*roll+.042*yaw)*follow,-1.65,1.65);
+    const breath=auto?.34*(1-Math.cos(t*Math.PI/2))*.5:0;
+    return {yaw,pitch,roll,nod,breath,shoulder:lean/3.8,neckOff:o.neckOff};
   }
   function sample(t,opt){
-    const b=bodyAt(t,opt);
+    const b=drive(t,opt);
+    const lag={frontX:0,frontY:0,backX:0,backY:0};
+    if(opt.motion!==false)for(const k of ['front','back']){
+      const h=rig.hair[k],old=drive(t-h.delay,opt);
+      lag[k+'X']=clamp(((old.roll-b.roll)+.115*(old.yaw-b.yaw)+.4*(old.shoulder-b.shoulder))*h.gainX,-h.maxX,h.maxX);
+      lag[k+'Y']=clamp(((old.pitch-b.pitch)*.25+(old.nod-b.nod)*1.15+(b.breath-old.breath)*.5)*h.gainY,-h.maxY,h.maxY);
+    }
     const brow=opt.face==='smile'?'raised':opt.face==='focus'?'focus':'neutral';
-    return {...neutral(),...b,...hair(b,delay=>bodyAt(t-delay,opt),rig),
-      gaze:opt.gaze,brow,browTarget:brow,browMix:1,
+    return {...neutral(),...b,...lag,gaze:opt.gaze,brow,browTarget:brow,browMix:1,
       smile:opt.face==='smile'&&opt.gaze==='center',
       eye:opt.blink?isolated(t,'eyes',rig).eye:0,
       mouth:opt.talk?isolated(t,'mouth',rig).mouth:opt.face==='smile'?.35:0};
