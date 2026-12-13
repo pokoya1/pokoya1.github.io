@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": { "name": "stage0-dummy", "designUnit": "px" },
+  "viewports": {
+    "default": "bust",
+    "presets": {
+      "bust": { "center": [256, 256], "viewHeight": 512 },
+      "full": { "center": [256, 320], "viewHeight": 640 }
+    }
+  },
+  "parameters": [
+    { "id": "shiftX", "type": "float", "min": -1, "max": 1, "default": 0 },
+    { "id": "shiftY", "type": "float", "min": -1, "max": 1, "default": 0 },
+    { "id": "tilt", "type": "float", "min": -1, "max": 1, "default": 0 },
+    { "id": "mark", "type": "float", "min": 0, "max": 1, "default": 0 }
+  ],
+  "assets": {
+    "plate": { "path": "./parts/plate.png" },
+    "disk": { "path": "./parts/disk.png" },
+    "mark_a": { "path": "./parts/mark_a.png" },
+    "mark_b": { "path": "./parts/mark_b.png" },
+    "rod": { "path": "./parts/rod.png" },
+    "bead": { "path": "./parts/bead.png" }
+  },
+  "nodes": [
+    {
+      "id": "upper_body", "parent": null, "zIndex": 0,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.5, 0.5], "render": null
+    },
+    {
+      "id": "plate", "parent": "upper_body", "zIndex": 200,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.5, 0.5], "render": { "mode": "single", "asset": "plate" }
+    },
+    {
+      "id": "disk", "parent": "plate", "zIndex": 100,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.3984375, 0.40625], "render": { "mode": "single", "asset": "disk" }
+    },
+    {
+      "id": "mark", "parent": "plate", "zIndex": 400,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.734375, 0.25],
+      "render": {
+        "mode": "slot", "defaultSlot": "a",
+        "slots": { "a": "mark_a", "b": "mark_b" },
+        "transition": { "type": "instant" }
+      }
+    },
+    {
+      "id": "rod", "parent": "plate", "zIndex": 300,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.58203125, 0.5234375], "render": { "mode": "single", "asset": "rod" }
+    },
+    {
+      "id": "bead", "parent": "plate", "zIndex": 310,
+      "transform": { "position": [0, 0], "rotation": 0, "scale": [1, 1], "opacity": 1 },
+      "pivot": [0.75, 0.625], "render": { "mode": "single", "asset": "bead" }
+    }
+  ],
+  "bindings": [
+    { "param": "shiftX", "target": "plate", "property": "position.x", "mode": "add",
+      "map": { "inMin": -1, "inMax": 1, "outMin": -64, "outMax": 64 } },
+    { "param": "shiftY", "target": "plate", "property": "position.y", "mode": "add",
+      "map": { "inMin": -1, "inMax": 1, "outMin": -32, "outMax": 32 } },
+    { "param": "tilt", "target": "plate", "property": "rotation", "mode": "add",
+      "map": { "inMin": -1, "inMax": 1, "outMin": -45, "outMax": 45 } },
+    { "param": "mark", "target": "mark", "property": "slot", "mode": "set",
+      "cases": [{ "max": 0.5, "value": "a" }, { "max": 1, "value": "b" }] }
+  ],
+  "physics": [
+    { "id": "rod_turn", "target": "rod", "property": "rotation", "source": "parentVelocity",
+      "params": { "stiffness": 90, "damping": 8, "mass": 1, "inputScale": 0.16, "maxOutput": 14 } },
+    { "id": "bead_slide", "target": "bead", "property": "position.x", "source": "parentVelocity",
+      "params": { "stiffness": 110, "damping": 9, "mass": 1, "inputScale": 0.11, "maxOutput": 24 } }
+  ],
+  "controllers": []
+}
