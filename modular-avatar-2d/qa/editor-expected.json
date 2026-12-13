@@ -1,0 +1,79 @@
+{
+  "P9": {
+    "rendererLogical": [
+      1000,
+      800
+    ],
+    "canvasCssRect": [
+      100,
+      50,
+      500,
+      400
+    ],
+    "devicePixelRatio": 2,
+    "bustViewHeight": 1402,
+    "parent": {
+      "position": [
+        30,
+        -12
+      ],
+      "rotation": 30,
+      "scale": [
+        1.25,
+        0.8
+      ]
+    },
+    "pointerDeltaCss": [
+      18,
+      -9
+    ],
+    "deltaParentPx": [
+      31.092034179808195,
+      -73.57971420297514
+    ],
+    "pivotSeedImagePx": [
+      561,
+      785
+    ],
+    "selectedNonIdentity": {
+      "rotation": 20,
+      "scale": [
+        1.1,
+        0.9
+      ]
+    },
+    "nonIdentityDeltaPivotImagePx": [
+      3.682918805841553,
+      -88.64046273615158
+    ],
+    "nonIdentityPositionCompensationPx": [
+      27.409115373966642,
+      15.060748533176437
+    ],
+    "p9DemoEdits": [
+      {
+        "node": "face_base",
+        "position": [
+          8,
+          -5
+        ]
+      },
+      {
+        "node": "hair_front",
+        "pivotPx": [
+          570,
+          320
+        ]
+      },
+      {
+        "node": "hair_back",
+        "zIndex": 205
+      },
+      {
+        "physics": "hair_front_bend",
+        "key": "damping",
+        "value": 13
+      }
+    ]
+  }
+}
