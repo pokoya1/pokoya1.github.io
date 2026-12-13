@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "source": "fallback_template",
+  "confidence": 0.0,
+  "imageWidth": 768,
+  "imageHeight": 1024,
+  "bounds": {
+    "minX": 0.12,
+    "minY": 0.06,
+    "maxX": 0.88,
+    "maxY": 0.98,
+    "hasAlpha": true
+  },
+  "pins": {
+    "headTop": { "x": 0.50, "y": 0.12 },
+    "leftEye": { "x": 0.42, "y": 0.30 },
+    "rightEye": { "x": 0.58, "y": 0.30 },
+    "mouth": { "x": 0.50, "y": 0.39 },
+    "chin": { "x": 0.50, "y": 0.45 },
+    "neck": { "x": 0.50, "y": 0.50 },
+    "leftShoulder": { "x": 0.31, "y": 0.56 },
+    "rightShoulder": { "x": 0.69, "y": 0.56 },
+    "chest": { "x": 0.50, "y": 0.64 },
+    "swayLeft": { "x": 0.28, "y": 0.44 },
+    "swayRight": { "x": 0.72, "y": 0.44 }
+  },
+  "regions": {
+    "leftEye": {
+      "center": { "x": 0.42, "y": 0.30 },
+      "radiusX": 0.052,
+      "radiusY": 0.036
+    },
+    "rightEye": {
+      "center": { "x": 0.58, "y": 0.30 },
+      "radiusX": 0.052,
+      "radiusY": 0.036
+    },
+    "mouth": {
+      "center": { "x": 0.50, "y": 0.39 },
+      "radiusX": 0.045,
+      "radiusY": 0.022
+    },
+    "headRadiusX": 0.19,
+    "headRadiusY": 0.18,
+    "swayRadius": 0.18
+  }
+}
