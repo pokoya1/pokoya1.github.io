@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modular-avatar-2d — Phase 4</title>
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="stage-section" aria-label="Render Stage">
+      <div class="stage-frame">
+        <div id="canvas-mount" class="canvas-mount"></div>
+      </div>
+      <div id="status-bar" class="status-bar">Initializing...</div>
+      <div id="error-panel" class="error-panel" role="alert" hidden></div>
+    </section>
+
+    <aside class="debug-panel" aria-label="Debug Controls">
+      <div class="panel-header">
+        <h1 class="panel-title">modular-avatar-2d</h1>
+        <button id="editor-toggle-btn" class="editor-entry-btn" type="button">調整UIを開く</button>
+      </div>
+
+      <div class="control-group">
+        <label for="model-select">Model</label>
+        <select id="model-select">
+          <option value="./assets/pawn-stage2/model.json">pawn-stage2 / model.json</option>
+          <option value="./assets/pawn-stage2/model.hip-test.json">pawn-stage2 / model.hip-test.json</option>
+          <option value="./assets/stage0-phase4/model.json">stage0-phase4 / model.json</option>
+          <option value="./assets/pawn-stage1/model.json">pawn-stage1 / model.json</option>
+          <option value="./assets/pawn-stage1/model.hip-test.json">pawn-stage1 / model.hip-test.json</option>
+          <option value="./assets/stage0-phase2/model.json">stage0-phase2 / model.json</option>
+          <option value="./assets/stage0-dummy/model.json">stage0-dummy / model.json</option>
+          <option value="./assets/stage0-dummy/model.hip-test.json">stage0-dummy / model.hip-test.json</option>
+          <option value="./assets/stage05-single/model.json">stage05-single / model.json</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="viewport-select">Viewport</label>
+        <select id="viewport-select"></select>
+      </div>
+
+      <div class="control-header">
+        <span>Parameters</span>
+        <button id="reset-params-btn" type="button">Reset</button>
+      </div>
+      <div id="params-container" class="params-container"></div>
+    </aside>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
