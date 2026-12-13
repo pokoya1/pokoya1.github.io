@@ -1,0 +1,600 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "name": "pawn-stage1",
+    "designUnit": "px"
+  },
+  "viewports": {
+    "default": "bust",
+    "presets": {
+      "bust": {
+        "center": [
+          561,
+          701
+        ],
+        "viewHeight": 1402
+      },
+      "full": {
+        "center": [
+          561,
+          1100
+        ],
+        "viewHeight": 2240
+      }
+    }
+  },
+  "parameters": [
+    {
+      "id": "breath",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "eyeBlink",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "mouthOpen",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "headTilt",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "faceX",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "faceY",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    }
+  ],
+  "assets": {
+    "hair_back": {
+      "path": "./parts/hair_back.png"
+    },
+    "torso": {
+      "path": "./parts/torso.png"
+    },
+    "face_base": {
+      "path": "./parts/face_base.png"
+    },
+    "eye_open": {
+      "path": "./parts/eye_open.png"
+    },
+    "eye_closed": {
+      "path": "./parts/eye_closed.png"
+    },
+    "mouth_closed": {
+      "path": "./parts/mouth_closed.png"
+    },
+    "mouth_open": {
+      "path": "./parts/mouth_open.png"
+    },
+    "hair_front": {
+      "path": "./parts/hair_front.png"
+    }
+  },
+  "nodes": [
+    {
+      "id": "upper_body",
+      "parent": null,
+      "zIndex": 0,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "render": null
+    },
+    {
+      "id": "hair_back",
+      "parent": "face_base",
+      "zIndex": 100,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.2225392296718973
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "hair_back"
+      },
+      "mesh": {
+        "cols": 8,
+        "rows": 10,
+        "bounds": [
+          87,
+          200,
+          963,
+          738
+        ]
+      }
+    },
+    {
+      "id": "torso",
+      "parent": "upper_body",
+      "zIndex": 200,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.7346647646219686
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "torso"
+      }
+    },
+    {
+      "id": "face_base",
+      "parent": "upper_body",
+      "zIndex": 300,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.5599144079885877
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "face_base"
+      },
+      "mesh": {
+        "cols": 8,
+        "rows": 8,
+        "bounds": [
+          302,
+          238,
+          582,
+          564
+        ]
+      }
+    },
+    {
+      "id": "eyes",
+      "parent": "face_base",
+      "zIndex": 400,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5080213903743316,
+        0.362339514978602
+      ],
+      "render": {
+        "mode": "slot",
+        "defaultSlot": "open",
+        "slots": {
+          "open": "eye_open",
+          "closed": "eye_closed"
+        },
+        "transition": {
+          "type": "instant"
+        }
+      }
+    },
+    {
+      "id": "mouth",
+      "parent": "face_base",
+      "zIndex": 410,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5080213903743316,
+        0.4764621968616263
+      ],
+      "render": {
+        "mode": "slot",
+        "defaultSlot": "closed",
+        "slots": {
+          "closed": "mouth_closed",
+          "open": "mouth_open"
+        },
+        "transition": {
+          "type": "instant"
+        }
+      }
+    },
+    {
+      "id": "hair_front",
+      "parent": "face_base",
+      "zIndex": 500,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.2225392296718973
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "hair_front"
+      },
+      "mesh": {
+        "cols": 8,
+        "rows": 12,
+        "bounds": [
+          179,
+          9,
+          752,
+          916
+        ]
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "param": "breath",
+      "target": "upper_body",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 0,
+        "outMax": -2.4
+      }
+    },
+    {
+      "param": "breath",
+      "target": "torso",
+      "property": "scale.y",
+      "mode": "multiply",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 1,
+        "outMax": 1.007
+      }
+    },
+    {
+      "param": "headTilt",
+      "target": "face_base",
+      "property": "rotation",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -2.75,
+        "outMax": 2.75
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "face_base",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -2.0,
+        "outMax": 2.0
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "face_base",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -2.4,
+        "outMax": 2.4
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "face_base",
+      "property": "mesh.perspectiveX",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": 0.036,
+        "outMax": -0.036
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "face_base",
+      "property": "mesh.perspectiveY",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -0.032,
+        "outMax": 0.032
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "eyes",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -4.5862,
+        "outMax": 4.5862
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "eyes",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -0.621,
+        "outMax": 0.621
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "mouth",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -1.8492,
+        "outMax": 1.8492
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "mouth",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -0.4186,
+        "outMax": 0.4186
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "hair_front",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -2.8,
+        "outMax": 2.8
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "hair_front",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -1.25,
+        "outMax": 1.25
+      }
+    },
+    {
+      "param": "faceX",
+      "target": "hair_back",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": 1.8,
+        "outMax": -1.8
+      }
+    },
+    {
+      "param": "faceY",
+      "target": "hair_back",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": 0.85,
+        "outMax": -0.85
+      }
+    },
+    {
+      "param": "eyeBlink",
+      "target": "eyes",
+      "property": "slot",
+      "mode": "set",
+      "cases": [
+        {
+          "max": 0.62,
+          "value": "open"
+        },
+        {
+          "max": 1,
+          "value": "closed"
+        }
+      ]
+    },
+    {
+      "param": "mouthOpen",
+      "target": "mouth",
+      "property": "slot",
+      "mode": "set",
+      "cases": [
+        {
+          "max": 0.38,
+          "value": "closed"
+        },
+        {
+          "max": 1,
+          "value": "open"
+        }
+      ]
+    }
+  ],
+  "physics": [
+    {
+      "id": "hair_back_bend",
+      "target": "hair_back",
+      "property": "mesh.swayX",
+      "source": "parentVelocity",
+      "params": {
+        "stiffness": 84,
+        "damping": 9,
+        "mass": 1,
+        "inputScale": 0.16,
+        "maxOutput": 4.5
+      }
+    },
+    {
+      "id": "hair_back_turn",
+      "target": "hair_back",
+      "property": "rotation",
+      "source": "parentVelocity",
+      "params": {
+        "stiffness": 90,
+        "damping": 9,
+        "mass": 1,
+        "inputScale": 0.032,
+        "maxOutput": 0.42
+      }
+    },
+    {
+      "id": "hair_front_bend",
+      "target": "hair_front",
+      "property": "mesh.swayX",
+      "source": "parentVelocity",
+      "params": {
+        "stiffness": 120,
+        "damping": 11,
+        "mass": 0.9,
+        "inputScale": 0.115,
+        "maxOutput": 3.4
+      }
+    },
+    {
+      "id": "hair_front_turn",
+      "target": "hair_front",
+      "property": "rotation",
+      "source": "parentVelocity",
+      "params": {
+        "stiffness": 125,
+        "damping": 11,
+        "mass": 0.9,
+        "inputScale": 0.024,
+        "maxOutput": 0.3
+      }
+    }
+  ],
+  "controllers": [
+    {
+      "type": "sineWave",
+      "param": "breath",
+      "periodSec": 4.1,
+      "min": 0,
+      "max": 1,
+      "phaseDeg": -90
+    },
+    {
+      "type": "randomPulse",
+      "param": "eyeBlink",
+      "minIntervalSec": 2.8,
+      "maxIntervalSec": 5.4,
+      "durationSec": 0.2,
+      "seed": 42
+    }
+  ]
+}
