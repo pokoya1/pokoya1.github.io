@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "name": "stage05-single",
+    "designUnit": "px"
+  },
+  "viewports": {
+    "default": "art",
+    "presets": {
+      "art": {
+        "center": [
+          256,
+          256
+        ],
+        "viewHeight": 512
+      }
+    }
+  },
+  "parameters": [
+    {
+      "id": "breath",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  ],
+  "assets": {
+    "art": {
+      "path": "./parts/avatar.png"
+    }
+  },
+  "nodes": [
+    {
+      "id": "art",
+      "parent": null,
+      "zIndex": 100,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "art"
+      },
+      "mesh": {
+        "cols": 8,
+        "rows": 10
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "param": "breath",
+      "target": "art",
+      "property": "scale.y",
+      "mode": "multiply",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 1,
+        "outMax": 1.012
+      }
+    },
+    {
+      "param": "breath",
+      "target": "art",
+      "property": "mesh.swayX",
+      "mode": "add",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 0,
+        "outMax": 3
+      }
+    }
+  ],
+  "physics": [],
+  "controllers": [
+    {
+      "type": "sineWave",
+      "param": "breath",
+      "periodSec": 4,
+      "min": 0,
+      "max": 1,
+      "phaseDeg": -90
+    }
+  ]
+}
