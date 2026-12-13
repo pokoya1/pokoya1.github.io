@@ -1,0 +1,22 @@
+{
+  "P6": {
+    "inputs": { "shiftX": 0.5, "shiftY": -0.5, "tilt": 0.6666666666666666, "stretch": 1, "perspX": 1, "perspY": 1, "bendX": 1, "bendY": 1 },
+    "vertexCount": 35,
+    "triangleCount": 48,
+    "pivotImagePx": [298, 268],
+    "vertexImagePx": [300, 334],
+    "vertexUV": [0.5859375, 0.65234375],
+    "vertexDeformedImagePx": [304.6, 337],
+    "vertexWorldPx": [308.2110432799047, 326.4934461652316],
+    "pivotWorldPx": [328.666333698683, 274.5638438763306],
+    "coordinateTolerancePx": 0.01,
+    "uvTolerance": 0.000001
+  },
+  "P7": {
+    "sineSamples": [[0, 0], [1, 0.5], [2, 1], [3, 0.5], [4, 0]],
+    "seed": 42,
+    "pulseStartsSec": [1.2523451747838408, 2.5004702201951297, 4.237751418426633],
+    "pulseRelativeSamples": [[0, 0], [0.02, 0.5], [0.04, 1], [0.06, 1], [0.11, 0.5], [0.16, 0]],
+    "valueTolerance": 0.0001
+  }
+}
