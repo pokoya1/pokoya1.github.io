@@ -1,0 +1,110 @@
+{
+  "imageSizePx": [
+    1122,
+    1402
+  ],
+  "alphaBoundingBoxesHalfOpen": {
+    "hair_back": [
+      99,
+      212,
+      1038,
+      926
+    ],
+    "torso": [
+      3,
+      734,
+      1116,
+      1402
+    ],
+    "face_base": [
+      314,
+      250,
+      872,
+      790
+    ],
+    "eye_open": [
+      358,
+      419,
+      783,
+      578
+    ],
+    "eye_closed": [
+      361,
+      426,
+      770,
+      540
+    ],
+    "mouth_closed": [
+      505,
+      641,
+      636,
+      695
+    ],
+    "mouth_open": [
+      505,
+      637,
+      636,
+      696
+    ],
+    "hair_front": [
+      191,
+      21,
+      919,
+      913
+    ]
+  },
+  "meshBounds": {
+    "face_base": [
+      302,
+      238,
+      582,
+      564
+    ],
+    "hair_front": [
+      179,
+      9,
+      752,
+      916
+    ],
+    "hair_back": [
+      87,
+      200,
+      963,
+      738
+    ]
+  },
+  "featureOffsetsPxAtPlusOne": {
+    "eyes": [
+      4.5862,
+      0.621
+    ],
+    "mouth": [
+      1.8492,
+      0.4186
+    ]
+  },
+  "localMaximaMatrix": {
+    "face_base": {
+      "trianglesChecked": 2048,
+      "minAreaRatio": 0.9651359999999999
+    },
+    "hair_front": {
+      "trianglesChecked": 3072,
+      "minAreaRatio": 0.9999999999999983
+    },
+    "hair_back": {
+      "trianglesChecked": 2560,
+      "minAreaRatio": 0.9999999999999986
+    }
+  },
+  "sourceAssetSha256": {
+    "hair_back": "29f8ab0a097611913e728116a6ba661da56364efa8cce983fb69555dde46f597",
+    "torso": "572cc3eb43cfeda59be046dd729c4934de654b04cfffe6d1c28b8d67fdbc1dd4",
+    "face_base": "a00828666e802af7f439d02f0dbbc6de406fdf30dbb5cb194808b018970db8b8",
+    "eye_open": "72ff2a9ed4a2aab93ee79f1cac237d7502931465668ce96783d8d5631c5ce23a",
+    "eye_closed": "77d9a07c1d9613a7f548ceb4ac7671f6fb0d6f120f9bd16f650e3d539f29d01f",
+    "mouth_closed": "cc4488b1f56a2869396192b2098e3c8157d8150933fbcd70fb7ba55f9ed623f5",
+    "mouth_open": "9893414be78a0632c9a50a54e078112bf015c793e45349b5896c5dfe747d0e49",
+    "hair_front": "28dd3dff08da56d2988b31a76638bb50fada20bef1c8ea2247f1a06880e7b39c"
+  }
+}
