@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>modular-avatar-2d — Phase 4 QA Verification (P12〜P17)</title>
+  <style>
+    body {
+      margin: 16px;
+      background: #11141a;
+      color: #e6ebf5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    .grid {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    iframe {
+      width: 960px;
+      height: 680px;
+      border: 1px solid #2c3444;
+      background: #11141a;
+      flex-shrink: 0;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #1a1f29;
+      border: 1px solid #2c3444;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-width: 820px;
+    }
+    .pass { color: #5ce1a0; font-weight: bold; }
+    .fail { color: #ff6b6b; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2 id="summary">Running Phase 4 QA Suite (P12a, P12b, P13a, P13b, P14, P15a, P15b, P16, P17)...</h2>
+  <div class="grid">
+    <iframe id="app-frame" src="../index.html?dpr=1&model=./assets/stage0-phase4/model.json"></iframe>
+    <pre id="output">Initializing...</pre>
+  </div>
+  <script type="module" src="./phase4-verify.js"></script>
+</body>
+</html>
