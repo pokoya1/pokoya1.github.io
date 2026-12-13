@@ -1,0 +1,3 @@
+Place your own transparent 512×512 avatar PNG here and name it avatar.png.
+For other sizes, update the viewport center and height in ../model.json.
+No artwork is bundled in this optional Stage 0.5 template.
