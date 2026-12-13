@@ -1,0 +1,441 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "name": "stage0-phase2",
+    "designUnit": "px"
+  },
+  "viewports": {
+    "default": "bust",
+    "presets": {
+      "bust": {
+        "center": [
+          256,
+          256
+        ],
+        "viewHeight": 512
+      },
+      "full": {
+        "center": [
+          256,
+          320
+        ],
+        "viewHeight": 640
+      }
+    }
+  },
+  "parameters": [
+    {
+      "id": "shiftX",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "shiftY",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "tilt",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "mark",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "stretch",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "perspX",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "perspY",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "bendX",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "bendY",
+      "type": "float",
+      "min": -1,
+      "max": 1,
+      "default": 0
+    },
+    {
+      "id": "breath",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  ],
+  "assets": {
+    "plate": {
+      "path": "./parts/plate.png"
+    },
+    "disk": {
+      "path": "./parts/disk.png"
+    },
+    "mark_a": {
+      "path": "./parts/mark_a.png"
+    },
+    "mark_b": {
+      "path": "./parts/mark_b.png"
+    },
+    "rod": {
+      "path": "./parts/rod.png"
+    },
+    "bead": {
+      "path": "./parts/bead.png"
+    }
+  },
+  "nodes": [
+    {
+      "id": "upper_body",
+      "parent": null,
+      "zIndex": 0,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "render": null
+    },
+    {
+      "id": "plate",
+      "parent": "upper_body",
+      "zIndex": 200,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "plate"
+      }
+    },
+    {
+      "id": "disk",
+      "parent": "plate",
+      "zIndex": 100,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.3984375,
+        0.40625
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "disk"
+      }
+    },
+    {
+      "id": "mark",
+      "parent": "plate",
+      "zIndex": 400,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.734375,
+        0.25
+      ],
+      "render": {
+        "mode": "slot",
+        "defaultSlot": "a",
+        "slots": {
+          "a": "mark_a",
+          "b": "mark_b"
+        },
+        "transition": {
+          "type": "instant"
+        }
+      }
+    },
+    {
+      "id": "rod",
+      "parent": "plate",
+      "zIndex": 300,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.58203125,
+        0.5234375
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "rod"
+      },
+      "mesh": {
+        "cols": 4,
+        "rows": 6,
+        "bounds": [
+          272,
+          268,
+          56,
+          132
+        ]
+      }
+    },
+    {
+      "id": "bead",
+      "parent": "plate",
+      "zIndex": 310,
+      "transform": {
+        "position": [
+          0,
+          0
+        ],
+        "rotation": 0,
+        "scale": [
+          1,
+          1
+        ],
+        "opacity": 1
+      },
+      "pivot": [
+        0.75,
+        0.625
+      ],
+      "render": {
+        "mode": "single",
+        "asset": "bead"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "param": "shiftX",
+      "target": "plate",
+      "property": "position.x",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -64,
+        "outMax": 64
+      }
+    },
+    {
+      "param": "shiftY",
+      "target": "plate",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -32,
+        "outMax": 32
+      }
+    },
+    {
+      "param": "tilt",
+      "target": "plate",
+      "property": "rotation",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -45,
+        "outMax": 45
+      }
+    },
+    {
+      "param": "mark",
+      "target": "mark",
+      "property": "slot",
+      "mode": "set",
+      "cases": [
+        {
+          "max": 0.5,
+          "value": "a"
+        },
+        {
+          "max": 1,
+          "value": "b"
+        }
+      ]
+    },
+    {
+      "param": "stretch",
+      "target": "plate",
+      "property": "scale.x",
+      "mode": "multiply",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 1,
+        "outMax": 1.25
+      }
+    },
+    {
+      "param": "stretch",
+      "target": "plate",
+      "property": "scale.y",
+      "mode": "multiply",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 1,
+        "outMax": 0.8
+      }
+    },
+    {
+      "param": "perspX",
+      "target": "rod",
+      "property": "mesh.perspectiveX",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -0.2,
+        "outMax": 0.2
+      }
+    },
+    {
+      "param": "perspY",
+      "target": "rod",
+      "property": "mesh.perspectiveY",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -0.15,
+        "outMax": 0.15
+      }
+    },
+    {
+      "param": "bendX",
+      "target": "rod",
+      "property": "mesh.swayX",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -8,
+        "outMax": 8
+      }
+    },
+    {
+      "param": "bendY",
+      "target": "rod",
+      "property": "mesh.swayY",
+      "mode": "add",
+      "map": {
+        "inMin": -1,
+        "inMax": 1,
+        "outMin": -12,
+        "outMax": 12
+      }
+    },
+    {
+      "param": "breath",
+      "target": "bead",
+      "property": "position.y",
+      "mode": "add",
+      "map": {
+        "inMin": 0,
+        "inMax": 1,
+        "outMin": 0,
+        "outMax": -6
+      }
+    }
+  ],
+  "physics": [],
+  "controllers": [
+    {
+      "type": "sineWave",
+      "param": "breath",
+      "periodSec": 4,
+      "min": 0,
+      "max": 1,
+      "phaseDeg": -90
+    },
+    {
+      "type": "randomPulse",
+      "param": "mark",
+      "minIntervalSec": 1,
+      "maxIntervalSec": 2,
+      "durationSec": 0.16,
+      "seed": 42
+    }
+  ]
+}
