@@ -18,7 +18,8 @@ function buildPrompt(data, state) {
 
   var character = findItem(data.characters, state.character) || (data.characters || [])[0];
   var outfit = sel('outfits');
-  var outfitChanged = outfit && outfit.id !== 'outfit_ref';
+  function free(cat) { return (state['free_' + cat] || '').trim(); }
+  var outfitChanged = free('outfits') ? true : (outfit && outfit.id !== 'outfit_ref');
 
   /* 複数素材合成モード */
   var comp = (state.compositeMode && data.composite) ? data.composite : null;
@@ -63,22 +64,22 @@ function buildPrompt(data, state) {
   /* [Scene & Composition] : 距離→角度→表情→ポーズ→仕草→服装→背景→ぼかし→アスペクト比 */
   var scene = [];
   ['distances', 'angles', 'poses', 'gestures'].forEach(function (cat) {
-    var t = pickText(sel(cat), ai);
+    var t = free(cat) || pickText(sel(cat), ai);
     if (t) scene.push(t);
   });
-  var expText = pickText(sel('expressions'), ai);
+  var expText = free('expressions') || pickText(sel('expressions'), ai);
   if (expText) {
     var inten = findItem(data.intensity, state.intensity) || { prefix: '' };
     scene.splice(2, 0, (inten.prefix || '') + expText);
   }
   if (outfit && !(comp && outfitUsed)) {
     if (!(state.useReference && !outfitChanged)) {
-      var ot = pickText(outfit, ai);
+      var ot = free('outfits') || pickText(outfit, ai);
       if (ot && !( !state.useReference && outfit.id === 'outfit_ref')) scene.push(ot);
       if (!state.useReference && outfit.id === 'outfit_ref') { /* 参照なしでは衣装指定なし */ }
     }
   }
-  var bg = (comp && bgUsed) ? '' : pickText(sel('backgrounds'), ai);
+  var bg = (comp && bgUsed) ? '' : (free('backgrounds') || pickText(sel('backgrounds'), ai));
   if (bg) scene.push(bg);
   if (state.bokeh) {
     var bk = pickText((data.options || {}).bokeh, ai);
@@ -161,6 +162,9 @@ if (typeof document !== 'undefined') {
       intensity: v('intensity'),
       customAdd: v('customAdd'),
       expressions: v('expressions'), poses: v('poses'), gestures: v('gestures'), outfits: v('outfits'),
+      free_expressions: v('free_expressions'), free_poses: v('free_poses'), free_gestures: v('free_gestures'),
+      free_outfits: v('free_outfits'), free_angles: v('free_angles'), free_distances: v('free_distances'),
+      free_backgrounds: v('free_backgrounds'),
       angles: v('angles'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
       theme: v('theme'),
@@ -198,6 +202,15 @@ if (typeof document !== 'undefined') {
     select.addEventListener('change', function () { manualEdit = false; refresh(); });
     wrap.appendChild(span); wrap.appendChild(select);
     $('selects').appendChild(wrap);
+    if (cat !== 'aspectRatios') {
+      var fwrap = document.createElement('label'); fwrap.className = 'field free-field';
+      var finput = document.createElement('input');
+      finput.type = 'text'; finput.id = 'free_' + cat;
+      finput.placeholder = labelText + 'の自由記述（入力するとテンプレートより優先）';
+      finput.addEventListener('input', function () { manualEdit = false; syncFreeUI(); refresh(); });
+      fwrap.appendChild(finput);
+      $('selects').appendChild(fwrap);
+    }
   }
 
   function toast(msg) {
@@ -264,6 +277,7 @@ if (typeof document !== 'undefined') {
       if (!s) return;
       setValLater('profile', s.profile); setValLater('character', s.character);
       ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setValLater(cat, s[cat]); });
+      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = s['free_' + cat] || ''; });
       setValLater('intensity', s.intensity);
       $('useReference').checked = !!s.useReference; $('bokeh').checked = !!s.bokeh; $('noText').checked = !!s.noText; $('noSnow').checked = !!s.noSnow;
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
@@ -344,8 +358,7 @@ if (typeof document !== 'undefined') {
       $('compositePanel').hidden = !on;
       var nums = compositeNumbers();
       var outfitUsedNow = !!nums.outfit, bgUsedNow = !!nums.bg, assetUsedNow = !!nums.asset;
-      var bgSel = $('backgrounds'); if (bgSel) bgSel.disabled = on && bgUsedNow;
-      var outfitSel = $('outfits'); if (outfitSel) outfitSel.disabled = on && outfitUsedNow;
+      syncFreeUI();
       $('outfitNoteField').hidden = !outfitUsedNow;
       $('bgStyleField').hidden = !bgUsedNow;
       $('bgNoteField').hidden = !bgUsedNow;
@@ -361,6 +374,19 @@ if (typeof document !== 'undefined') {
       $('attachGuide').textContent = 'AIチャットへの添付順 → ' + parts.join(' → ');
     }
     window.__pbSyncComposite = syncCompositeUI;
+    function syncFreeUI() {
+      var on = $('compositeMode') && $('compositeMode').checked;
+      var nums = (on && $('outfitRole')) ? compositeNumbers() : {};
+      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) {
+        var selEl = $(cat), freeEl = $('free_' + cat);
+        if (!selEl) return;
+        var dis = !!(freeEl && freeEl.value.trim());
+        if (cat === 'outfits' && on && nums.outfit) dis = true;
+        if (cat === 'backgrounds' && on && nums.bg) dis = true;
+        selEl.disabled = dis;
+      });
+    }
+    window.__pbSyncFree = syncFreeUI;
     ['compositeMode','charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) {
       $(id).addEventListener('change', function () { manualEdit = false; syncCompositeUI(); refresh(); });
     });
@@ -416,7 +442,8 @@ if (typeof document !== 'undefined') {
       $('compositeMode').checked = false;
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
       $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = ''; $('outfitNote').value = '';
-      var outfitSel2 = $('outfits'); if (outfitSel2) outfitSel2.disabled = false;
+      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = ''; });
+      if (window.__pbSyncFree) window.__pbSyncFree();
       var bgSel2 = $('backgrounds'); if (bgSel2) bgSel2.disabled = false;
       if (window.__pbSyncComposite) window.__pbSyncComposite();
       $('cornerIconToggle').checked = false; $('cornerIcon').hidden = true;
