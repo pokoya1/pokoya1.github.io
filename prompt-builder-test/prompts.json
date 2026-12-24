@@ -675,9 +675,10 @@
  ],
  "referenceAnchors": {
   "common": "Keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image. Change only the expression, pose, and outfit as specified below.",
+  "gemini": "IMPORTANT: Use the attached reference image as the exact character design. Do NOT redesign, reinterpret, beautify, or modify the character in any way. Keep the identical face, hairstyle, hair color, eye color, hair ornaments, proportions, and art style exactly as in the reference image. Only the expression, pose, outfit, background, and camera framing specified below may change; everything else about the character must remain completely unchanged.",
   "gptOutfitChange": "If the outfit is specified, change the outfit from the reference image to the specified outfit below.",
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.5.0"
+ "version": "2.6.0"
 }
