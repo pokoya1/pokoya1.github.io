@@ -75,8 +75,7 @@ function buildPrompt(data, state) {
   if (outfit && !(comp && outfitUsed)) {
     if (!(state.useReference && !outfitChanged)) {
       var ot = free('outfits') || pickText(outfit, ai);
-      if (ot && !( !state.useReference && outfit.id === 'outfit_ref')) scene.push(ot);
-      if (!state.useReference && outfit.id === 'outfit_ref') { /* 参照なしでは衣装指定なし */ }
+      if (ot && !(!free('outfits') && !state.useReference && outfit.id === 'outfit_ref')) scene.push(ot);
     }
   }
   var bg = (comp && bgUsed) ? '' : (free('backgrounds') || pickText(sel('backgrounds'), ai));
