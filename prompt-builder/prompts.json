@@ -148,9 +148,19 @@
      "label": "膝上"
     },
     {
-     "common": "full body shot, head to toe",
+     "common": "full body shot, entire body visible from head to feet, wide framing with space around the character",
      "id": "dist_full",
      "label": "全身"
+    },
+    {
+     "common": "wide shot, camera pulled far back, small full-body figure in a wide scene, lots of surrounding scenery visible",
+     "id": "dist_wide",
+     "label": "引き（ワイドショット）"
+    },
+    {
+     "common": "extreme wide shot, long shot, tiny figure in a vast landscape, scenery dominates the frame",
+     "id": "dist_long",
+     "label": "遠景（ロングショット）"
     }
    ],
    "label": "カメラ距離"
@@ -651,5 +661,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.4.0"
+ "version": "2.5.0"
 }
