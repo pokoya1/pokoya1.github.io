@@ -566,6 +566,18 @@
     "label": "中央"
    }
   ],
+  "outfitRole": [
+   {
+    "common": "",
+    "id": "outfit_img_none",
+    "label": "添付しない（通常の服装設定を使用）"
+   },
+   {
+    "common": "as the outfit for the character",
+    "id": "outfit_img_use",
+    "label": "服装画像として使用する"
+   }
+  ],
   "textPosition": [
    {
     "common": "",
@@ -657,5 +669,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.2.0"
+ "version": "2.3.0"
 }
