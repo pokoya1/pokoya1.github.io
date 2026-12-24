@@ -52,7 +52,7 @@ function buildPrompt(data, state) {
     }
   } else if (state.useReference) {
     var anchors = data.referenceAnchors || {};
-    charLines.push(ai === 'muse' && anchors.muse ? anchors.muse : (anchors.common || ''));
+    charLines.push(ai === 'muse' && anchors.muse ? anchors.muse : (ai === 'gemini' && anchors.gemini ? anchors.gemini : (anchors.common || '')));
     if (outfitChanged) {
       charLines.push(anchors.outfitChange || 'Change only the outfit to the specified clothes below.');
       if (ai === 'gpt' && anchors.gptOutfitChange) charLines.push(anchors.gptOutfitChange);
@@ -93,7 +93,7 @@ function buildPrompt(data, state) {
   if (comp) {
     out.push('[Multi-Image Composition]');
     out.push('Combine the attached images into a single cohesive illustration according to the following instructions:');
-    out.push('- Image ' + charNo + ' (Character): Keep the exact same character\'s face, hairstyle, and art style from Image ' + charNo + (cPos && pickText(cPos, ai) ? ', ' + pickText(cPos, ai) : '') + '.');
+    out.push('- Image ' + charNo + ' (Character): Keep the exact same character\'s face, hairstyle, and art style from Image ' + charNo + (cPos && pickText(cPos, ai) ? ', ' + pickText(cPos, ai) : '') + '.' + (ai === 'gemini' ? ' Do NOT redesign, reinterpret, beautify, or modify the character in any way; keep the design identical to Image ' + charNo + '.' : ''));
     if (outfitUsed) {
       var oNote = (state.outfitNote || '').trim();
       out.push('- Image ' + outfitNo + ' (Outfit): Dress the character in the outfit shown in Image ' + outfitNo + ', preserving its design, colors, and details.' + (oNote ? ' Note: ' + oNote : ''));
