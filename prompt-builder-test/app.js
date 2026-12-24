@@ -23,22 +23,27 @@ function buildPrompt(data, state) {
   /* 複数素材合成モード */
   var comp = (state.compositeMode && data.composite) ? data.composite : null;
   var cPos = comp ? findItem(comp.charPosition, state.charPosition) : null;
+  var outfitRole = comp ? findItem(comp.outfitRole, state.outfitRole) : null;
   var bgRole = comp ? findItem(comp.bgRole, state.bgRole) : null;
   var bgStyle = comp ? findItem(comp.bgStyle, state.bgStyle) : null;
   var assetA = comp ? findItem(comp.assetALayout, state.assetALayout) : null;
   var textPos = comp ? findItem(comp.textPosition, state.textPosition) : null;
+  var outfitUsed = !!(outfitRole && outfitRole.id !== 'outfit_img_none');
   var bgUsed = !!(bgRole && bgRole.id !== 'bg_img_none');
   var assetUsed = !!(assetA && assetA.id !== 'asset_none');
   var textB = comp ? (state.textB || '').trim() : '';
   var imgNo = 1;
   var charNo = imgNo++;
+  var outfitNo = outfitUsed ? imgNo++ : 0;
   var bgNo = bgUsed ? imgNo++ : 0;
   var assetNo = assetUsed ? imgNo++ : 0;
 
   /* [Character] */
   var charLines = [];
   if (comp) {
-    if (outfitChanged) {
+    if (outfitUsed) {
+      charLines.push('Dress the character in the outfit from Image ' + outfitNo + ' as instructed above; do not keep the outfit from Image 1.');
+    } else if (outfitChanged) {
       charLines.push('Change only the outfit of the character from Image 1 to the specified clothes below.');
       if (ai === 'gpt' && (data.referenceAnchors || {}).gptOutfitChange) charLines.push(data.referenceAnchors.gptOutfitChange);
     } else {
@@ -66,7 +71,7 @@ function buildPrompt(data, state) {
     var inten = findItem(data.intensity, state.intensity) || { prefix: '' };
     scene.splice(2, 0, (inten.prefix || '') + expText);
   }
-  if (outfit) {
+  if (outfit && !(comp && outfitUsed)) {
     if (!(state.useReference && !outfitChanged)) {
       var ot = pickText(outfit, ai);
       if (ot && !( !state.useReference && outfit.id === 'outfit_ref')) scene.push(ot);
@@ -89,6 +94,10 @@ function buildPrompt(data, state) {
     out.push('[Multi-Image Composition]');
     out.push('Combine the attached images into a single cohesive illustration according to the following instructions:');
     out.push('- Image ' + charNo + ' (Character): Keep the exact same character\'s face, hairstyle, and art style from Image ' + charNo + (cPos && pickText(cPos, ai) ? ', ' + pickText(cPos, ai) : '') + '.');
+    if (outfitUsed) {
+      var oNote = (state.outfitNote || '').trim();
+      out.push('- Image ' + outfitNo + ' (Outfit): Dress the character in the outfit shown in Image ' + outfitNo + ', preserving its design, colors, and details.' + (oNote ? ' Note: ' + oNote : ''));
+    }
     if (bgUsed) {
       var bNote = (state.bgNote || '').trim();
       out.push('- Image ' + bgNo + ' (Background): Use Image ' + bgNo + ' ' + pickText(bgRole, ai) + '.' + (bgStyle && pickText(bgStyle, ai) ? ' ' + pickText(bgStyle, ai) + '.' : '') + (bNote ? ' Note: ' + bNote : ''));
@@ -156,7 +165,7 @@ if (typeof document !== 'undefined') {
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
       theme: v('theme'),
       compositeMode: c('compositeMode'),
-      charPosition: v('charPosition'), bgRole: v('bgRole'), bgStyle: v('bgStyle'), bgNote: v('bgNote'),
+      charPosition: v('charPosition'), outfitRole: v('outfitRole'), outfitNote: v('outfitNote'), bgRole: v('bgRole'), bgStyle: v('bgStyle'), bgNote: v('bgNote'),
       assetALayout: v('assetALayout'), assetNote: v('assetNote'),
       textPosition: v('textPosition'), textB: v('textB')
     };
@@ -259,8 +268,8 @@ if (typeof document !== 'undefined') {
       $('useReference').checked = !!s.useReference; $('bokeh').checked = !!s.bokeh; $('noText').checked = !!s.noText; $('noSnow').checked = !!s.noSnow;
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
       $('compositeMode').checked = !!s.compositeMode;
-      ['charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { setValLater(id, s[id]); });
-      $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || ''; $('bgNote').value = s.bgNote || '';
+      ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { setValLater(id, s[id]); });
+      $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || ''; $('bgNote').value = s.bgNote || ''; $('outfitNote').value = s.outfitNote || '';
       if (window.__pbSyncComposite) window.__pbSyncComposite();
       if (s.ai) { var r = document.querySelector('input[name="ai"][value="' + s.ai + '"]'); if (r) r.checked = true; }
       manualEdit = false; refresh();
@@ -316,6 +325,7 @@ if (typeof document !== 'undefined') {
     }
     if (data.composite) {
       fillComposite('charPosition', data.composite.charPosition);
+      fillComposite('outfitRole', data.composite.outfitRole);
       fillComposite('bgRole', data.composite.bgRole);
       fillComposite('bgStyle', data.composite.bgStyle);
       fillComposite('assetALayout', data.composite.assetALayout);
@@ -323,6 +333,7 @@ if (typeof document !== 'undefined') {
     }
     function compositeNumbers() {
       var n = 1; var r = { char: n++ };
+      if ($('outfitRole').value !== 'outfit_img_none') r.outfit = n++;
       if ($('bgRole').value !== 'bg_img_none') r.bg = n++;
       if ($('assetALayout').value !== 'asset_none') r.asset = n++;
       return r;
@@ -332,8 +343,10 @@ if (typeof document !== 'undefined') {
       if (on && !$('useReference').checked) $('useReference').checked = true;
       $('compositePanel').hidden = !on;
       var nums = compositeNumbers();
-      var bgUsedNow = !!nums.bg, assetUsedNow = !!nums.asset;
+      var outfitUsedNow = !!nums.outfit, bgUsedNow = !!nums.bg, assetUsedNow = !!nums.asset;
       var bgSel = $('backgrounds'); if (bgSel) bgSel.disabled = on && bgUsedNow;
+      var outfitSel = $('outfits'); if (outfitSel) outfitSel.disabled = on && outfitUsedNow;
+      $('outfitNoteField').hidden = !outfitUsedNow;
       $('bgStyleField').hidden = !bgUsedNow;
       $('bgNoteField').hidden = !bgUsedNow;
       $('assetNoteField').hidden = !assetUsedNow;
@@ -342,15 +355,16 @@ if (typeof document !== 'undefined') {
       var aiNow = (document.querySelector('input[name="ai"]:checked') || {}).value || 'gemini';
       $('museCompositeNote').hidden = !(on && aiNow === 'muse');
       var parts = ['1枚目：キャラクター画像'];
+      if (outfitUsedNow) parts.push(nums.outfit + '枚目：服装画像');
       if (bgUsedNow) parts.push(nums.bg + '枚目：背景画像');
       if (assetUsedNow) parts.push(nums.asset + '枚目：追加画像素材');
       $('attachGuide').textContent = 'AIチャットへの添付順 → ' + parts.join(' → ');
     }
     window.__pbSyncComposite = syncCompositeUI;
-    ['compositeMode','charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) {
+    ['compositeMode','charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) {
       $(id).addEventListener('change', function () { manualEdit = false; syncCompositeUI(); refresh(); });
     });
-    ['assetNote','textB','bgNote'].forEach(function (id) {
+    ['assetNote','textB','bgNote','outfitNote'].forEach(function (id) {
       $(id).addEventListener('input', function () { manualEdit = false; syncCompositeUI(); refresh(); });
     });
     $('useReference').addEventListener('change', function () {
@@ -400,8 +414,9 @@ if (typeof document !== 'undefined') {
       $('theme').value = def.theme || '';
       $('customAdd').value = ''; $('intensity').value = 'normal';
       $('compositeMode').checked = false;
-      ['charPosition','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
-      $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = '';
+      ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
+      $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = ''; $('outfitNote').value = '';
+      var outfitSel2 = $('outfits'); if (outfitSel2) outfitSel2.disabled = false;
       var bgSel2 = $('backgrounds'); if (bgSel2) bgSel2.disabled = false;
       if (window.__pbSyncComposite) window.__pbSyncComposite();
       $('cornerIconToggle').checked = false; $('cornerIcon').hidden = true;
