@@ -207,7 +207,7 @@ if (typeof document !== 'undefined') {
       var finput = document.createElement('input');
       finput.type = 'text'; finput.id = 'free_' + cat;
       finput.placeholder = labelText + 'の自由記述（入力するとテンプレートより優先）';
-      finput.addEventListener('input', function () { manualEdit = false; syncFreeUI(); refresh(); });
+      finput.addEventListener('input', function () { manualEdit = false; if (window.__pbSyncFree) window.__pbSyncFree(); refresh(); });
       fwrap.appendChild(finput);
       $('selects').appendChild(fwrap);
     }
