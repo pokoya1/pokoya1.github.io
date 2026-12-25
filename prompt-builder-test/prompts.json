@@ -1,40 +1,5 @@
 {
  "categories": {
-  "angles": {
-   "items": [
-    {
-     "common": "eye-level angle",
-     "id": "angle_eye",
-     "label": "正面（アイレベル）"
-    },
-    {
-     "common": "high angle shot, looking slightly down",
-     "id": "angle_high",
-     "label": "やや上から（ハイアングル）"
-    },
-    {
-     "common": "low angle shot, looking slightly up",
-     "id": "angle_low",
-     "label": "やや下から（ローアングル）"
-    },
-    {
-     "common": "from three-quarter left view",
-     "id": "angle_left",
-     "label": "斜め左"
-    },
-    {
-     "common": "from three-quarter right view",
-     "id": "angle_right",
-     "label": "斜め右"
-    },
-    {
-     "common": "side profile view",
-     "id": "angle_profile",
-     "label": "横顔"
-    }
-   ],
-   "label": "カメラ角度"
-  },
   "aspectRatios": {
    "items": [
     {
@@ -64,6 +29,51 @@
     }
    ],
    "label": "アスペクト比"
+  },
+  "azimuths": {
+   "items": [
+    {
+     "common": "seen from the front",
+     "id": "az_front",
+     "label": "正面"
+    },
+    {
+     "common": "seen from the front-left at a 45-degree angle",
+     "id": "az_front_left",
+     "label": "斜め前・左（45度）"
+    },
+    {
+     "common": "seen from the left side, side profile view",
+     "id": "az_left",
+     "label": "左真横（90度）"
+    },
+    {
+     "common": "seen from the back-left at a 135-degree angle, three-quarter back view",
+     "id": "az_back_left",
+     "label": "斜め後・左（135度）"
+    },
+    {
+     "common": "seen directly from behind, back view, face not visible",
+     "id": "az_back",
+     "label": "真後ろ（180度）"
+    },
+    {
+     "common": "seen from the back-right, three-quarter back view",
+     "id": "az_back_right",
+     "label": "斜め後・右（225度）"
+    },
+    {
+     "common": "seen from the right side, side profile view",
+     "id": "az_right",
+     "label": "右真横（270度）"
+    },
+    {
+     "common": "seen from the front-right at a 45-degree angle",
+     "id": "az_front_right",
+     "label": "斜め前・右（315度）"
+    }
+   ],
+   "label": "カメラ方向（360度）"
   },
   "backgrounds": {
    "items": [
@@ -164,6 +174,46 @@
     }
    ],
    "label": "カメラ距離"
+  },
+  "elevations": {
+   "items": [
+    {
+     "common": "top-down view, directly overhead",
+     "id": "el_top",
+     "label": "真上から"
+    },
+    {
+     "common": "high angle shot, looking down from well above",
+     "id": "el_high2",
+     "label": "強い俯瞰（上から2段）"
+    },
+    {
+     "common": "slightly high angle shot, looking slightly down",
+     "id": "el_high1",
+     "label": "俯瞰（上から1段）"
+    },
+    {
+     "common": "eye-level angle",
+     "id": "el_eye",
+     "label": "目線"
+    },
+    {
+     "common": "slightly low angle shot, looking slightly up",
+     "id": "el_low1",
+     "label": "煽り（下から1段）"
+    },
+    {
+     "common": "low angle shot, looking up from well below",
+     "id": "el_low2",
+     "label": "強い煽り（下から2段）"
+    },
+    {
+     "common": "extreme low angle from ground level, looking straight up",
+     "id": "el_bottom",
+     "label": "足元から見上げ"
+    }
+   ],
+   "label": "カメラ高さ"
   },
   "expressions": {
    "groups": [
@@ -485,6 +535,36 @@
     }
    ],
    "label": "ポーズ（体全体の姿勢）"
+  },
+  "positions": {
+   "items": [
+    {
+     "common": "",
+     "id": "pos_center",
+     "label": "中央（指定なし）"
+    },
+    {
+     "common": "character placed slightly left of center",
+     "id": "pos_left_soft",
+     "label": "やや左"
+    },
+    {
+     "common": "character positioned on the left side of the frame, not centered, with open space on the right",
+     "id": "pos_left",
+     "label": "左寄り"
+    },
+    {
+     "common": "character placed slightly right of center",
+     "id": "pos_right_soft",
+     "label": "やや右"
+    },
+    {
+     "common": "character positioned on the right side of the frame, not centered, with open space on the left",
+     "id": "pos_right",
+     "label": "右寄り"
+    }
+   ],
+   "label": "人物の配置位置"
   }
  },
  "characters": [
@@ -613,18 +693,20 @@
  },
  "defaults": {
   "ai": "gemini",
-  "angles": "angle_eye",
   "aspectRatios": "ar_16_9",
+  "azimuths": "az_front",
   "backgrounds": "bg_cafe",
   "bokeh": true,
   "character": "pon",
   "distances": "dist_bust",
+  "elevations": "el_eye",
   "expressions": "exp_smile_gentle",
   "gestures": "gest_hold_cup",
   "noSnow": false,
   "noText": true,
   "outfits": "outfit_knit",
   "poses": "pose_sit_chair",
+  "positions": "pos_center",
   "theme": "",
   "useReference": true
  },
@@ -683,16 +765,6 @@
       "common": "rule-of-thirds composition",
       "id": "dir_thirds",
       "label": "三分割構図"
-     },
-     {
-      "common": "character positioned on the left side of the frame, not centered",
-      "id": "dir_left",
-      "label": "人物を左に配置"
-     },
-     {
-      "common": "character positioned on the right side of the frame, not centered",
-      "id": "dir_right",
-      "label": "人物を右に配置"
      },
      {
       "common": "blurred foreground elements framing the scene, sense of depth",
@@ -802,5 +874,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.9.0"
+ "version": "3.0.0"
 }
