@@ -628,6 +628,128 @@
   "theme": "",
   "useReference": true
  },
+ "direction": {
+  "groups": [
+   {
+    "id": "lighting",
+    "items": [
+     {
+      "common": "backlit, rim light outlining the character",
+      "id": "dir_backlight",
+      "label": "逆光"
+     },
+     {
+      "common": "soft directional window light, gentle shadows",
+      "id": "dir_window",
+      "label": "窓からの斜光"
+     },
+     {
+      "common": "golden hour lighting, warm glowing sunlight",
+      "id": "dir_golden",
+      "label": "夕日の黄金光"
+     },
+     {
+      "common": "soft diffused lighting, even and gentle illumination",
+      "id": "dir_diffuse",
+      "label": "柔らかい拡散光"
+     },
+     {
+      "common": "dramatic chiaroscuro lighting, strong contrast between light and shadow",
+      "id": "dir_chiaroscuro",
+      "label": "劇的な明暗"
+     },
+     {
+      "common": "colorful neon lighting, pink and blue glow",
+      "id": "dir_neon",
+      "label": "ネオンの色光"
+     },
+     {
+      "common": "dappled sunlight filtering through leaves",
+      "id": "dir_komorebi",
+      "label": "木漏れ日"
+     }
+    ],
+    "label": "ライティング"
+   },
+   {
+    "id": "composition",
+    "items": [
+     {
+      "common": "generous negative space, minimalist composition with plenty of empty space",
+      "id": "dir_negative",
+      "label": "余白を大きく"
+     },
+     {
+      "common": "rule-of-thirds composition",
+      "id": "dir_thirds",
+      "label": "三分割構図"
+     },
+     {
+      "common": "character positioned on the left side of the frame, not centered",
+      "id": "dir_left",
+      "label": "人物を左に配置"
+     },
+     {
+      "common": "character positioned on the right side of the frame, not centered",
+      "id": "dir_right",
+      "label": "人物を右に配置"
+     },
+     {
+      "common": "blurred foreground elements framing the scene, sense of depth",
+      "id": "dir_foreground",
+      "label": "前景ぼかしフレーミング"
+     },
+     {
+      "common": "strong sense of depth, layered foreground, midground and background",
+      "id": "dir_depth",
+      "label": "奥行き・レイヤー感"
+     }
+    ],
+    "label": "余白・配置"
+   },
+   {
+    "id": "cinematic",
+    "items": [
+     {
+      "common": "cinematic color grading, film-like tones",
+      "id": "dir_cinecolor",
+      "label": "シネマティックな色調"
+     },
+     {
+      "common": "subtle film grain, analog film texture",
+      "id": "dir_filmgrain",
+      "label": "フィルムグレイン"
+     },
+     {
+      "common": "lens flare, glowing light streaks",
+      "id": "dir_flare",
+      "label": "レンズフレア"
+     },
+     {
+      "common": "dynamic motion blur conveying movement",
+      "id": "dir_motionblur",
+      "label": "動きのブレ"
+     },
+     {
+      "common": "atmospheric haze, soft volumetric light",
+      "id": "dir_haze",
+      "label": "空気感・ヘイズ"
+     },
+     {
+      "common": "telephoto lens compression, flattened perspective",
+      "id": "dir_telephoto",
+      "label": "望遠圧縮"
+     },
+     {
+      "common": "wide-angle lens, dramatic perspective distortion",
+      "id": "dir_wideangle",
+      "label": "広角パース"
+     }
+    ],
+    "label": "映画的演出"
+   }
+  ]
+ },
  "intensity": [
   {
    "id": "soft",
@@ -680,5 +802,5 @@
   "muse": "same subject, keep the exact same character's face, hairstyle, eye color, and anime art style from the attached reference image (anime style). Change only the expression, pose, and outfit as specified below.",
   "outfitChange": "Change only the outfit to the specified clothes below; do not keep the outfit from the reference image."
  },
- "version": "2.8.0"
+ "version": "2.9.0"
 }
