@@ -147,6 +147,48 @@ function buildPrompt(data, state) {
 }
 
 /* ===== ブラウザ側 ===== */
+
+/* 指示チェック：競合・無効化・長文・重複を検出して添削案を返す（純粋関数） */
+function checkPrompt(data, state) {
+  var issues = [];
+  function free(cat) { return (state['free_' + cat] || '').trim(); }
+  var comp = state.compositeMode && data.composite;
+  var outfitImg = comp && state.outfitRole && state.outfitRole !== 'outfit_img_none';
+  var bgImg = comp && state.bgRole && state.bgRole !== 'bg_img_none';
+  var dist = state.distances;
+  var isWide = !free('distances') && (dist === 'dist_wide' || dist === 'dist_long');
+  var isClose = !free('distances') && (dist === 'dist_closeup' || dist === 'dist_bust');
+
+  if (isWide && state.bokeh) issues.push({ level: '注意', msg: '引き構図と背景ぼかしは競合します（生成文からは自動で外れています）。ぼかしをOFFにすると意図が明確になります。', fix: { type: 'uncheck', id: 'bokeh', label: 'ぼかしをOFFにする' } });
+  if (isWide && (state.aspectRatios === 'ar_4_5' || state.aspectRatios === 'ar_9_16')) issues.push({ level: '提案', msg: '縦構図は引きにくいです。16:9の横構図の方が引きが効きます。', fix: { type: 'set', id: 'aspectRatios', value: 'ar_16_9', label: '16:9にする' } });
+  if (dist === 'dist_closeup' && !free('distances') && (state.poses === 'pose_walk' || state.poses === 'pose_run')) issues.push({ level: '注意', msg: '顔のアップでは歩く・走るポーズが見えません。距離を全身以上にするか、ポーズを変えてください。', fix: { type: 'set', id: 'distances', value: 'dist_full', label: '全身にする' } });
+  if (state.angles === 'angle_profile' && !free('angles') && state.gestures === 'gest_eye_contact' && !free('gestures')) issues.push({ level: '注意', msg: '横顔とカメラ目線は競合します。視線を外す仕草が自然です。', fix: { type: 'set', id: 'gestures', value: 'gest_look_away', label: '視線を外すにする' } });
+  if (outfitImg && free('outfits')) issues.push({ level: '注意', msg: '服装画像を使用中のため、服装の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_outfits', label: '服装の自由記述を消す' } });
+  if (bgImg && free('backgrounds')) issues.push({ level: '注意', msg: '背景画像を使用中のため、背景の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_backgrounds', label: '背景の自由記述を消す' } });
+  if (!state.useReference && state.outfits === 'outfit_ref' && !free('outfits')) issues.push({ level: '注意', msg: '参照画像なし＋服装「参照画像のまま」では服装指定が入りません。', fix: { type: 'set', id: 'outfits', value: 'outfit_casual', label: 'カジュアル私服にする' } });
+  if (comp && state.ai === 'muse') issues.push({ level: '提案', msg: '複数画像の同時合成は Gemini / GPT の方が安定します。' });
+
+  var freeTotal = ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].reduce(function (n, c) { return n + free(c).length; }, 0);
+  if (freeTotal > 240) issues.push({ level: '提案', msg: '自由記述が合計' + freeTotal + '文字と長めです。長いキャラ描写は主役感を強め、構図や背景と競合しやすくなります。短くするか、背景中心の記述にすると安定します。' });
+
+  var allFree = ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].map(free).join(' ').toLowerCase();
+  if (isWide && /(close-up|close up|face focus|bust-up)/.test(allFree)) issues.push({ level: '注意', msg: '自由記述に寄りの言葉（close-up等）があり、引き構図と競合しています。' });
+  if (isClose && /(full body|wide shot|long shot|head to toe)/.test(allFree)) issues.push({ level: '注意', msg: '自由記述に引きの言葉（full body等）があり、寄り構図と競合しています。' });
+  if (state.bokeh && /(bokeh|depth of field)/.test(allFree)) issues.push({ level: '提案', msg: 'ぼかしの指示がテンプレートと自由記述で重複しています。' });
+
+  var theme = (state.theme || '');
+  if (state.noText && !(comp && (state.textB || '').trim()) && /(文字|テキスト|看板|ロゴ|タイトル)/.test(theme)) issues.push({ level: '注意', msg: 'テーマに文字系の要素がありますが、制約で no text が有効です。文字を描かせたい場合は制約を外してください。', fix: { type: 'uncheck', id: 'noText', label: 'no textを外す' } });
+
+  var scene = buildPrompt(data, state).split('[Scene & Composition]')[1] || '';
+  scene = scene.split('[')[0];
+  var segs = scene.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return x.length > 12; });
+  var seen = {}, dup = null;
+  segs.forEach(function (x) { if (seen[x]) dup = x; seen[x] = true; });
+  if (dup) issues.push({ level: '提案', msg: '生成文に重複した指示があります：「' + dup + '」' });
+
+  return issues;
+}
+
 if (typeof document !== 'undefined') {
   var DATA = null;
   var manualEdit = false;
@@ -409,6 +451,39 @@ if (typeof document !== 'undefined') {
     document.querySelectorAll('input[name="ai"]').forEach(function (r) { r.addEventListener('change', syncCompositeUI); });
     syncCompositeUI();
 
+    var checkBtn = $('checkBtn');
+    if (checkBtn) checkBtn.addEventListener('click', function () {
+      var box = $('checkResults'); if (!box || !DATA) return;
+      var issues = checkPrompt(DATA, currentState());
+      box.innerHTML = '';
+      if (!issues.length) {
+        var ok = document.createElement('p'); ok.className = 'note';
+        ok.textContent = '✅ 競合や無効な指示は見つかりませんでした。';
+        box.appendChild(ok); return;
+      }
+      issues.forEach(function (issue) {
+        var row = document.createElement('div'); row.className = 'check-row';
+        var txt = document.createElement('span');
+        txt.textContent = (issue.level === '注意' ? '⚠️ ' : '💡 ') + issue.msg;
+        row.appendChild(txt);
+        if (issue.fix) {
+          var btn = document.createElement('button'); btn.type = 'button';
+          btn.textContent = issue.fix.label;
+          btn.addEventListener('click', function () {
+            var el = $(issue.fix.id); if (!el) return;
+            if (issue.fix.type === 'uncheck') el.checked = false;
+            else if (issue.fix.type === 'clear') el.value = '';
+            else el.value = issue.fix.value;
+            manualEdit = false;
+            if (window.__pbSyncComposite) window.__pbSyncComposite();
+            refresh(); checkBtn.click();
+          });
+          row.appendChild(btn);
+        }
+        box.appendChild(row);
+      });
+    });
+
     var d = data.defaults || {};
     function setVal(id, val) { var el = $(id); if (el && val) el.value = val; }
     function setChk(id, val) { var el = $(id); if (el && typeof val === 'boolean') el.checked = val; }
@@ -475,5 +550,5 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { buildPrompt: buildPrompt, pickText: pickText, findItem: findItem };
+  module.exports = { buildPrompt: buildPrompt, checkPrompt: checkPrompt, pickText: pickText, findItem: findItem };
 }
