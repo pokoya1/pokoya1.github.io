@@ -87,12 +87,15 @@
   </section>
 
   <section class="card">
-    <h2>表情・ポーズ・服装・構図・背景</h2>
-    <div id="selects"></div>
+    <h2>人物・背景・画角</h2>
+    <p class="dir-group-label">人物</p>
+    <div id="selectsPerson"></div>
     <label class="field">
       <span>表情の強さ</span>
       <select id="intensity"></select>
     </label>
+    <p class="dir-group-label">背景・画角</p>
+    <div id="selectsScene"></div>
     <label class="field">
       <span>カスタム追加（自由記述・英語／日本語可、構図の末尾に足されます）</span>
       <input type="text" id="customAdd" placeholder="例：holding a small rocket, cherry blossom petals">
@@ -100,6 +103,12 @@
     <label class="switch"><input type="checkbox" id="bokeh" checked><span>背景ぼかし</span></label>
     <label class="switch"><input type="checkbox" id="noText" checked><span>文字・透かし除去（no text 等）</span></label>
     <label class="switch"><input type="checkbox" id="noSnow"><span>雪モチーフ禁止</span></label>
+  </section>
+
+  <section class="card">
+    <h2>演出要素（複数選択可）</h2>
+    <div id="directionGroups"></div>
+    <p class="note">ライティング・余白と配置・映画的演出を足せます。2〜4個に絞ると効きます。</p>
   </section>
 
   <section class="card">
@@ -129,8 +138,10 @@
     <textarea id="preview" rows="14" aria-label="生成プロンプト"></textarea>
     <div class="actions">
       <button id="copyBtn" type="button" class="primary">📋 コピーする</button>
+      <button id="checkBtn" type="button">🔎 指示をチェック</button>
       <button id="resetBtn" type="button">リセット</button>
     </div>
+    <div id="checkResults"></div>
     <p class="note">選択を変えるとプレビューは再合成されます。コピー先のAIに、参照画像と一緒に貼ってください。</p>
   </section>
 
