@@ -90,6 +90,14 @@ function buildPrompt(data, state) {
   if (ar) scene.push(ar);
   var customAdd = (state.customAdd || '').trim();
   if (customAdd) scene.push(customAdd);
+  if (data.direction && state.direction && state.direction.length) {
+    var dirItems = [];
+    (data.direction.groups || []).forEach(function (g) { dirItems = dirItems.concat(g.items || []); });
+    state.direction.forEach(function (id) {
+      var t = pickText(findItem(dirItems, id), ai);
+      if (t) scene.push(t);
+    });
+  }
   if (isWide) scene.push('the character appears small in the frame, seen from far away');
 
   var out = [];
@@ -166,6 +174,11 @@ function checkPrompt(data, state) {
   if (outfitImg && free('outfits')) issues.push({ level: '注意', msg: '服装画像を使用中のため、服装の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_outfits', label: '服装の自由記述を消す' } });
   if (bgImg && free('backgrounds')) issues.push({ level: '注意', msg: '背景画像を使用中のため、背景の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_backgrounds', label: '背景の自由記述を消す' } });
   if (!state.useReference && state.outfits === 'outfit_ref' && !free('outfits')) issues.push({ level: '注意', msg: '参照画像なし＋服装「参照画像のまま」では服装指定が入りません。', fix: { type: 'set', id: 'outfits', value: 'outfit_casual', label: 'カジュアル私服にする' } });
+  var dirs = state.direction || [];
+  if (dirs.indexOf('dir_left') >= 0 && dirs.indexOf('dir_right') >= 0) issues.push({ level: '注意', msg: '演出で「人物を左に配置」と「人物を右に配置」が両方選ばれています。どちらか一方にしてください。' });
+  if (dirs.indexOf('dir_negative') >= 0 && isClose) issues.push({ level: '注意', msg: '「余白を大きく」は寄り構図と競合します。距離を引くか、余白を外してください。' });
+  if (dirs.indexOf('dir_telephoto') >= 0 && dirs.indexOf('dir_wideangle') >= 0) issues.push({ level: '注意', msg: '演出で「望遠圧縮」と「広角パース」が両方選ばれています。レンズ感はどちらか一方にしてください。' });
+  if (dirs.length >= 6) issues.push({ level: '提案', msg: '演出要素が' + dirs.length + '個と多めです。盛りすぎると互いに打ち消し合うので、2〜4個に絞ると効きます。' });
   if (comp && state.ai === 'muse') issues.push({ level: '提案', msg: '複数画像の同時合成は Gemini / GPT の方が安定します。' });
 
   var freeTotal = ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].reduce(function (n, c) { return n + free(c).length; }, 0);
@@ -211,6 +224,7 @@ if (typeof document !== 'undefined') {
       free_backgrounds: v('free_backgrounds'),
       angles: v('angles'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
+      direction: Array.prototype.map.call(document.querySelectorAll('input[name="direction"]:checked'), function (el) { return el.value; }),
       theme: v('theme'),
       compositeMode: c('compositeMode'),
       charPosition: v('charPosition'), outfitRole: v('outfitRole'), outfitNote: v('outfitNote'), bgRole: v('bgRole'), bgStyle: v('bgStyle'), bgNote: v('bgNote'),
@@ -293,6 +307,23 @@ if (typeof document !== 'undefined') {
         manualEdit = false; refresh();
       });
     }
+    var dirBox = $('directionGroups');
+    if (dirBox && data.direction) {
+      (data.direction.groups || []).forEach(function (g) {
+        var h = document.createElement('p'); h.className = 'dir-group-label'; h.textContent = g.label;
+        dirBox.appendChild(h);
+        var wrap = document.createElement('div'); wrap.className = 'dir-wrap';
+        (g.items || []).forEach(function (item) {
+          var lab = document.createElement('label'); lab.className = 'dir-chip';
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.name = 'direction'; cb.value = item.id;
+          cb.addEventListener('change', function () { manualEdit = false; refresh(); });
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode(item.label));
+          wrap.appendChild(lab);
+        });
+        dirBox.appendChild(wrap);
+      });
+    }
     var intenSel = $('intensity');
     (data.intensity || []).forEach(function (p) {
       var o = document.createElement('option'); o.value = p.id; o.textContent = p.label; intenSel.appendChild(o);
@@ -326,6 +357,7 @@ if (typeof document !== 'undefined') {
       $('useReference').checked = !!s.useReference; $('bokeh').checked = !!s.bokeh; $('noText').checked = !!s.noText; $('noSnow').checked = !!s.noSnow;
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
       $('compositeMode').checked = !!s.compositeMode;
+      document.querySelectorAll('input[name="direction"]').forEach(function (el) { el.checked = (s.direction || []).indexOf(el.value) >= 0; });
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { setValLater(id, s[id]); });
       $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || ''; $('bgNote').value = s.bgNote || ''; $('outfitNote').value = s.outfitNote || '';
       if (window.__pbSyncComposite) window.__pbSyncComposite();
@@ -524,6 +556,7 @@ if (typeof document !== 'undefined') {
       $('theme').value = def.theme || '';
       $('customAdd').value = ''; $('intensity').value = 'normal';
       $('compositeMode').checked = false;
+      document.querySelectorAll('input[name="direction"]').forEach(function (el) { el.checked = false; });
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
       $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = ''; $('outfitNote').value = '';
       ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = ''; });
