@@ -63,14 +63,14 @@ function buildPrompt(data, state) {
 
   /* [Scene & Composition] : 距離→角度→表情→ポーズ→仕草→服装→背景→ぼかし→アスペクト比 */
   var scene = [];
-  ['distances', 'angles', 'poses', 'gestures'].forEach(function (cat) {
+  ['distances', 'azimuths', 'elevations', 'poses', 'gestures'].forEach(function (cat) {
     var t = free(cat) || pickText(sel(cat), ai);
     if (t) scene.push(t);
   });
   var expText = free('expressions') || pickText(sel('expressions'), ai);
   if (expText) {
     var inten = findItem(data.intensity, state.intensity) || { prefix: '' };
-    scene.splice(2, 0, (inten.prefix || '') + expText);
+    scene.splice(3, 0, (inten.prefix || '') + expText);
   }
   if (outfit && !(comp && outfitUsed)) {
     if (!(state.useReference && !outfitChanged)) {
@@ -80,6 +80,8 @@ function buildPrompt(data, state) {
   }
   var bg = (comp && bgUsed) ? '' : (free('backgrounds') || pickText(sel('backgrounds'), ai));
   if (bg) scene.push(bg);
+  var posText = free('positions') || pickText(sel('positions'), ai);
+  if (posText) scene.push(posText);
   var distItem = sel('distances');
   var isWide = !free('distances') && distItem && (distItem.id === 'dist_wide' || distItem.id === 'dist_long');
   if (state.bokeh && !isWide) {
@@ -170,21 +172,22 @@ function checkPrompt(data, state) {
   if (isWide && state.bokeh) issues.push({ level: '注意', msg: '引き構図と背景ぼかしは競合します（生成文からは自動で外れています）。ぼかしをOFFにすると意図が明確になります。', fix: { type: 'uncheck', id: 'bokeh', label: 'ぼかしをOFFにする' } });
   if (isWide && (state.aspectRatios === 'ar_4_5' || state.aspectRatios === 'ar_9_16')) issues.push({ level: '提案', msg: '縦構図は引きにくいです。16:9の横構図の方が引きが効きます。', fix: { type: 'set', id: 'aspectRatios', value: 'ar_16_9', label: '16:9にする' } });
   if (dist === 'dist_closeup' && !free('distances') && (state.poses === 'pose_walk' || state.poses === 'pose_run')) issues.push({ level: '注意', msg: '顔のアップでは歩く・走るポーズが見えません。距離を全身以上にするか、ポーズを変えてください。', fix: { type: 'set', id: 'distances', value: 'dist_full', label: '全身にする' } });
-  if (state.angles === 'angle_profile' && !free('angles') && state.gestures === 'gest_eye_contact' && !free('gestures')) issues.push({ level: '注意', msg: '横顔とカメラ目線は競合します。視線を外す仕草が自然です。', fix: { type: 'set', id: 'gestures', value: 'gest_look_away', label: '視線を外すにする' } });
+  if ((state.azimuths === 'az_left' || state.azimuths === 'az_right') && !free('azimuths') && state.gestures === 'gest_eye_contact' && !free('gestures')) issues.push({ level: '注意', msg: '真横向きとカメラ目線は競合します。視線を外す仕草が自然です。', fix: { type: 'set', id: 'gestures', value: 'gest_look_away', label: '視線を外すにする' } });
+  if ((state.azimuths === 'az_back' || state.azimuths === 'az_back_left' || state.azimuths === 'az_back_right') && !free('azimuths')) issues.push({ level: '提案', msg: '後ろ向きでは表情が見えません。表情指定は効きにくいので、ポーズや髪・服装の描写を厚くすると伝わります。' });
+  if (state.elevations === 'el_top' && !free('elevations') && state.distances === 'dist_closeup' && !free('distances')) issues.push({ level: '注意', msg: '真上から＋顔のアップはかなり特殊な構図です。意図通りか確認してください。' });
   if (outfitImg && free('outfits')) issues.push({ level: '注意', msg: '服装画像を使用中のため、服装の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_outfits', label: '服装の自由記述を消す' } });
   if (bgImg && free('backgrounds')) issues.push({ level: '注意', msg: '背景画像を使用中のため、背景の自由記述は生成文に入りません。', fix: { type: 'clear', id: 'free_backgrounds', label: '背景の自由記述を消す' } });
   if (!state.useReference && state.outfits === 'outfit_ref' && !free('outfits')) issues.push({ level: '注意', msg: '参照画像なし＋服装「参照画像のまま」では服装指定が入りません。', fix: { type: 'set', id: 'outfits', value: 'outfit_casual', label: 'カジュアル私服にする' } });
   var dirs = state.direction || [];
-  if (dirs.indexOf('dir_left') >= 0 && dirs.indexOf('dir_right') >= 0) issues.push({ level: '注意', msg: '演出で「人物を左に配置」と「人物を右に配置」が両方選ばれています。どちらか一方にしてください。' });
   if (dirs.indexOf('dir_negative') >= 0 && isClose) issues.push({ level: '注意', msg: '「余白を大きく」は寄り構図と競合します。距離を引くか、余白を外してください。' });
   if (dirs.indexOf('dir_telephoto') >= 0 && dirs.indexOf('dir_wideangle') >= 0) issues.push({ level: '注意', msg: '演出で「望遠圧縮」と「広角パース」が両方選ばれています。レンズ感はどちらか一方にしてください。' });
   if (dirs.length >= 6) issues.push({ level: '提案', msg: '演出要素が' + dirs.length + '個と多めです。盛りすぎると互いに打ち消し合うので、2〜4個に絞ると効きます。' });
   if (comp && state.ai === 'muse') issues.push({ level: '提案', msg: '複数画像の同時合成は Gemini / GPT の方が安定します。' });
 
-  var freeTotal = ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].reduce(function (n, c) { return n + free(c).length; }, 0);
+  var freeTotal = ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].reduce(function (n, c) { return n + free(c).length; }, 0);
   if (freeTotal > 240) issues.push({ level: '提案', msg: '自由記述が合計' + freeTotal + '文字と長めです。長いキャラ描写は主役感を強め、構図や背景と競合しやすくなります。短くするか、背景中心の記述にすると安定します。' });
 
-  var allFree = ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].map(free).join(' ').toLowerCase();
+  var allFree = ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].map(free).join(' ').toLowerCase();
   if (isWide && /(close-up|close up|face focus|bust-up)/.test(allFree)) issues.push({ level: '注意', msg: '自由記述に寄りの言葉（close-up等）があり、引き構図と競合しています。' });
   if (isClose && /(full body|wide shot|long shot|head to toe)/.test(allFree)) issues.push({ level: '注意', msg: '自由記述に引きの言葉（full body等）があり、寄り構図と競合しています。' });
   if (state.bokeh && /(bokeh|depth of field)/.test(allFree)) issues.push({ level: '提案', msg: 'ぼかしの指示がテンプレートと自由記述で重複しています。' });
@@ -220,9 +223,9 @@ if (typeof document !== 'undefined') {
       customAdd: v('customAdd'),
       expressions: v('expressions'), poses: v('poses'), gestures: v('gestures'), outfits: v('outfits'),
       free_expressions: v('free_expressions'), free_poses: v('free_poses'), free_gestures: v('free_gestures'),
-      free_outfits: v('free_outfits'), free_angles: v('free_angles'), free_distances: v('free_distances'),
+      free_outfits: v('free_outfits'), free_azimuths: v('free_azimuths'), free_elevations: v('free_elevations'), free_positions: v('free_positions'), free_distances: v('free_distances'),
       free_backgrounds: v('free_backgrounds'),
-      angles: v('angles'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
+      azimuths: v('azimuths'), elevations: v('elevations'), positions: v('positions'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
       direction: Array.prototype.map.call(document.querySelectorAll('input[name="direction"]:checked'), function (el) { return el.value; }),
       theme: v('theme'),
@@ -238,7 +241,7 @@ if (typeof document !== 'undefined') {
     $('preview').value = buildPrompt(DATA, currentState());
   }
 
-  function addSelect(cat, labelText) {
+  function addSelect(cat, labelText, containerId) {
     var wrap = document.createElement('label');
     wrap.className = 'field';
     var span = document.createElement('span'); span.textContent = labelText;
@@ -259,7 +262,7 @@ if (typeof document !== 'undefined') {
     }
     select.addEventListener('change', function () { manualEdit = false; if (window.__pbSyncFree) window.__pbSyncFree(); refresh(); });
     wrap.appendChild(span); wrap.appendChild(select);
-    $('selects').appendChild(wrap);
+    $(containerId || 'selects').appendChild(wrap);
     if (cat !== 'aspectRatios') {
       var fwrap = document.createElement('label'); fwrap.className = 'field free-field';
       var finput = document.createElement('input');
@@ -267,7 +270,7 @@ if (typeof document !== 'undefined') {
       finput.placeholder = labelText + 'の自由記述（入力するとテンプレートより優先）';
       finput.addEventListener('input', function () { manualEdit = false; if (window.__pbSyncFree) window.__pbSyncFree(); refresh(); });
       fwrap.appendChild(finput);
-      $('selects').appendChild(fwrap);
+      $(containerId || 'selects').appendChild(fwrap);
     }
   }
 
@@ -294,7 +297,19 @@ if (typeof document !== 'undefined') {
     var defChar = findItem(data.characters, (data.defaults || {}).character) || data.characters[0];
     if (defChar && defChar.note) $('charNote').textContent = defChar.note;
 
-    Object.keys(data.categories).forEach(function (cat) { addSelect(cat, data.categories[cat].label || cat); });
+    var uiGroups = [
+      { container: 'selectsPerson', cats: ['expressions', 'poses', 'gestures', 'outfits'] },
+      { container: 'selectsScene', cats: ['backgrounds', 'positions', 'azimuths', 'elevations', 'distances', 'aspectRatios'] }
+    ];
+    var placed = {};
+    uiGroups.forEach(function (g) {
+      g.cats.forEach(function (cat) {
+        if (data.categories[cat]) { addSelect(cat, data.categories[cat].label || cat, g.container); placed[cat] = true; }
+      });
+    });
+    Object.keys(data.categories).forEach(function (cat) {
+      if (!placed[cat]) addSelect(cat, data.categories[cat].label || cat, 'selectsScene');
+    });
 
     var profSel = $('profile');
     if (profSel) {
@@ -351,8 +366,8 @@ if (typeof document !== 'undefined') {
     function applyState(s) {
       if (!s) return;
       setValLater('profile', s.profile); setValLater('character', s.character);
-      ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setValLater(cat, s[cat]); });
-      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = s['free_' + cat] || ''; });
+      ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','aspectRatios','backgrounds'].forEach(function (cat) { setValLater(cat, s[cat]); });
+      ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = s['free_' + cat] || ''; });
       setValLater('intensity', s.intensity);
       $('useReference').checked = !!s.useReference; $('bokeh').checked = !!s.bokeh; $('noText').checked = !!s.noText; $('noSnow').checked = !!s.noSnow;
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
@@ -453,7 +468,7 @@ if (typeof document !== 'undefined') {
     function syncFreeUI() {
       var on = $('compositeMode') && $('compositeMode').checked;
       var nums = (on && $('outfitRole')) ? compositeNumbers() : {};
-      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) {
+      ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].forEach(function (cat) {
         var selEl = $(cat), freeEl = $('free_' + cat);
         if (!selEl) return;
         var dis = !!(freeEl && freeEl.value.trim());
@@ -520,7 +535,7 @@ if (typeof document !== 'undefined') {
     function setVal(id, val) { var el = $(id); if (el && val) el.value = val; }
     function setChk(id, val) { var el = $(id); if (el && typeof val === 'boolean') el.checked = val; }
     setVal('character', d.character);
-    ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, d[cat]); });
+    ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, d[cat]); });
     setChk('useReference', d.useReference); setChk('bokeh', d.bokeh); setChk('noText', d.noText); setChk('noSnow', d.noSnow);
     if (d.ai) { var r = document.querySelector('input[name="ai"][value="' + d.ai + '"]'); if (r) r.checked = true; }
     var ch0 = cs ? findItem(data.characters, cs.value) : defChar; if (ch0 && ch0.note) $('charNote').textContent = ch0.note;
@@ -551,7 +566,7 @@ if (typeof document !== 'undefined') {
     });
     function init2(def) {
       setVal('character', def.character);
-      ['expressions','poses','gestures','outfits','angles','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, def[cat]); });
+      ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','aspectRatios','backgrounds'].forEach(function (cat) { setVal(cat, def[cat]); });
       setChk('useReference', def.useReference); setChk('bokeh', def.bokeh); setChk('noText', def.noText); setChk('noSnow', def.noSnow);
       $('theme').value = def.theme || '';
       $('customAdd').value = ''; $('intensity').value = 'normal';
@@ -559,7 +574,7 @@ if (typeof document !== 'undefined') {
       document.querySelectorAll('input[name="direction"]').forEach(function (el) { el.checked = false; });
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
       $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = ''; $('outfitNote').value = '';
-      ['expressions','poses','gestures','outfits','angles','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = ''; });
+      ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = ''; });
       if (window.__pbSyncFree) window.__pbSyncFree();
       var bgSel2 = $('backgrounds'); if (bgSel2) bgSel2.disabled = false;
       if (window.__pbSyncComposite) window.__pbSyncComposite();
