@@ -43,7 +43,7 @@
     background:
       radial-gradient(1100px 480px at 85% -120px, var(--bg2), transparent 65%),
       var(--bg);
-    padding-bottom:calc(206px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding-bottom:calc(100px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     min-height:100dvh;
   }
   button{font:inherit; cursor:pointer; min-height:2.25rem}
@@ -53,13 +53,6 @@
 
   /* ---------- pixel sprites (hand-defined 16x16 assets) ---------- */
   img.pixel{image-rendering:pixelated; user-select:none; -webkit-user-drag:none}
-  .banner-cast{
-    display:flex; align-items:flex-end; justify-content:center; pointer-events:none;
-    gap:clamp(10px,4vw,44px); margin-top:4px; padding:6px 10px 2px; border-radius:12px;
-    background:linear-gradient(180deg,transparent 64%,rgba(244,213,138,.95) 64%);
-  }
-  .banner-cast img{height:42px; width:auto; filter:drop-shadow(0 2px 0 rgba(8,48,62,.18))}
-  .banner-cast .cast-obj{height:34px}
   .cast-strip{
     display:flex; align-items:flex-end; justify-content:center; pointer-events:none;
     gap:clamp(8px,3vw,28px); margin:12px 0 2px; padding:6px 8px 2px; border-radius:12px;
@@ -67,15 +60,8 @@
   }
   .cast-strip img{height:42px; width:auto}
   @media (max-width:640px){
-    .banner-cast{gap:10px}
-    .banner-cast img{height:32px}
-    .banner-cast .cast-obj{height:26px}
     .cast-strip img{height:32px}
   }
-  .news-head{display:flex; align-items:center; gap:9px; margin-bottom:7px}
-  .news-head .tag{margin-bottom:0}
-  .news-head img{height:38px; width:auto; flex:0 0 auto}
-  .news-head img.news-obj{height:34px}
   .phase-step img.pixel{height:20px; width:auto; display:inline-block; vertical-align:-5px; margin-right:5px}
   .stat .label img.pixel, .owned-head-sprite{
     height:20px; width:auto; display:inline-block; vertical-align:-5px; margin-right:5px;
@@ -89,11 +75,9 @@
     border:2px solid var(--line); border-radius:13px;
   }
   .medallion.sprite-medallion img{height:34px; width:auto}
-  .card-chibi{margin-left:auto; height:42px; width:auto; flex:0 0 auto}
   @media (max-width:640px){
     .medallion.sprite-medallion{width:38px; height:38px; flex-basis:38px}
     .medallion.sprite-medallion img{height:30px}
-    .card-chibi{height:34px}
   }
   .buy-btn img.pixel, .sell-btn img.pixel{
     height:20px; width:auto; display:inline-block; vertical-align:-5px; margin-right:6px;
@@ -103,7 +87,7 @@
   .memo-row .memo-sprite{height:30px; width:auto; flex:0 0 auto}
   @media (max-width:640px){ .memo-row .memo-sprite{height:26px} }
   .pool{align-items:center}
-  .pool img.pool-chip{height:20px; width:auto; display:block}
+  .pool img.pool-chip{height:17px; width:auto; display:block}
   .pool img.pool-chip.reserve{opacity:.38; filter:grayscale(.5)}
   .pool img.pool-chip.reserve-over{opacity:.6; filter:grayscale(.2) drop-shadow(0 0 3px var(--bad))}
   .payout .p-label img.pixel{height:22px; width:auto; display:inline-block; vertical-align:-6px; margin:0 4px}
@@ -135,23 +119,23 @@
   .island-banner{
     position:relative; border-radius:20px; overflow:hidden; box-shadow:var(--shadow);
     background:linear-gradient(180deg,#8fd8e8 0%,#5db9d6 55%,#2f93b8 100%);
-    color:#08303e; padding:14px 16px 10px;
+    color:#08303e; padding:10px 14px;
   }
   @media (prefers-color-scheme: dark){
     .island-banner{background:linear-gradient(180deg,#14506e 0%,#0f4260 55%,#0a3350 100%); color:#eaf7fa}
   }
   .island-banner svg{display:block; width:100%; height:auto}
   @media (max-width:640px){ .island-banner svg text{font-size:37px} .island-banner svg circle{r:13px} }
-  .banner-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap}
-  .banner-title{font-size:clamp(1.35rem,5vw,2rem); font-weight:900; margin:0; letter-spacing:.02em}
+  .banner-top{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap}
+  .banner-title{font-size:clamp(1.15rem,4.5vw,1.6rem); font-weight:900; margin:0; letter-spacing:.02em; white-space:nowrap}
   .beta-tag{display:inline-block; vertical-align:middle; margin-left:8px; padding:1px 9px;
     border-radius:999px; border:1.5px solid var(--gold); background:var(--gold-soft);
     color:var(--ink); font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
     font-size:.72rem; font-weight:900; letter-spacing:.04em; line-height:1.5}
-  .banner-sub{margin:2px 0 0; font-size:.85rem; opacity:.85; font-weight:700}
-  .seed-chip{
-    display:inline-flex; align-items:center; gap:6px; border:0; border-radius:999px;
-    background:rgba(255,255,255,.85); color:#0a4356; font-weight:900; padding:6px 12px; font-size:.85rem;
+  .seed-chip,.header-reset-btn{
+    display:inline-flex; align-items:center; gap:5px; border:0; border-radius:999px;
+    background:rgba(255,255,255,.85); color:#0a4356; font-weight:900; padding:6px 11px; font-size:.82rem;
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif; white-space:nowrap;
   }
   .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px}
   @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
@@ -165,20 +149,25 @@
   .turn-dots span.done{background:var(--teal)}
   .turn-dots span.now{background:var(--coral)}
 
-  /* ---------- news ---------- */
-  .news{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px}
-  @media (max-width:640px){.news{grid-template-columns:1fr}}
-  .news-card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; box-shadow:var(--shadow)}
-  .news-card .tag{display:inline-block; font-size:.72rem; font-weight:900; letter-spacing:.06em; padding:3px 9px; border-radius:999px; margin-bottom:7px}
+  /* ---------- news: one panel, three rows ---------- */
+  .news-panel{
+    margin-top:12px; background:var(--surface); border:1px solid var(--line);
+    border-radius:16px; box-shadow:var(--shadow); padding:6px 14px;
+  }
+  .news-row{
+    display:grid; grid-template-columns:3.4em 1fr; gap:10px; align-items:baseline;
+    padding:7px 0; font-weight:700; line-height:1.5; font-size:.95rem;
+  }
+  .news-row + .news-row{border-top:1px dashed var(--line)}
+  .news-row .tag{
+    font-size:.72rem; font-weight:900; letter-spacing:.04em; text-align:center;
+    padding:2px 0; border-radius:999px; white-space:nowrap;
+  }
   .tag-paper{background:var(--surface2); color:var(--teal-deep); border:1px solid var(--line)}
   .tag-rumor{background:var(--gold-soft); color:#8a5d00; border:1px solid var(--gold)}
   @media (prefers-color-scheme: dark){.tag-rumor{color:var(--gold)}}
-  .news-card.local{grid-column:1/-1}
   .tag-local{background:var(--surface2); color:var(--coral); border:1px solid var(--coral)}
   .price-line.demand-hot{color:var(--coral)}
-  .link-chip.demand{background:var(--gold-soft); border-color:var(--coral); color:var(--coral)}
-  .news-card p{margin:0; font-weight:700; line-height:1.55; font-size:.98rem}
-  .news-card .reliability{margin-top:6px; font-size:.75rem; color:var(--sub); font-weight:700}
 
   /* ---------- phase ---------- */
   .phase-steps{display:flex; gap:8px; margin-top:16px}
@@ -251,16 +240,13 @@
     box-shadow:0 8px 22px rgba(10,70,80,.18);
   }
   .cards.market .card.region-focus{box-shadow:0 0 0 3px var(--gold), 0 8px 22px rgba(10,70,80,.18)}
-  .cards.market .sector-name{font-size:1.04rem}
-  .cards.market .card-title{font-size:1.16rem; min-height:2.35em}
-  .cards.market .card-meta{font-size:.86rem}
-  .cards.market .medallion.sprite-medallion{width:48px; height:48px; flex-basis:48px}
-  .cards.market .medallion.sprite-medallion img{height:40px}
-  .cards.market .card-chibi{height:48px}
-  .cards.market .price-line{margin-top:12px; font-size:1.55rem; line-height:1.2}
-  .cards.market .price-line small{display:block; margin-top:3px; font-size:.78rem; line-height:1.5}
+  .cards.market .card-title{font-size:1.1rem}
+  .cards.market .card-meta{font-size:.84rem}
+  .cards.market .medallion.sprite-medallion{width:44px; height:44px; flex-basis:44px}
+  .cards.market .medallion.sprite-medallion img{height:36px}
+  .cards.market .price-line{font-size:1.5rem; line-height:1.2}
   .cards.market .buy-btn{
-    margin-top:13px; padding:15px 10px; border-radius:15px; font-size:1.1rem;
+    margin-top:10px; padding:13px 10px; border-radius:15px; font-size:1.05rem;
     box-shadow:0 6px 16px rgba(10,110,120,.35);
   }
   .cards.market .buy-btn img.pixel{height:24px; vertical-align:-6px}
@@ -268,12 +254,11 @@
   @media (max-width:640px){
     .cards.market{gap:10px}
     .cards.market .card{padding:13px 11px}
-    .cards.market .card-title{font-size:1.08rem}
-    .cards.market .medallion.sprite-medallion{width:42px; height:42px; flex-basis:42px}
-    .cards.market .medallion.sprite-medallion img{height:34px}
-    .cards.market .card-chibi{height:40px}
-    .cards.market .price-line{font-size:1.38rem}
-    .cards.market .buy-btn{padding:14px 6px; font-size:1.02rem}
+    .cards.market .card-title{font-size:1.02rem}
+    .cards.market .medallion.sprite-medallion{width:40px; height:40px; flex-basis:40px}
+    .cards.market .medallion.sprite-medallion img{height:32px}
+    .cards.market .price-line{font-size:1.34rem}
+    .cards.market .buy-btn{padding:12px 6px; font-size:1rem}
   }
 
   /* ---------- island map ---------- */
@@ -341,7 +326,7 @@
   .map-detail{
     margin-top:10px; background:var(--surface2); border:1px solid var(--line);
     border-radius:14px; padding:11px 13px; line-height:1.6; font-size:.92rem;
-    scroll-margin-bottom:240px;
+    scroll-margin-bottom:120px;
   }
   .map-detail .detail-head{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
   .map-detail .detail-head b{font-size:1.02rem; font-family:"Zen Maru Gothic",sans-serif}
@@ -360,9 +345,9 @@
   .map-detail .detail-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
   .map-detail .btn{padding:9px 14px; font-size:.88rem}
   .region-pill{
-    display:inline-flex; align-items:center; gap:6px; font-weight:900; color:var(--ink);
+    display:inline-flex; align-items:center; gap:5px; font-weight:900; color:var(--ink);
     background:var(--surface2); border:1.5px solid var(--rc,var(--line));
-    border-radius:999px; padding:2px 10px; margin:2px 0 4px; font-size:.82rem;
+    border-radius:999px; padding:1px 8px; font-size:.78rem; white-space:nowrap;
   }
   .region-pill .pin{width:9px; height:9px; border-radius:50%; background:var(--rc,var(--teal)); flex:0 0 9px}
   .card.region-focus{box-shadow:0 0 0 3px var(--gold), var(--shadow)}
@@ -374,8 +359,9 @@
   @media (max-width:380px){.cards{gap:8px}}
   .card{
     position:relative; width:100%; min-width:0; border:2px solid var(--line); border-radius:18px;
-    background:var(--surface); color:var(--ink); padding:12px; box-shadow:var(--shadow);
+    background:var(--surface); color:var(--ink); padding:11px 12px; box-shadow:var(--shadow);
     transition:border-color .15s, transform .15s, background .15s;
+    display:flex; flex-direction:column;
   }
   .card-main{
     display:block; width:100%; text-align:left; background:none; border:0; padding:0;
@@ -388,25 +374,43 @@
     background:var(--coral); color:#fff; font-weight:900; display:none; align-items:center; justify-content:center; font-size:.85rem;
   }
   .card.selected .check{display:flex}
-  .card-top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
-  .card-top > span:nth-child(2){min-width:0}
-  .sector-name,.stage-badge{white-space:nowrap}
+  /* card face, three lines: sprite+title+type badge / region+sector+efficiency / price */
+  .card-head{display:flex; align-items:center; gap:8px}
+  .card-head .card-title{flex:1; min-width:0}
+  .type-badge{
+    flex:0 0 24px; width:24px; height:24px; border-radius:8px; color:#fff;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family:"Zen Maru Gothic",sans-serif; font-weight:900; font-size:.82rem;
+  }
   .medallion{
     width:40px; height:40px; flex:0 0 40px; border-radius:13px; color:#fff; font-weight:900; font-size:1.15rem;
     display:flex; align-items:center; justify-content:center; font-family:"Zen Maru Gothic",sans-serif;
   }
-  .sector-name{font-weight:900; font-size:.95rem; line-height:1.2}
-  .stage-badge{font-size:.68rem; font-weight:900; padding:2px 7px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); color:var(--sub)}
-  .card-title{font-weight:900; font-size:1.02rem; line-height:1.35; min-height:2.7em}
-  .card-meta{font-size:.8rem; color:var(--sub); font-weight:700; line-height:1.55}
-  .card-meta b{color:var(--ink)}
-  .eff{color:var(--teal-deep); font-weight:900}
-  .asset-line{font-weight:900; font-variant-numeric:tabular-nums}
-  .price-line{margin-top:8px; font-weight:900; font-size:1.15rem; font-variant-numeric:tabular-nums}
-  .price-line small{font-size:.72rem; color:var(--sub)}
-  .link-chips{display:flex; gap:5px; flex-wrap:wrap; margin-top:7px}
-  .link-chip{font-size:.7rem; font-weight:900; padding:3px 8px; border-radius:999px; background:var(--surface2); border:1px solid var(--line); color:var(--sub)}
-  .link-chip.hot{background:var(--gold-soft); border-color:var(--gold); color:inherit}
+  .card-title{font-weight:900; font-size:1rem; line-height:1.3}
+  .card-meta{
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:7px;
+    font-size:.8rem; color:var(--sub); font-weight:700; line-height:1.4;
+  }
+  .card-meta .region-pill{margin:0}
+  .eff{color:var(--teal-deep); font-weight:900; white-space:nowrap}
+  .price-line{
+    margin-top:auto; padding-top:9px; font-weight:900; font-size:1.2rem;
+    font-variant-numeric:tabular-nums; display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  }
+  .price-line small{font-size:.72rem; color:var(--sub); font-weight:900}
+  .price-badge{
+    font-size:.7rem; font-weight:900; padding:2px 8px; border-radius:999px;
+    background:var(--gold-soft); border:1px solid var(--gold); color:inherit; white-space:nowrap;
+  }
+  .price-badge.demand{border-color:var(--coral); color:var(--coral)}
+  .price-badge.high{background:var(--surface2); border-color:var(--line); color:var(--sub)}
+  /* owned cards in the market phase: compact, sell UI only on tap */
+  .card.compact{padding:9px 11px; border-radius:15px}
+  .card.compact .medallion.sprite-medallion{width:34px; height:34px; flex-basis:34px; border-radius:10px}
+  .card.compact .medallion.sprite-medallion img{height:28px}
+  .card.compact .card-title{font-size:.94rem}
+  .card.compact .price-line{font-size:1.02rem; padding-top:6px}
+  .sell-hint{margin-left:auto; color:var(--sub); font-size:.72rem; font-weight:900; white-space:nowrap}
   .buy-btn{
     width:100%; margin-top:10px; border:0; border-radius:13px; padding:11px 8px; font-weight:900; color:#fff;
     background:linear-gradient(180deg,#12909c,var(--teal)); font-family:"Zen Maru Gothic",sans-serif; font-size:.98rem;
@@ -430,7 +434,7 @@
   }
 
   /* fatigue: black -> blue -> yellow -> red */
-  .fatigue{display:flex; align-items:center; gap:6px; margin-top:8px; font-size:.78rem; font-weight:900}
+  .fatigue{display:inline-flex; align-items:center; gap:5px; font-size:.78rem; font-weight:900; white-space:nowrap}
   .fatigue .dots{display:inline-flex; gap:3px}
   .fatigue .dots span{width:10px; height:10px; border-radius:50%; border:2px solid var(--line); display:inline-block}
   .card.fat-1{border-color:var(--fat1)} .card.fat-1 .card-title{color:var(--fat1)}
@@ -489,7 +493,7 @@
   .pos{color:var(--good)} .neg{color:var(--bad)}
 
   /* ---------- manual button ---------- */
-  .banner-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .banner-actions{display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; margin-left:auto}
   .manual-btn{
     display:inline-flex; align-items:center; gap:6px; border:0; border-radius:999px;
     background:var(--coral); color:#fff; font-weight:900; padding:6px 14px; font-size:.88rem;
@@ -499,8 +503,15 @@
     width:20px; height:20px; border-radius:50%; background:#fff; color:var(--coral);
     display:inline-flex; align-items:center; justify-content:center; font-size:.8rem; flex:0 0 20px;
   }
-  .manual-btn.bar{flex:0 0 auto; padding:10px 12px; font-size:.85rem}
-  @media (max-width:520px){ .manual-btn.bar{padding:10px 9px} .manual-btn.bar .q{display:none} }
+  @media (max-width:520px){
+    .island-banner{padding:9px 11px}
+    .banner-title{font-size:1.08rem}
+    .beta-tag{margin-left:5px; padding:0 7px}
+    .banner-actions{gap:6px}
+    .manual-btn{padding:6px 10px; font-size:.8rem}
+    .manual-btn .q{display:none}
+    .seed-chip,.header-reset-btn,.sound-btn{padding:6px 8px; font-size:.78rem}
+  }
 
   /* ---------- reset button & sheet ---------- */
   .reset-btn{
@@ -509,10 +520,6 @@
     font-family:"Zen Maru Gothic",sans-serif; flex:0 0 auto; white-space:nowrap;
   }
   .reset-btn .mark{font-size:1.05rem; line-height:1}
-  @media (max-width:520px){
-    body{padding-bottom:calc(222px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
-    .reset-btn.bar{padding:10px 12px}
-  }
   .overlay.reset-overlay{z-index:60; align-items:center}
   .sheet.reset-sheet{max-width:420px}
   .reset-choices{display:grid; gap:10px; margin-top:16px}
@@ -523,35 +530,33 @@
   .action-bar{
     position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--bar-bg);
     border-top:1px solid var(--line); backdrop-filter:blur(8px);
-    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:8px 14px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  /* Two rows at every width: the explanation spans the full width on
-     top (never squeezed into a sliver beside the buttons, which is
-     what happened between the old 520px breakpoint and desktop), and
-     the buttons sit in one row underneath. */
-  .action-inner{max-width:980px; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:8px}
-  .combo-preview{width:100%; min-width:0}
-  .combo-preview .combo-name{font-weight:900; font-size:1rem; line-height:1.3; overflow-wrap:anywhere}
-  .combo-preview .combo-note{font-size:.8rem; color:var(--sub); font-weight:700; line-height:1.45; overflow-wrap:anywhere}
-  .action-buttons{display:flex; align-items:stretch; gap:10px}
-  .action-buttons .manual-btn.bar,.action-buttons .reset-btn.bar{align-self:center; min-height:3rem}
-  .action-buttons .invest-btn{flex:1; margin-left:auto; max-width:460px; min-height:3.25rem}
-  @media (max-width:640px){
-    .combo-preview .combo-name{font-size:.96rem}
-    .action-buttons{gap:8px}
-    .action-buttons .invest-btn{max-width:none}
+  /* One row: two short instrument lines on the left (combo + chips),
+     the single main action on the right. */
+  .action-inner{max-width:980px; margin:0 auto; display:flex; align-items:center; gap:12px}
+  .combo-preview{flex:1; min-width:0}
+  .combo-preview .combo-name{
+    font-weight:900; font-size:1rem; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .combo-sub{display:flex; align-items:center; gap:8px; min-height:1.35rem}
+  .combo-preview .combo-note{
+    font-size:.8rem; color:var(--sub); font-weight:900; line-height:1.35;
+    font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   .combo-preview .combo-note .warn{color:var(--bad)}
-  .pool{display:flex; gap:3px; margin-top:4px; flex-wrap:wrap}
+  .action-inner .invest-btn{flex:0 0 auto; min-width:168px; min-height:3.1rem}
+  @media (max-width:640px){
+    .action-inner{gap:9px}
+    .combo-preview .combo-name{font-size:.94rem}
+    .action-inner .invest-btn{min-width:128px; padding:12px 10px; font-size:.96rem}
+  }
+  .pool{display:inline-flex; gap:2px; flex-wrap:nowrap; flex:0 0 auto}
   .pool span{width:15px; height:15px; border-radius:50%; background:var(--gold); border:2px solid #b97e00; display:inline-block}
   .pool span.spent{background:transparent; border-color:var(--line)}
   .pool span.reserve{background:transparent; border:2px dashed var(--gold)}
   .pool span.reserve-over{background:transparent; border:2px dashed var(--bad)}
-  .type-chip{display:inline-flex; align-items:center; gap:5px; font-size:.72rem; font-weight:900;
-    padding:3px 9px 3px 4px; border-radius:999px; border:1px solid var(--line); background:var(--surface2); margin-top:7px}
-  .type-chip .t-kanji{width:19px; height:19px; border-radius:6px; color:#fff; font-size:.72rem;
-    display:inline-flex; align-items:center; justify-content:center; font-family:"Zen Maru Gothic",sans-serif}
-  .type-chip small{color:var(--sub); font-weight:700}
   .sell-btn{width:100%; margin-top:10px; border:1px solid var(--line); border-radius:13px; padding:9px 8px;
     font-weight:900; background:var(--surface2); color:var(--ink); font-size:.9rem}
   .sell-confirm{margin-top:10px; border:1px solid var(--coral); border-radius:13px; padding:9px;
@@ -560,10 +565,9 @@
   .sell-confirm button{flex:1; border:0; border-radius:10px; padding:9px 4px; font-weight:900; color:#fff;
     background:linear-gradient(180deg,#f06a3b,var(--coral))}
   .sell-confirm button.cancel{background:var(--surface); color:var(--ink); border:1px solid var(--line)}
-  .bottleneck-badge{position:absolute; top:8px; left:8px; z-index:2; font-size:.68rem; font-weight:900;
-    background:var(--gold); color:#5c3d00; border-radius:999px; padding:3px 8px}
-  .card.bottleneck{box-shadow:0 0 0 3px var(--gold), var(--shadow); padding-top:36px}
-  .type-chip b{white-space:nowrap}
+  .bottleneck-badge{position:absolute; top:-9px; right:10px; z-index:2; font-size:.66rem; font-weight:900;
+    background:var(--gold); color:#5c3d00; border-radius:999px; padding:2px 8px; white-space:nowrap}
+  .card.bottleneck{box-shadow:0 0 0 3px var(--gold), var(--shadow)}
   .invest-btn{
     border:0; border-radius:16px; padding:14px 22px; font-weight:900; font-size:1.05rem; color:#fff;
     background:linear-gradient(180deg,#f06a3b,var(--coral)); box-shadow:0 6px 16px rgba(228,87,46,.4);
@@ -850,9 +854,20 @@
   .breakdown .b-op{font-weight:900; color:var(--sub); font-size:1.1rem}
   @media (max-width:480px){.breakdown .b-value{font-size:.95rem}}
   .combo-banner{
-    text-align:center; font-weight:900; border-radius:14px; padding:10px; margin:12px 0;
-    background:var(--gold-soft); border:1px solid var(--gold); line-height:1.6;
+    text-align:center; font-weight:900; border-radius:14px; padding:10px 12px; margin:10px 0 0;
+    background:var(--gold-soft); border:1px solid var(--gold); line-height:1.55; font-size:.95rem;
   }
+  .result-details{margin-top:12px; border:1px solid var(--line); border-radius:14px; overflow:hidden}
+  .result-details > summary{
+    cursor:pointer; list-style:none; padding:11px 14px; font-weight:900; font-size:.92rem;
+    background:linear-gradient(180deg,var(--surface),var(--surface2)); color:var(--teal-deep);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .result-details > summary::-webkit-details-marker{display:none}
+  .result-details > summary::after{content:"開く ▾"; font-size:.75rem; color:var(--sub); white-space:nowrap}
+  .result-details[open] > summary::after{content:"畳む ▴"}
+  .result-details-body{padding:2px 14px 12px}
+  .result-extra{line-height:1.65; font-size:.9rem; font-weight:700; margin:10px 0 2px}
   .result-rows{display:grid; gap:8px; margin:12px 0}
   .result-row{display:flex; align-items:center; gap:10px; background:var(--surface2); border:1px solid var(--line); border-radius:14px; padding:10px 12px}
   .result-row.lost{border-color:var(--bad)}
@@ -960,17 +975,14 @@
 <div class="wrap">
   <header class="island-banner">
     <div class="banner-top">
-      <div>
-        <h1 class="banner-title">蒼島ぽかぽか商会<span class="beta-tag">β0.1</span></h1>
-        <p class="banner-sub">南海の島国・蒼島で、8週間かけて物件を集め、ネットワークを育てよう</p>
-      </div>
+      <h1 class="banner-title">蒼島ぽかぽか商会<span class="beta-tag">β0.1</span></h1>
       <div class="banner-actions">
         <button class="manual-btn manual-open-btn" type="button"><span class="q" aria-hidden="true">？</span>遊び方</button>
         <button class="seed-chip" id="seedChip" type="button" aria-label="シードを変更する">シード <span id="seedLabel">----</span> ✎</button>
+        <button class="header-reset-btn reset-open-btn" type="button" aria-label="リセットして最初からやり直す">↺ リセット</button>
         <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="音をオフにする">♪ 音 ON</button>
       </div>
     </div>
-    <div class="banner-cast" aria-hidden="true"><img class="pixel cast-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGNkwAJeZET8xyYuMWMFI7oYigAujfgMYiRFIzaD4CZFudn8Z2BgYFg6IQ+vpuiCSQwMDAwMy3YdYWRgYGBgQpaEaZb0asPQCBNDt4AJm8Ln26pQDMEmBgMsyJyXk9YxXPDQYGBgYGB4vq2K4XrXNjibgYGB4YKHBsPLSetQDECJBULhgO5/DANggJR0gBEG/6+twhml2OQwDCAVYPXCr2+vsbqCjUuUsBfQNWDThNcFEgoGcNtfPLjAiEts8AAAVjZLYOz/eKwAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4nGNkwAJ+3cn7j02cTWUSI7oYigAujfgMYiRFIzaD4CZJKBj8Z2BgYHi+rQqvJkmvNgYGBgaGFw8uMDIwMDAwIUsS0oxNDRO6AkmvNrgt+MRggAWZ83LSOoYLHhoM4nlBcLHrXdvgtr6ctA7DAJRYIBQO6P7HcAFMIvHeNqyxgqwRBjDC4P+1VTijFJschgGkAgwnMTAwMES52WB1xbJdRwh7AV0DNk14XQCLCQYGRKBhExs8AAA1y0vvjGN5wAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR4nGNkwAI+THP7j01cIGsXI7oYigAujfgMYiJGAz4AN0lCweA/AwMDw/NtVXg1SHq1MTAwMDC8eHCBEasBMIBsEEwTTFzSqw1uAAs2TcgasBmIDFAMeDlpHYri3wqODAwMDAyPrjkyMDzYD5dHBiixQCgc0P2PYQAMkJIOMKLx/7VVONMCNjnqpQNkYBAyDasrLqzJIuwFdA3YNOF1AXKCgoU2NrHBAwAgxktXFZG0LAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGNkwAJCeu78xya+pkSFEV0MRQCXRnwGMRGjAR+AmyShYPCfgYGB4fm2KrwaJL3aGBgYGBhePLjAiOECQpqxqcHqBZgtuPjIgAWZ83LSOhRbrndtQ+HD5JEBSiwQCgd0/2O4ACYRus0Ia3Qia4QBjDD4f20VzrSATY566QAZwMICHRDlBXQN2DThNQCX7YTkBg4AAHVxQR0Y/zbfAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nGNkwAKm5Z34j008a5IFI7oYigAujfgMYiJVM7paFnTJzIxHeDVPnyGHwmdC5sA0S3q1MUh6tcHFkfnoFqAYgAweXduNlw8DKF54OWkdAwMDA8PzbVUMDA/2M1zv2obCh8kzsBXA9WCNBVzhAPM/cixgxCsDAwOD3pIFWGPkUkwCVvUo4P+1Vf/1liz4/+vbaxSst2TB///XVmEYjDUQzwR5EyXGwIDDC1FuNli9sGzXEQz1OKMRpgGbJrwukFAwgNv+4sEFRlxigwcAAMVRZExFP3cOAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel cast-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"></div>
   </header>
 
   <section class="stats" aria-label="現在の状況">
@@ -993,7 +1005,7 @@
     </div>
   </section>
 
-  <details class="fold-panel" id="mapSection" open>
+  <details class="fold-panel" id="mapSection">
     <summary class="fold-summary">
       <img class="pixel owned-head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false">
       <h2>蒼島マップ</h2>
@@ -1064,43 +1076,16 @@
     </div>
   </details>
 
-  <section class="news" aria-label="今週のヒント">
-    <article class="news-card">
-      <div class="news-head"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><span class="tag tag-paper">島の新聞</span></div>
-      <p id="newspaperText">—</p>
-      <p class="reliability">信頼度：高（予報は約7割当たる）。みんな知っている情報なので、儲けはほどほど。</p>
-    </article>
-    <article class="news-card">
-      <div class="news-head"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nGNkwALymqb9xyY+qS6LEV0MRQCXRnwGMZGqGV0tC7rkxBARvJrz17xB4TMhc2CaJb3aMDTCxNAtYMKm8Pm2KhRDsInBAIoXXk5ax3DBQ4OBgYGB4fm2KobrXdvgbAYGBoYLHhoMLyetY2CQsoPrwRoLuMIB5n/kWMCIVwYGBoZpeSewxkjWJAsM9Rhh8P/aKpzRiU0OwwBSAVYv2OioYXXFkSu3CHsBXQM2TXhdIKFgALf9xYMLjLjEBg8AAO9sTAyzdGhhAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><span class="tag tag-rumor">酒場の噂</span></div>
-      <p id="rumorText">—</p>
-      <p class="reliability">信頼度：低（当たるのは約半々）。ただし当たれば大金が降ってくる。</p>
-    </article>
-    <article class="news-card local">
-      <div class="news-head"><img class="pixel news-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><span class="tag tag-local">地方紙・地域の様子</span></div>
-      <p id="localText">—</p>
-      <p class="reliability">信頼度：中（約6〜7割）。地域全体に効くので、同地域に固めるほど当たりも外れも一緒になる。</p>
-    </article>
+  <section class="news-panel" aria-label="今週のヒント">
+    <div class="news-row"><span class="tag tag-paper">新聞</span><span id="newspaperText">—</span></div>
+    <div class="news-row"><span class="tag tag-local">地方</span><span id="localText">—</span></div>
+    <div class="news-row"><span class="tag tag-rumor">噂</span><span id="rumorText">—</span></div>
   </section>
 
   <div class="phase-steps" aria-label="今週の流れ">
     <div class="phase-step" id="phaseMarket"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">① 市場：物件を買う</div>
     <div class="phase-step" id="phaseOperate"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false">② 運用：3件で投資</div>
   </div>
-
-  <details class="fold-panel" id="ownedSection" open>
-    <summary class="fold-summary">
-      <img class="pixel owned-head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">
-      <h2 id="ownedTitle">所有物件</h2>
-      <span class="head-note" id="ownedNote"></span>
-      <span class="fold-hint" aria-hidden="true"></span>
-      <span class="fold-chevron" aria-hidden="true">▾</span>
-    </summary>
-    <div class="owned-body">
-      <p class="instruction" id="operateInstruction" hidden>所有物件から3件選んで、資金チップ10枚を配分しよう<br>
-        <span class="sub" id="operateSub"></span></p>
-      <div class="cards" id="ownedCards"></div>
-    </div>
-  </details>
 
   <details class="fold-panel market-panel" id="marketSection" open aria-label="市場に出ている物件">
     <summary class="fold-summary">
@@ -1111,13 +1096,27 @@
       <span class="fold-chevron" aria-hidden="true">▾</span>
     </summary>
     <div class="market-body">
-      <p class="instruction">市場に物件が4件。上の所有物件と見比べて、最大1件まで買えるよ<br>
-        <span class="sub">買えば物件が残って、つながりも強くなる。買わなければ、その週に使えるお金が多くなる。早い週は安く、後の週ほど高い。同じ地域の物件を集めるほど、その地域の物件は人気が出て値段が上がっていく。持っている物件はここで売ることもできる（物件の値段の85%）。</span></p>
+      <p class="instruction">最大1件まで購入できる<span class="sub">（買うと今週の運用資金は減る。売却は下の所有カードをタップ・評価額の85%）</span></p>
       <div class="cards market" id="marketCards"></div>
     </div>
   </details>
 
-  <details class="fold-panel" id="memoSection" open aria-label="業種と地域の傾向と推移">
+  <details class="fold-panel" id="ownedSection" open>
+    <summary class="fold-summary">
+      <img class="pixel owned-head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">
+      <h2 id="ownedTitle">所有物件</h2>
+      <span class="head-note" id="ownedNote"></span>
+      <span class="fold-hint" aria-hidden="true"></span>
+      <span class="fold-chevron" aria-hidden="true">▾</span>
+    </summary>
+    <div class="owned-body">
+      <p class="instruction" id="operateInstruction" hidden>3件選んでチップを配分<br>
+        <span class="sub" id="operateSub"></span></p>
+      <div class="cards" id="ownedCards"></div>
+    </div>
+  </details>
+
+  <details class="fold-panel" id="memoSection" aria-label="業種と地域の傾向と推移">
     <summary class="fold-summary">
       <img class="pixel owned-head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">
       <h2>島の景気メモ</h2>
@@ -1143,14 +1142,9 @@
   <div class="action-inner">
     <div class="combo-preview" aria-live="polite">
       <div class="combo-name" id="comboName">市場フェーズ</div>
-      <div class="combo-note" id="comboNote"></div>
-      <div class="pool" id="poolDots" aria-hidden="true"></div>
+      <div class="combo-sub"><span class="combo-note" id="comboNote"></span><span class="pool" id="poolDots" aria-hidden="true"></span></div>
     </div>
-    <div class="action-buttons">
-      <button class="manual-btn bar manual-open-btn" type="button" aria-label="遊び方マニュアルを開く"><span class="q" aria-hidden="true">？</span>遊び方</button>
-      <button class="reset-btn bar reset-open-btn" type="button" aria-label="リセットして最初からやり直す"><span class="mark" aria-hidden="true">↺</span><span class="reset-label">リセット</span></button>
-      <button class="invest-btn" id="actionBtn" type="button">買わずに運用へ</button>
-    </div>
+    <button class="invest-btn" id="actionBtn" type="button">買わずに運用へ</button>
   </div>
 </div>
 
@@ -1209,9 +1203,6 @@
   <div class="sheet flow-sheet" id="resultSheet">
     <div class="sheet-scroll">
     <h2 id="resultTitle">第1週の結果</h2>
-    <div class="factor-row" id="factorRow"></div>
-    <h3 style="margin:0 0 6px;font-size:.95rem">地域の様子（地域全体への追い風／向かい風）</h3>
-    <div class="region-row" id="regionRow"></div>
     <div class="payout">
       <div class="p-label"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">配布された資金<img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></div>
       <div class="p-amount" id="payoutAmount">0万円</div>
@@ -1219,10 +1210,19 @@
     </div>
     <div class="combo-banner" id="comboBanner"></div>
     <div class="result-rows" id="resultRows"></div>
-    <div class="breakdown" id="resultBreakdown"></div>
-    <div class="obs" id="observation"></div>
-    <h3 style="margin:14px 0 4px;font-size:.95rem">今週の仕事ごとの動き</h3>
-    <div class="sector-bars" id="sectorBars"></div>
+    <details class="result-details" id="resultDetails">
+      <summary>今週の詳しい内訳</summary>
+      <div class="result-details-body">
+        <div class="result-extra" id="resultExtra"></div>
+        <div class="factor-row" id="factorRow"></div>
+        <h3 style="margin:0 0 6px;font-size:.95rem">地域の様子（地域全体への追い風／向かい風）</h3>
+        <div class="region-row" id="regionRow"></div>
+        <div class="breakdown" id="resultBreakdown"></div>
+        <div class="obs" id="observation"></div>
+        <h3 style="margin:14px 0 4px;font-size:.95rem">今週の仕事ごとの動き</h3>
+        <div class="sector-bars" id="sectorBars"></div>
+      </div>
+    </details>
     </div>
     <div class="sheet-foot">
       <div class="btn-row">
@@ -1628,7 +1628,7 @@
           <div class="manual-card"><b class="card-head">① 新聞・噂・地方紙を読む</b>
             画面の上の方に今週のヒントが3つ出る。どの仕事・どの地域がもうかりそうか、まず見当を付けよう。</div>
           <div class="manual-card"><b class="card-head">② 市場で最大1件買う（売ることもできる）</b>
-            物件4件から1件だけ買える（買わないのも自由）。「この物件を買う」を押すと、値段・買ったあとのお金・物件の値段との差を確認してから買うことになるので、間違えて押しても買ってしまうことはない。値段は早い週の200万円くらいから、後の週は1,000万円くらいまで上がっていく。手持ちのお金が値段より多いときだけ買える。同じ地域の物件を多く持つほど、その地域の物件は人気が出て値段が上がるので、カードの表示も見よう。持っている物件を売ること（物件の値段の85%）も、ここでできる。</div>
+            物件4件から1件だけ買える（買わないのも自由）。「この物件を買う」を押すと、値段・買ったあとのお金・物件の値段との差を確認してから買うことになるので、間違えて押しても買ってしまうことはない。値段は早い週の200万円くらいから、後の週は1,000万円くらいまで上がっていく。手持ちのお金が値段より多いときだけ買える。同じ地域の物件を多く持つほど、その地域の物件は人気が出て値段が上がるので、カードの表示も見よう。持っている物件を売ること（物件の値段の85%）も、ここでできる。所有物件のカードをタップすると売却ボタンが出る。</div>
           <div class="manual-card"><b class="card-head">③ 3件にチップを分ける（残してもよい）</b>
             持っている物件から3件を選び、お金のチップを分ける。チップ1枚＝手持ちのお金の10分の1で、基本は10枚。全部使わなくてもよく、<b>残したチップは最大3枚まで次の週に取っておける</b>（次の週は最大13枚まで使える）。手がかりの少ない週は7枚だけ使って取っておき、新聞が当たりそうな週やコンボが組める週に、取っておいた分まで使うのが勝負どころ。最後の週は次の週がないので、残す意味は損を避けることだけになる。</div>
           <div class="manual-card"><b class="card-head">④ 結果発表</b>
@@ -1700,7 +1700,7 @@
       <section class="manual-sec" id="manual-sec4">
         <h3><span class="sec-no">5</span>コンボ一覧</h3>
         <p>選んだ3件の組み合わせで決まる。倍率は<b>その週のもうけ</b>にかかる（損をした週は倍率なし）。コンボが重なっても、かかるのは一番大きい倍率1つだけ。</p>
-        <div class="manual-note"><b>コンボの効き具合（画面の「発揮率」）は、いちばん少ないチップで決まる。</b>コンボで増えるお金は、3件の中でいちばん少ないチップの数に合わせて変わる。いちばん少ない物件が1枚なら60%、2枚なら80%、3枚以上なら100%効く。たとえば同じ地域の×1.5でも、チップが6・3・1なら実際に効くのは×1.3まで弱まり、4・3・3なら×1.5が全部効く。画面の下の方に効き具合と、いちばん少ない物件が表示される。本命に寄せるほどその物件のもうけは伸びるが、コンボは弱くなる。チップの分け方そのものがパズルになる。</div>
+        <div class="manual-note"><b>コンボの効き具合（画面の「発揮率」）は、いちばん少ないチップで決まる。</b>コンボで増えるお金は、3件の中でいちばん少ないチップの数に合わせて変わる。いちばん少ない物件が1枚なら60%、2枚なら80%、3枚以上なら100%効く。たとえば同じ地域の×1.5でも、チップが6・3・1なら実際に効くのは×1.3まで弱まり、4・3・3なら×1.5が全部効く。画面の下の方には実際に効く倍率（実効倍率）が表示され、いちばん少ない物件には「ボトルネック」の印が付く。本命に寄せるほどその物件のもうけは伸びるが、コンボは弱くなる。チップの分け方そのものがパズルになる。</div>
         <table class="manual-table">
           <tr><th>コンボ</th><th>成立条件と組み合わせ例</th><th>倍率</th></tr>
           <tr><td><b>島内完結コンボ</b></td>
@@ -1738,9 +1738,9 @@
           <div class="stage-box"><b>販売・接客</b><span class="stage-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"></span>観光・小売<br><small>リゾートホテル・日用品店など</small></div>
         </div>
         <p>例：漁船団（農業）→ 港湾倉庫（運輸）→ リゾートホテル（観光）。農業＋工業＋小売のぴったりの形（果樹園→缶詰工場→日用品店）は、上の「島内完結コンボ」になる。</p>
-        <div class="manual-note">最初に持っている2件は同じ地域で、物の流れの役目も別々。足りない役目の物件や、同じ地域の物件を買うと、早いうちからコンボが組めるようになる。市場カードの「同じ仕事を何件持っているか／同じ地域を何件持っているか」の表示も目印になる。</div>
+        <div class="manual-note">最初に持っている2件は同じ地域で、物の流れの役目も別々。足りない役目の物件や、同じ地域の物件を買うと、早いうちからコンボが組めるようになる。市場カードの地域・業種・個性バッジ（成／円／連）を見て、持っている物件と重なるかどうかを確かめよう。</div>
         <div class="manual-note"><b>まだ知られていない組み合わせもあるらしい。</b>表にない組み合わせで倍率が出ることがあるとか。酒場でも噂だけが先に広まっていて、確かなことは誰も知らない。いろいろな組み合わせを試してみよう。一度出た組み合わせは、次から画面でも表示される。</div>
-        <div class="manual-note"><b>同じ地域ばかり使うと飽きられる（画面の「飽和」）。</b>同じ地域の3件を使う週が続くと、倍率は1週目×1.5、2週目×1.35、3週目から×1.2（一番下）まで下がる。物の流れなど別のコンボが使われた週も、同じ地域の3件なら続いたものとして数える。別の地域の3件を使うか、同じ地域でない組み合わせの週を挟むと、次から×1.5に戻る。画面の下の方に今の倍率と飽きられ具合が表示されるので、地域を交代で使う理由になる。</div>
+        <div class="manual-note"><b>同じ地域ばかり使うと飽きられる（画面の「飽和」）。</b>同じ地域の3件を使う週が続くと、倍率は1週目×1.5、2週目×1.35、3週目から×1.2（一番下）まで下がる。物の流れなど別のコンボが使われた週も、同じ地域の3件なら続いたものとして数える。別の地域の3件を使うか、同じ地域でない組み合わせの週を挟むと、次から×1.5に戻る。画面の下の方に「飽和：北×1.2」のように今の倍率が表示されるので、地域を交代で使う理由になる。</div>
         <div class="manual-note"><b>強い組み合わせほど、もらえるお金の動きは荒れる。</b>物の流れのような大きな倍率や、大きなつながりのボーナスほど、その週にもらえる額の動きが大きい。うまくかみ合えば大当たりでお金がどっと降ってくることもあれば、思ったほど伸びない週もある。弱い組み合わせや、分け方を散らしたときは、動きが小さい分だけ安定している。</div>
       </section>
 
@@ -1749,7 +1749,7 @@
         <p>コンボとは別に、<b>持っている物件同士のつながり</b>そのものがお金を生む。選んだ物件それぞれについて、「同じ仕事の物件を何件持っているか」と「同じ地域の物件を何件持っているか」が多いほど、追加でもらえるお金がぐんと増える。</p>
         <div class="formula">ボーナス ＝ 選んだ3件の値段の合計 × 1.6% × <span class="hl">つながりの強さ<sup>0.8</sup></span>（増え方は少しずつゆるやかに）</div>
         <ul>
-          <li><b>つながりの強さ（画面の「ネットワーク力」）</b>は、選んだ物件ごとに（同じ仕事の持ち数−1）＋（同じ地域の持ち数−1）を計算して、全部足したもの。画面の下の方に、もらえそうな額と一緒に表示される。</li>
+          <li><b>つながりの強さ（画面の「ネットワーク力」）</b>は、選んだ物件ごとに（同じ仕事の持ち数−1）＋（同じ地域の持ち数−1）を計算して、全部足したもの。結果画面の「今週の詳しい内訳」で、もらえた額と一緒に確かめられる。</li>
           <li>たとえば選んだ3件の値段の合計が600万円で、つながりの強さが6なら<b>約40万円</b>、10なら約60万円が追加で降ってくる。強くなるほど増え方はゆるやかになるので、同じ組み合わせに固めすぎるより、散らしたり物の流れと組み合わせたりする余地が残る。</li>
           <li>ボーナスが出るのは<b>その週にもうかったときだけ</b>。損をした週は出ない。</li>
           <li><b>連携型</b>の物件を選ぶと、その物件1件につき、つながりの強さが<b>+2</b>される。つながりがまだ弱い早いうちほど効くので、連携型を中心に集めるのも手。</li>
@@ -1826,10 +1826,10 @@
           <li>強いコンボでもらえる額のブレ（大当たり／伸び悩み）もシードで決まるので、同じシード・同じ手順なら同じになる。物件の個性（成長型・円熟型・連携型）もシードで決まる。ただし赤い物件が出ていくかどうか（約35%）だけは毎回くじ引き。同じ手順でも結果が変わることがある。</li>
           <li>画面の上の方のシード表示を押すと開始画面が開き、シードを入れて最初から始め直せる。遊んでいる途中のゲームがあるときは注意が出て、×ボタン・「やめて戻る」・Escキーで閉じれば、そのまま続けられる。始め直すボタンを押したときだけ、今の進行が消える。</li>
           <li>結果画面のコインの音は、画面の上の方の「♪ 音 ON／OFF」で切り替えられる。</li>
-          <li>遊んでいる途中は、画面の下の方のボタン（結果画面ではシートの中）の<b>「↺ リセット」</b>からいつでもやり直せる。「同じシードで最初から」なら同じ島をもう一度、「新しい島」でランダムな島に移れる。お金・持っている物件・お疲れ・取っておいたチップなど、今の状態はすべて最初に戻る。</li>
+          <li>遊んでいる途中は、画面の上の<b>「↺ リセット」</b>（結果画面ではシートの中）からいつでもやり直せる。「同じシードで最初から」なら同じ島をもう一度、「新しい島」でランダムな島に移れる。お金・持っている物件・お疲れ・取っておいたチップなど、今の状態はすべて最初に戻る。</li>
           <li>最終結果画面では「同じシードで再挑戦」と「新しい島へ」が選べる。</li>
         </ul>
-        <div class="manual-note">このマニュアルは、タイトル画面や画面の上・下にある「遊び方」ボタンからいつでも開ける。閉じれば遊んでいた画面にそのまま戻り、ゲームはリセットされない。</div>
+        <div class="manual-note">このマニュアルは、タイトル画面や画面の上にある「遊び方」ボタンからいつでも開ける。閉じれば遊んでいた画面にそのまま戻り、ゲームはリセットされない。</div>
       </section>
 
       <section class="manual-sec" id="manual-sec10">
@@ -2591,6 +2591,7 @@ var boughtThisTurn = null;   // property bought this turn, for the result sheet
 var soldThisTurn = [];       // properties sold this turn, for the result sheet
 var carryChips = 0;          // reserve chips carried into this week (0..RESERVE_CAP)
 var sellConfirmIdx = -1;     // owned index awaiting sell confirmation
+var sellRevealIdx = -1;      // owned index whose sell UI is revealed (market phase)
 var buyConfirmIdx = -1;      // market index awaiting purchase confirmation
 var gameStarted = false;     // true once the start button has begun a game
 var soundOn = true;          // coin-sound toggle, kept for the session
@@ -2637,7 +2638,7 @@ function startGame(seedStr){
   discoveredHidden = {};
   regionStreakRegion = null; regionStreak = 0;
   mapFocusRegion = null;
-  carryChips = 0; soldThisTurn = []; sellConfirmIdx = -1; buyConfirmIdx = -1;
+  carryChips = 0; soldThisTurn = []; sellConfirmIdx = -1; sellRevealIdx = -1; buyConfirmIdx = -1;
   gameStarted = true;
   finalRecordResult = null;
   $("seedLabel").textContent = seedStr;
@@ -2652,7 +2653,7 @@ function startGame(seedStr){
 
 function renderTurn(){
   phase = "market";
-  selected = []; alloc = {}; boughtThisTurn = null; soldThisTurn = []; sellConfirmIdx = -1; buyConfirmIdx = -1;
+  selected = []; alloc = {}; boughtThisTurn = null; soldThisTurn = []; sellConfirmIdx = -1; sellRevealIdx = -1; buyConfirmIdx = -1;
   var turn = currentTurn();
   $("turnValue").innerHTML = "第" + (turnIdx+1) + "週 <small>/ 全" + TURNS + "週</small>";
   $("turnDots").innerHTML = "";
@@ -2677,12 +2678,10 @@ function renderAll(){
   $("operateInstruction").hidden = phase !== "operate";
   if (phase === "operate"){
     $("operateSub").textContent =
-      "チップ1枚＝" + fmt(funds/CHIPS) + "万円、今週は" + totalChips() + "枚" +
-      (carryChips > 0 ? "（持ち越し予備" + carryChips + "枚込み）" : "") +
-      "。コンボ発揮率は最低配分で決まる（1枚60%・2枚80%・3枚100%）。" +
-      "残したチップは最大" + RESERVE_CAP + "枚まで翌週へ持ち越せる。" +
-      (turnIdx + 1 >= TURNS ? "最終週は持ち越せない。" : "") +
-      "赤い物件は独立の危険、休ませた物件は疲弊が回復する。";
+      "チップ1枚＝" + fmt(funds/CHIPS) + "万円・全" + totalChips() + "枚" +
+      (carryChips > 0 ? "（予備持ち越し" + carryChips + "枚込み）" : "") +
+      "／最低配分3枚で発揮率100%／予備は最大" + RESERVE_CAP + "枚まで持ち越し" +
+      (turnIdx + 1 >= TURNS ? "（最終週は不可）" : "");
   }
   renderMap();
   renderMarket();
@@ -2692,29 +2691,27 @@ function renderAll(){
 }
 
 function cardFaceHTML(card){
-  var s = sectorById(card.sector), r = regionById(card.region);
-  return '<span class="card-top">' +
+  var s = sectorById(card.sector), r = regionById(card.region), t = propType(card);
+  return '<span class="card-head">' +
       '<span class="medallion sprite-medallion" style="border-color:' + s.color + '">' +
         spriteHTML(SECTOR_SPRITES[s.id].obj, "") + '</span>' +
-      '<span><span class="sector-name">' + s.name + '</span><br>' +
-      '<span class="stage-badge">' + STAGES[card.stage] + '</span></span>' +
-      spriteHTML(SECTOR_SPRITES[s.id].chibi, "card-chibi") +
+      '<span class="card-title">' + card.title + '</span>' +
+      '<span class="type-badge" style="background:' + t.color + '" title="' + t.name +
+        '" role="img" aria-label="' + t.name + '">' + t.kanji + '</span>' +
     '</span>' +
-    '<span class="card-title" style="display:block">' + card.title + '</span>' +
-    '<span class="card-meta" style="display:block">' +
+    '<span class="card-meta">' +
       '<span class="region-pill" style="--rc:' + r.color + '"><span class="pin"></span>' +
-      r.name + '・' + r.place + '</span><br>' +
-      s.tendency + '<br>効率 <span class="eff">' + Math.round(card.efficiency*100) + '%</span></span>' +
-    '<span class="type-chip"><span class="t-kanji" style="background:' + propType(card).color + '">' +
-      propType(card).kanji + '</span><b>' + propType(card).name + '</b>' +
-      ' <small>' + propType(card).desc + '</small></span>';
+      r.name + '</span>' +
+      '<span>' + s.name + '・' + STAGES[card.stage] + '</span>' +
+      '<span class="eff">効率' + Math.round(card.efficiency*100) + '%</span></span>';
 }
 
 function fatigueHTML(p){
   var dots = "";
   for (var i=0;i<3;i++) dots += '<span class="' + (i < p.fatigue ? "on" : "") + '"></span>';
-  return '<span class="fatigue"><span class="dots" aria-hidden="true">' + dots + '</span>疲弊：' +
-    FATIGUE_LABELS[p.fatigue] + '</span>';
+  return '<span class="fatigue" title="疲弊：' + FATIGUE_LABELS[p.fatigue] + '">' +
+    '<span class="dots" aria-hidden="true">' + dots + '</span>' +
+    FATIGUE_SHORT[p.fatigue] + '</span>';
 }
 
 /* ---------- island map (display only; reads existing state) ---------- */
@@ -2865,7 +2862,6 @@ function renderMarket(){
   if (phase !== "market") return;
   currentTurn().market.forEach(function(card, idx){
     var s = sectorById(card.sector), r = regionById(card.region);
-    var link = linkageOf(owned, card);
     var price = marketPrice(card, owned);
     var demandPct = Math.round((regionDemandFactor(card.region, owned) - 1) * 100);
     var affordable = price < funds;
@@ -2873,25 +2869,17 @@ function renderMarket(){
     el.className = "card" + (mapFocusRegion === card.region ? " region-focus" : "");
     el.setAttribute("data-region", card.region);
     el.innerHTML = cardFaceHTML(card) +
-      '<span class="link-chips">' +
-        '<span class="link-chip' + (link.sector > 0 ? " hot" : "") + '">同業種の所有 ' + link.sector + '件</span>' +
-        '<span class="link-chip' + (link.region > 0 ? " hot" : "") + '">同地域の所有 ' + link.region + '件</span>' +
-        '<span class="link-chip' + (owned.some(function(o){ return o.type === card.type; }) ? " hot" : "") + '">同じ個性の所有 ' +
-          owned.filter(function(o){ return o.type === card.type; }).length + '件</span>' +
-      '</span>' +
-      '<div class="price-line' + (demandPct > 0 ? " demand-hot" : "") + '">' + fmt(price) +
-        '<small> 万円（資産価値 ' + fmt(card.asset) + '万円' +
-        (demandPct > 0 ? "／通常価格 " + fmt(card.price) + "万円" : "") + '）</small></div>' +
-      '<span class="link-chips">' +
-      (demandPct > 0
-        ? '<span class="link-chip demand">需要高・同地域の所有' + link.region + '件で価格+' + demandPct + '%</span>'
-        : '') +
-      (price < card.asset * 0.97
-        ? '<span class="link-chip hot">割安・資産価値の' + Math.round(price/card.asset*100) + '%</span>'
-        : price > card.asset * 1.03
-          ? '<span class="link-chip">割高・資産価値の' + Math.round(price/card.asset*100) + '%</span>'
+      '<div class="price-line' + (demandPct > 0 ? " demand-hot" : "") + '">' +
+        '<span>' + fmt(price) + '<small> 万円</small></span>' +
+        (demandPct > 0
+          ? '<span class="price-badge demand" title="同地域の需要で通常価格より高い">需要高 +' + demandPct + '%</span>'
           : '') +
-      '</span>';
+        (price < card.asset * 0.97
+          ? '<span class="price-badge" title="資産価値 ' + fmt(card.asset) + '万円より安い">割安</span>'
+          : price > card.asset * 1.03
+            ? '<span class="price-badge high" title="資産価値 ' + fmt(card.asset) + '万円より高い">割高</span>'
+            : '') +
+      '</div>';
     if (buyConfirmIdx === idx && affordable){
       /* One line with the price, the funds left after buying, and the
          gap to asset value, so a mistap never spends the week. */
@@ -2941,7 +2929,7 @@ function renderOwned(){
     regionDistributionText() + "）" +
     (phase === "operate"
       ? (owned.length ? "／運用する" + selectTarget() + "件を選んでね" : "／市場で買い戻そう")
-      : "");
+      : (owned.length ? "／カードをタップで売却" : ""));
   var box = $("ownedCards");
   box.innerHTML = owned.length ? "" :
     '<p style="margin:4px 2px;color:var(--sub);font-weight:700">所有物件はまだない。下の購入候補から買ってみよう。</p>';
@@ -2965,15 +2953,18 @@ function renderOwned(){
       (alloc[idx] || 0) === bottleneckChips;
     var el = document.createElement("div");
     el.className = "card fat-" + p.fatigue +
-      (phase === "operate" ? " selectable" : "") +
+      (phase === "operate" ? " selectable" : " compact") +
       (isSel ? " selected" : "") +
       (isBottleneck ? " bottleneck" : "") +
       (mapFocusRegion === p.region ? " region-focus" : "") +
       (selected.length === selectTarget() && selectTarget() > 0 ? " alloc-mode" : "");
     el.setAttribute("data-region", p.region);
     var face = cardFaceHTML(p) +
-      '<span class="card-meta" style="display:block">資産価値 <span class="asset-line">' +
-        fmt(p.asset) + '万円</span></span>' + fatigueHTML(p);
+      '<span class="price-line"><span>' + fmt(p.asset) + '<small> 万円</small></span>' +
+        fatigueHTML(p) +
+        (phase === "market" && sellRevealIdx !== idx && sellConfirmIdx !== idx
+          ? '<span class="sell-hint" aria-hidden="true">売る ▾</span>' : '') +
+      '</span>';
     if (phase === "operate"){
       var main = document.createElement("button");
       main.type = "button";
@@ -3000,7 +2991,23 @@ function renderOwned(){
       plus.addEventListener("click", function(ev){ ev.stopPropagation(); changeAlloc(idx, +1); });
       el.appendChild(stepper);
     } else {
-      el.innerHTML = face;
+      /* Market phase: the purchase candidates are the protagonists, so
+         owned cards stay compact and the sell UI appears only on tap. */
+      var mainBtn = document.createElement("button");
+      mainBtn.type = "button";
+      mainBtn.className = "card-main";
+      var revealed = sellRevealIdx === idx || sellConfirmIdx === idx;
+      mainBtn.setAttribute("aria-expanded", revealed ? "true" : "false");
+      mainBtn.setAttribute("aria-label", p.title + "（" + s.name + "、" + r.name + "、" + STAGES[p.stage] +
+        "、" + propType(p).name + "、資産" + fmt(p.asset) + "万円、疲弊" + FATIGUE_SHORT[p.fatigue] +
+        "）。タップで売却メニューを" + (revealed ? "閉じる" : "開く"));
+      mainBtn.innerHTML = face;
+      mainBtn.addEventListener("click", function(){
+        if (sellConfirmIdx === idx){ sellConfirmIdx = -1; sellRevealIdx = -1; }
+        else sellRevealIdx = sellRevealIdx === idx ? -1 : idx;
+        renderOwned();
+      });
+      el.appendChild(mainBtn);
       if (sellConfirmIdx === idx){
         var confirm = document.createElement("div");
         confirm.className = "sell-confirm";
@@ -3010,10 +3017,10 @@ function renderOwned(){
           '<button type="button" class="cancel">やめる</button></div>';
         confirm.querySelector(".do-sell").addEventListener("click", function(){ sellProperty(idx); });
         confirm.querySelector(".cancel").addEventListener("click", function(){
-          sellConfirmIdx = -1; renderOwned();
+          sellConfirmIdx = -1; sellRevealIdx = -1; renderOwned();
         });
         el.appendChild(confirm);
-      } else {
+      } else if (sellRevealIdx === idx){
         var sellBtn = document.createElement("button");
         sellBtn.type = "button";
         sellBtn.className = "sell-btn";
@@ -3092,44 +3099,60 @@ function poolChips(){
   return totalChips() - used;
 }
 
+/* Short saturation readout for the action bar, e.g. 飽和：北×1.2 */
+function saturationShortText(){
+  if (!regionStreakRegion || regionStreak <= 0) return "";
+  var next = REGION_SATURATION_MULTS[Math.min(regionStreak, REGION_SATURATION_MULTS.length - 1)];
+  return "飽和：" + regionById(regionStreakRegion).name.charAt(0) + "×" + next;
+}
+
+/* The bar is an instrument panel, two lines at most: combo name with
+   its effective multiplier, then reserve chips (and the red-property
+   independence warning when it applies). Everything else lives in the
+   manual, the map, or the result sheet. */
 function renderActionBar(){
   var nameEl = $("comboName"), noteEl = $("comboNote"), pool = $("poolDots"), btn = $("actionBtn");
   pool.innerHTML = "";
+  noteEl.innerHTML = "";
   if (phase === "market"){
-    nameEl.textContent = "市場フェーズ：最大1件まで購入できる";
-    noteEl.textContent = "資金 " + fmt(funds) + "万円。購入で運用資金は減るが資産とネットワークが残る。所有物件は評価額の" +
-      Math.round(SELL_RATE*100) + "%で売却可。" +
-      (carryChips > 0 ? "／予備チップ持ち越し" + carryChips + "枚（今週" + totalChips() + "枚）" : "") +
-      (soldThisTurn.length ? "／売却済み：" + soldThisTurn.map(function(x){ return x.title; }).join("、") : "") +
-      (saturationStatusText() ? "／" + saturationStatusText() : "");
+    nameEl.textContent = "市場フェーズ";
+    var marketNote = "資金 " + fmt(funds) + "万円";
+    if (carryChips > 0) marketNote += "／予備持ち越し " + carryChips + "枚";
+    if (soldThisTurn.length)
+      marketNote += "／売却済み " + soldThisTurn.map(function(x){ return x.title; }).join("、");
+    if (saturationShortText()) marketNote += "／" + saturationShortText();
+    noteEl.textContent = marketNote;
     btn.textContent = "買わずに運用へ";
     btn.disabled = false;
     return;
   }
   var target = selectTarget();
   if (target === 0){
-    nameEl.textContent = "所有物件がない…今週は休業";
-    noteEl.textContent = "運用できないが、来週の市場で物件を買い戻せる。資金はそのまま残る。";
+    nameEl.textContent = "所有物件なし・今週は休業";
+    noteEl.textContent = "資金 " + fmt(funds) + "万円";
     btn.textContent = "休業して結果へ";
     btn.disabled = false;
     return;
   }
   var remaining = selected.length === target ? poolChips() : totalChips();
-  for (var i=0;i<totalChips();i++){
+  /* Reserve gauge: up to RESERVE_CAP chips, plus one red chip when over. */
+  var gauge = selected.length === target
+    ? Math.min(remaining, RESERVE_CAP) + (remaining > RESERVE_CAP ? 1 : 0) : 0;
+  for (var i=0;i<gauge;i++){
     var d = document.createElement("img");
-    d.className = "pixel pool-chip";
+    d.className = "pixel pool-chip" +
+      (remaining > RESERVE_CAP && i === gauge - 1 ? " reserve-over" : "");
     d.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC";
     d.alt = "";
     d.setAttribute("aria-hidden", "true");
     d.draggable = false;
-    if (i < remaining) d.className += remaining > RESERVE_CAP ? " reserve-over" : " reserve";
     pool.appendChild(d);
   }
   btn.textContent = "運用する！";
   if (selected.length < target){
-    nameEl.textContent = "運用する物件をあと" + (target - selected.length) + "件選んでね";
-    noteEl.textContent = "カードをタップで選択・解除（" + target + "件選ぶとチップ配分ができる）" +
-      (saturationStatusText() ? "／" + saturationStatusText() : "");
+    nameEl.textContent = "あと" + (target - selected.length) + "件選ぶ";
+    noteEl.textContent = "チップ " + totalChips() + "枚" +
+      (saturationShortText() ? "／" + saturationShortText() : "");
     btn.disabled = true;
     return;
   }
@@ -3139,47 +3162,23 @@ function renderActionBar(){
      The region option already carries its saturated multiplier. */
   var combo = evaluateCombo(props, discoveredHidden, saturationInfo(),
     {momentum: currentTurn().momentum});
-  var gb = groupBonus(owned, props);
   var redCount = props.filter(function(p){ return p.fatigue >= 3; }).length;
-  var eff = comboEffectiveness(allocs);
   nameEl.textContent = combo
     ? combo.name + (combo.mult > 1
-        ? " " + multText(combo.mult) + "（発揮率" + Math.round(eff*100) +
-          "%→実効" + multText(effectiveMult(combo.mult, allocs)) + "）"
+        ? " 実効" + multText(effectiveMult(combo.mult, allocs))
         : "")
-    : "運用" + target + "件（コンボは3件から）";
-  var note = (combo ? combo.note : "所有が3件未満のためコンボ倍率は付かない");
-  if (combo && combo.mult > 1 && allocs.length === 3){
-    var minAlloc = Math.min(allocs[0], allocs[1], allocs[2]);
-    if (eff < 1){
-      var bottleneckNames = props.filter(function(pr, i){ return allocs[i] === minAlloc; })
-        .map(function(pr){ return "「" + pr.title + "」"; }).join("");
-      note += "／ボトルネックは" + bottleneckNames + "の" + minAlloc +
-        "枚。均すと発揮率が上がる";
-    } else {
-      note += "／最低配分" + minAlloc + "枚で発揮率100%";
-    }
-  }
-  note += "／資金力ボーナス見込み +" + fmt(gb.amount) +
-    "万円（黒字時・ネットワーク力" + gb.power +
-    (gb.linkageCount > 0 ? "、連携型" + gb.linkageCount + "件込み" : "") + "）";
-  if (regionStreak > 0 && !(props.length === 3 &&
-      props.every(function(p){ return p.region === regionStreakRegion; }))){
-    note += "／同地域の連続が途切れ、来週×1.5に戻る";
-  }
-  if (remaining > RESERVE_CAP){
-    note += "／予備は" + RESERVE_CAP + "枚まで。あと" + (remaining - RESERVE_CAP) + "枚配分してね";
-  } else if (remaining > 0){
-    note += turnIdx + 1 >= TURNS
-      ? "／予備" + remaining + "枚（最終週は持ち越し不可。守りになる）"
-      : "／予備" + remaining + "枚は翌週へ持ち越し";
-  }
-  noteEl.innerHTML = "";
+    : "運用" + target + "件";
+  var note = remaining > RESERVE_CAP
+    ? "あと" + (remaining - RESERVE_CAP) + "枚配分"
+    : "予備 " + remaining + "枚" +
+      (remaining > 0 && turnIdx + 1 >= TURNS ? "（持ち越し不可）" : "");
+  if (saturationShortText()) note += "／" + saturationShortText();
   noteEl.appendChild(document.createTextNode(note));
   if (redCount > 0){
     var warn = document.createElement("span");
     warn.className = "warn";
-    warn.textContent = "／赤い物件" + redCount + "件は独立確率" + Math.round(INDEPENDENCE_CHANCE*100) + "%！";
+    warn.textContent = "／赤" + redCount + "件・独立" +
+      Math.round(INDEPENDENCE_CHANCE*100) + "%";
     noteEl.appendChild(warn);
   }
   btn.disabled = remaining > RESERVE_CAP;
@@ -3206,7 +3205,7 @@ function sellProperty(idx){
   funds += sellValue(p);
   soldThisTurn.push({title: p.title, amount: sellValue(p)});
   owned.splice(idx, 1);
-  sellConfirmIdx = -1; buyConfirmIdx = -1;
+  sellConfirmIdx = -1; sellRevealIdx = -1; buyConfirmIdx = -1;
   renderAll();
 }
 function skipMarket(){
@@ -3215,7 +3214,7 @@ function skipMarket(){
 }
 function enterOperate(){
   phase = "operate";
-  sellConfirmIdx = -1; buyConfirmIdx = -1;
+  sellConfirmIdx = -1; sellRevealIdx = -1; buyConfirmIdx = -1;
   selected = []; alloc = {};
   if (owned.length <= 3){
     selected = owned.map(function(_, i){ return i; });
@@ -3472,54 +3471,62 @@ function showResult(turn, rows, comboNote, comboBonus, gb, groupAmount, payout, 
       '<div class="r-value ' + (v >= 0 ? "pos" : "neg") + '">' + pct(v) + '</div></div>';
   }).join("");
   var delta = payout - fundsBefore;
-  $("payoutDelta").innerHTML = (delta >= 0
+  $("payoutDelta").innerHTML = delta >= 0
     ? '<span class="pos">▲ ' + fmt(delta) + '万円の儲け！</span>'
-    : '<span class="neg">▼ ' + fmt(-delta) + '万円の損失…</span>') +
-    ' <span style="color:var(--sub);font-size:.85rem">（運用資金 ' + fmt(fundsBefore) + '万円' +
-    (boughtThisTurn ? "／今週購入：" + boughtThisTurn.title + " " + fmt(boughtThisTurn.price) + "万円" : "") +
-    (soldThisTurn.length ? "／今週売却：" + soldThisTurn.map(function(x){
-        return x.title + " " + fmt(x.amount) + "万円"; }).join("、") : "") +
-    '）</span>';
+    : '<span class="neg">▼ ' + fmt(-delta) + '万円の損失…</span>';
   var banner = "";
   if (volInfo && volInfo.newlyDiscovered && volInfo.newlyDiscovered.length){
-    volInfo.newlyDiscovered.forEach(function(nd){
-      banner += "閃いた！新しい組み合わせ『" + nd.name + "』（" + nd.desc +
-        "）を見つけた！";
-      if (volInfo.comboId !== nd.id)
-        banner += "今回は別のコンボが優先されたが、この組み合わせは覚えた。";
-      banner += "<br>";
-    });
+    banner += volInfo.newlyDiscovered.map(function(nd){
+      return "閃いた！『" + nd.name + "』";
+    }).join("／") + "<br>";
   }
   banner += comboNote;
-  if (comboBonus > 0) banner += "<br>コンボボーナス +" + fmt(comboBonus) + "万円";
+  var bonusLine = [];
+  if (comboBonus > 0) bonusLine.push("コンボ +" + fmt(comboBonus) + "万円");
+  if (groupAmount > 0) bonusLine.push("資金力 +" + fmt(groupAmount) + "万円");
+  if (bonusLine.length) banner += "<br>" + bonusLine.join("／");
+  $("comboBanner").innerHTML = banner;
+  var extra = ["運用資金 " + fmt(fundsBefore) + "万円"];
+  if (boughtThisTurn)
+    extra.push("今週購入：" + boughtThisTurn.title + " " + fmt(boughtThisTurn.price) + "万円");
+  if (soldThisTurn.length)
+    extra.push("今週売却：" + soldThisTurn.map(function(x){
+      return x.title + " " + fmt(x.amount) + "万円"; }).join("、"));
+  if (volInfo && volInfo.newlyDiscovered && volInfo.newlyDiscovered.length){
+    volInfo.newlyDiscovered.forEach(function(nd){
+      extra.push("新しい組み合わせ『" + nd.name + "』（" + nd.desc + "）を閃いた" +
+        (volInfo.comboId !== nd.id
+          ? "。今回は別のコンボが優先されたが、この組み合わせは覚えた。" : "。"));
+    });
+  }
   if (groupAmount > 0){
-    banner += "<br>グループ資金力ボーナス +" + fmt(groupAmount) + "万円" +
-      "（ネットワーク力" + gb.power + "：所有" + owned.length + "件のつながりから資金が降ってきた！）";
+    extra.push("グループ資金力ボーナス（ネットワーク力" + gb.power + "：所有" +
+      owned.length + "件のつながりから資金が降ってきた！）");
   } else if (gb.power > 0){
-    banner += "<br>グループ資金力ボーナスは赤字のため不発（見込み +" + fmt(gb.amount) + "万円だった）";
+    extra.push("グループ資金力ボーナスは赤字のため不発（見込み +" + fmt(gb.amount) + "万円だった）");
   }
   if (volInfo && (comboBonus > 0 || groupAmount > 0)){
     var vLabel = volatilityLabel(volInfo.vol, volInfo.strength);
-    if (vLabel) banner += "<br>" + vLabel;
+    if (vLabel) extra.push(vLabel);
   }
   if (volInfo && volInfo.cappedAmount > 0.5)
-    banner += "<br>島が一度に吸収できる資金には限りがあり、超過分の一部（" +
-      fmt(volInfo.cappedAmount) + "万円）は配布されなかった。";
-  if (volInfo && volInfo.saturationNote) banner += "<br>" + volInfo.saturationNote;
+    extra.push("島が一度に吸収できる資金には限りがあり、超過分の一部（" +
+      fmt(volInfo.cappedAmount) + "万円）は配布されなかった。");
+  if (volInfo && volInfo.saturationNote) extra.push(volInfo.saturationNote);
   if (volInfo && volInfo.reserveChips > 0){
-    banner += "<br>予備チップ" + volInfo.reserveChips + "枚を残した" +
+    extra.push("予備チップ" + volInfo.reserveChips + "枚を残した" +
       (volInfo.carryOut > 0
         ? "。翌週は" + (CHIPS + volInfo.carryOut) + "枚で運用できる。"
-        : "（最終週のため持ち越しなし）。");
+        : "（最終週のため持ち越しなし）。"));
   }
-  $("comboBanner").innerHTML = banner;
+  $("resultExtra").innerHTML = extra.join("<br>");
+  $("resultDetails").open = false;
   $("resultRows").innerHTML = rows.map(function(r){
     var s = sectorById(r.prop.sector);
-    var sub = s.name + '・' + regionById(r.prop.region).name + '・' + STAGES[r.prop.stage] +
-      '・' + propType(r.prop).name +
-      '／<span style="white-space:nowrap">' + r.chips + 'チップ（' + fmt(r.invested) + '万円）</span>' +
-      '<br>疲弊 ' + FATIGUE_SHORT[r.fatigueBefore] + '→' + FATIGUE_SHORT[r.fatigueAfter] +
-      '／資産 ' + fmt(r.assetBefore) + '→' + fmt(r.assetAfter) + '万円' +
+    var sub = s.name + '・' + regionById(r.prop.region).name.charAt(0) + '・' +
+      propType(r.prop).kanji +
+      '／' + r.chips + 'チップ' +
+      '／疲弊 ' + FATIGUE_SHORT[r.fatigueBefore] + '→' + FATIGUE_SHORT[r.fatigueAfter] +
       (r.lost ? '<br><span class="neg">独立してしまった…この物件を失った！</span>' : '');
     return '<div class="result-row' + (r.lost ? " lost" : "") + '">' +
       '<span class="medallion sprite-medallion" style="border-color:' + s.color + '">' +
