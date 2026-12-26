@@ -749,6 +749,17 @@
   .manual-note.warn{border-color:var(--bad)}
   .manual-note b{color:var(--teal-deep)}
   .manual-note.warn b{color:var(--bad)}
+
+  .hints-divider{
+    display:flex; align-items:center; gap:12px; margin:34px 0 4px;
+    background:linear-gradient(180deg,var(--gold-soft),var(--surface));
+    border:2px solid var(--gold); border-radius:18px; padding:14px 16px;
+  }
+  .hints-divider img{height:42px; width:auto; flex:0 0 auto}
+  .hints-divider h3{margin:0; font-size:1.3rem; font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+  .hints-divider p{margin:3px 0 0; color:var(--sub); font-weight:700; font-size:.88rem; line-height:1.55}
+  .hint-sec > h3 .sec-no{background:var(--coral)}
+  @media (max-width:520px){ .hints-divider img:last-child{display:none} }
   table.manual-table{width:100%; border-collapse:collapse; margin:10px 0; font-size:.9rem; line-height:1.55}
   table.manual-table th, table.manual-table td{
     padding:9px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top;
@@ -1338,18 +1349,13 @@
     </div>
     <nav class="manual-toc" aria-label="マニュアル目次">
       <button type="button" data-target="manual-quick">1分で分かる</button>
-      <button type="button" data-target="manual-guide">島内案内</button>
-      <button type="button" data-target="manual-sec1">① 目標とスコア</button>
-      <button type="button" data-target="manual-sec2">② 1ターンの流れ</button>
-      <button type="button" data-target="manual-sec3">③ ヒントの見方</button>
-      <button type="button" data-target="manual-sec-corr">④ 一緒に動く仕事</button>
-      <button type="button" data-target="manual-sec4">⑤ コンボ一覧</button>
-      <button type="button" data-target="manual-sec5">⑥ つながりのボーナス</button>
-      <button type="button" data-target="manual-sec6">⑦ お疲れと独立</button>
-      <button type="button" data-target="manual-sec7">⑧ 守り方</button>
-      <button type="button" data-target="manual-sec8">⑨ チップの分け方の例</button>
-      <button type="button" data-target="manual-sec9">⑩ シードと再挑戦</button>
-      <button type="button" data-target="manual-sec10">⑪ 用語集</button>
+      <button type="button" data-target="manual-sec1">① 目的</button>
+      <button type="button" data-target="manual-sec2">② 1週間の流れ</button>
+      <button type="button" data-target="manual-sec3">③ コンボ表</button>
+      <button type="button" data-target="manual-sec4">④ お疲れと独立</button>
+      <button type="button" data-target="manual-sec5">⑤ 記録と称号</button>
+      <button type="button" data-target="manual-sec6">⑥ シード</button>
+      <button type="button" data-target="manual-hints">攻略ヒント集</button>
     </nav>
     <div class="manual-body" id="manualBody">
 
@@ -1361,221 +1367,92 @@
           <div class="quick-step"><div class="step-no">1</div><img class="pixel quick-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><b>読む</b>
             <span>新聞・噂・地方紙で、もうかりそうな仕事と地域を見る</span></div>
           <div class="quick-step"><div class="step-no">2</div><img class="pixel quick-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><b>買う</b>
-            <span>市場の物件4件から最大1件。同じ地域を集めるほど値段は上がる</span></div>
+            <span>市場の物件4件から最大1件。買わない・売るも自由</span></div>
           <div class="quick-step"><div class="step-no">3</div><img class="pixel quick-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"><b>組む</b>
-            <span>持っている物件3件を選び、お金のチップ10枚を分ける。均等に分けるほどコンボが効き、最大3枚は次の週に取っておける</span></div>
+            <span>物件3件を選び、チップ10枚を分ける。最大3枚は次週へ</span></div>
           <div class="quick-step"><div class="step-no">4</div><img class="pixel quick-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><b>降る</b>
-            <span>もうかれば、コンボの倍率＋みんなのつながりの力でお金が降ってくる</span></div>
+            <span>もうかればコンボの倍率でお金が降ってくる</span></div>
         </div>
-        <p>これを8週間くり返す。集めた物件同士のつながりが強いほど、1回でもらえるお金がぐんと増える。ただし同じ物件を使い続けると疲れていき、最後は勝手に出ていって失うこともある。物件には成長型・円熟型・連携型という個性があり、市場では持っている物件を売って入れ替えることもできる。</p>
       </div>
 
-      <section class="manual-sec" id="manual-guide">
-        <h3><span class="sec-no">島</span>島内案内<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
-        <div class="guide-hero">
-          <p class="guide-lead">ようこそ、蒼島へ！</p>
-          <div class="guide-cast" aria-hidden="true">
-            <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGNkwAJeZET8xyYuMWMFI7oYigAujfgMYiRFIzaD4CZFudn8Z2BgYFg6IQ+vpuiCSQwMDAwMy3YdYWRgYGBgQpaEaZb0asPQCBNDt4AJm8Ln26pQDMEmBgMsyJyXk9YxXPDQYGBgYGB4vq2K4XrXNjibgYGB4YKHBsPLSetQDECJBULhgO5/DANggJR0gBEG/6+twhml2OQwDCAVYPXCr2+vsbqCjUuUsBfQNWDThNcFEgoGcNtfPLjAiEts8AAAVjZLYOz/eKwAAAAASUVORK5CYII=" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4nGNkwAJ+3cn7j02cTWUSI7oYigAujfgMYiRFIzaD4CZJKBj8Z2BgYHi+rQqvJkmvNgYGBgaGFw8uMDIwMDAwIUsS0oxNDRO6AkmvNrgt+MRggAWZ83LSOoYLHhoM4nlBcLHrXdvgtr6ctA7DAJRYIBQO6P7HcAFMIvHeNqyxgqwRBjDC4P+1VTijFJschgGkAgwnMTAwMES52WB1xbJdRwh7AV0DNk14XQCLCQYGRKBhExs8AAA1y0vvjGN5wAAAAABJRU5ErkJggg==" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR4nGNkwAI+THP7j01cIGsXI7oYigAujfgMYiJGAz4AN0lCweA/AwMDw/NtVXg1SHq1MTAwMDC8eHCBEasBMIBsEEwTTFzSqw1uAAs2TcgasBmIDFAMeDlpHYri3wqODAwMDAyPrjkyMDzYD5dHBiixQCgc0P2PYQAMkJIOMKLx/7VVONMCNjnqpQNkYBAyDasrLqzJIuwFdA3YNOF1AXKCgoU2NrHBAwAgxktXFZG0LAAAAABJRU5ErkJggg==" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGNkwAJCeu78xya+pkSFEV0MRQCXRnwGMRGjAR+AmyShYPCfgYGB4fm2KrwaJL3aGBgYGBhePLjAiOECQpqxqcHqBZgtuPjIgAWZ83LSOhRbrndtQ+HD5JEBSiwQCgd0/2O4ACYRus0Ia3Qia4QBjDD4f20VzrSATY566QAZwMICHRDlBXQN2DThNQCX7YTkBg4AAHVxQR0Y/zbfAAAAAElFTkSuQmCC" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nGNkwAKm5Z34j008a5IFI7oYigAujfgMYiJVM7paFnTJzIxHeDVPnyGHwmdC5sA0S3q1MUh6tcHFkfnoFqAYgAweXduNlw8DKF54OWkdAwMDA8PzbVUMDA/2M1zv2obCh8kzsBXA9WCNBVzhAPM/cixgxCsDAwOD3pIFWGPkUkwCVvUo4P+1Vf/1liz4/+vbaxSst2TB///XVmEYjDUQzwR5EyXGwIDDC1FuNli9sGzXEQz1OKMRpgGbJrwukFAwgNv+4sEFRlxigwcAAMVRZExFP3cOAAAAAElFTkSuQmCC" alt="" draggable="false">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nGNkwALymqb9xyY+qS6LEV0MRQCXRnwGMZGqGV0tC7rkxBARvJrz17xB4TMhc2CaJb3aMDTCxNAtYMKm8Pm2KhRDsInBAIoXXk5ax3DBQ4OBgYGB4fm2KobrXdvgbAYGBoYLHhoMLyetY2CQsoPrwRoLuMIB5n/kWMCIVwYGBoZpeSewxkjWJAsM9Rhh8P/aKpzRiU0OwwBSAVYv2OioYXXFkSu3CHsBXQM2TXhdIKFgALf9xYMLjLjEBg8AAO9sTAyzdGhhAAAAAElFTkSuQmCC" alt="" draggable="false">
-            <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" draggable="false">
-          </div>
-          <p>ここは、港と畑とリゾートと鉱山がぎゅっと集まった小さな島。あなたは8週間のあいだ、島の物件を買い集めて商いを大きくしていく商人さんだよ。</p>
-          <p>この案内では、4つの地域と5つの仕事、情報の集め方、1週間の過ごし方を、島の案内役たちと一緒にまわっていくね。細かい数字は後ろの節にまとめてあるので、まずは島の歩き方からどうぞ。</p>
-        </div>
-
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">まずは4つの地域をまわろう</h4>
-        <p>蒼島は北・東・南・西の4地域に分かれているよ。同じ地域の物件を3件使うと同地域コンボ（×1.5）が付くし、同じ地域の仲間が多いほど、つながりのボーナスも大きくなる。その代わり、地域全体の出来事は同じ地域の物件すべてに同じように効くので、当たれば一緒に跳ねて、外れれば一緒に沈む。集めるほどその地域の物件は人気が出て値段も上がるよ。</p>
+      <section class="manual-sec" id="manual-sec1">
+        <h3><span class="sec-no">1</span>目的<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
+        <div class="formula">最終スコア ＝ <span class="hl">手持ちのお金</span> ＋ <span class="hl">持っている物件の値段の合計</span></div>
+        <p>期間は全8週。もうかった物件は値段も少し育つので、買った物件が残ること自体がスコアになる。逆に物件を失うと、その値段もスコアから消える。</p>
         <div class="manual-cards">
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGNkwAJCeu78xya+pkSFEV0MRQCXRnwGMRGjAR+AmyShYPCfgYGB4fm2KrwaJL3aGBgYGBhePLjAiOECQpqxqcHqBZgtuPjIgAWZ83LSOhRbrndtQ+HD5JEBSiwQCgd0/2O4ACYRus0Ia3Qia4QBjDD4f20VzrSATY566QAZwMICHRDlBXQN2DThNQCX7YTkBg4AAHVxQR0Y/zbfAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">北の港町<span class="guide-place">潮見港</span></span>
-              <span class="guide-compass" style="background:#0e7c86" aria-hidden="true">北</span>
-            </div>
-            <span class="guide-tag">似合う仕事：運輸</span><br>
-            船が行き交う島の玄関口。港湾倉庫やフェリー、貿易商館が並び、島の外との物の出入りはここを通る。交易の風がよい週は、港全体がにぎわうよ。
-            <div class="guide-quote">案内役より「地方紙が北の好調を伝えた週は、北に寄せるかどうかが腕の見せどころだよ」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4nGNkwAJ+3cn7j02cTWUSI7oYigAujfgMYiRFIzaD4CZJKBj8Z2BgYHi+rQqvJkmvNgYGBgaGFw8uMDIwMDAwIUsS0oxNDRO6AkmvNrgt+MRggAWZ83LSOoYLHhoM4nlBcLHrXdvgtr6ctA7DAJRYIBQO6P7HcAFMIvHeNqyxgqwRBjDC4P+1VTijFJschgGkAgwnMTAwMES52WB1xbJdRwh7AV0DNk14XQCLCQYGRKBhExs8AAA1y0vvjGN5wAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAoklEQVR4nGNgIBMwYhMM6bnzH5m/pkQFQx0LNg3LsvjRlEHEsRnAENJz5/+vb6////r2+r+EggGcDcMhPXf+I7uECaYJ2ZZH13bj9BtMMyO6JnwgatpHOJtpTYkKI7IAMZrWlKgwwj2Lz2aYJuTAQQkl9FDFpgEGUKIDoQA1HrEBFI16SxZA4isG1QaY+KWYBLg4E7oksWxGdAFiALLNQwAAAHSkZ1epTnTMAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">東の農地<span class="guide-place">麦穂平野</span></span>
-              <span class="guide-compass" style="background:#5da33c" aria-hidden="true">東</span>
-            </div>
-            <span class="guide-tag">似合う仕事：農業</span><br>
-            果樹園や棚田、野菜農園が広がる、島の食卓を支える場所。食べ物は毎日必要なので動きは安定しているけれど、雨や荒れた天気では畑仕事も漁も止まってしまう。
-            <div class="guide-quote">案内役より「よく実った週、よく獲れた週は、東の物件が跳ねることもあるよ」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGNkwAJeZET8xyYuMWMFI7oYigAujfgMYiRFIzaD4CZFudn8Z2BgYFg6IQ+vpuiCSQwMDAwMy3YdYWRgYGBgQpaEaZb0asPQCBNDt4AJm8Ln26pQDMEmBgMsyJyXk9YxXPDQYGBgYGB4vq2K4XrXNjibgYGB4YKHBsPLSetQDECJBULhgO5/DANggJR0gBEG/6+twhml2OQwDCAVYPXCr2+vsbqCjUuUsBfQNWDThNcFEgoGcNtfPLjAiEts8AAAVjZLYOz/eKwAAAAASUVORK5CYII=" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">南のリゾート<span class="guide-place">珊瑚浜</span></span>
-              <span class="guide-compass" style="background:#e4572e" aria-hidden="true">南</span>
-            </div>
-            <span class="guide-tag">似合う仕事：観光</span><br>
-            リゾートホテルや温泉旅館、海水浴場が集まる南の浜辺。晴れた日と祭りの週は観光客でいっぱいになるけれど、天気が崩れると一気に静かになる、振れの大きい場所だよ。
-            <div class="guide-quote">案内役より「祭りの知らせが来たら、南のホテルが大当たりするかもしれないね」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR4nGNkwAI+THP7j01cIGsXI7oYigAujfgMYiJGAz4AN0lCweA/AwMDw/NtVXg1SHq1MTAwMDC8eHCBEasBMIBsEEwTTFzSqw1uAAs2TcgasBmIDFAMeDlpHYri3wqODAwMDAyPrjkyMDzYD5dHBiixQCgc0P2PYQAMkJIOMKLx/7VVONMCNjnqpQNkYBAyDasrLqzJIuwFdA3YNOF1AXKCgoU2NrHBAwAgxktXFZG0LAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAYklEQVR4nGNgQAKr9p39v2rf2f8MRAAmYhSRrBGfCyi3EdlkYvzJCGO8yIggKlAkZqxghNtIrCZktXCnCvVNZhDqm4yXjeFUUmyEOZf+NrKgCxrsuIGh8IKHBoYY2QlgCAEALWU2AiRiixAAAAAASUVORK5CYII=" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">西の鉱山<span class="guide-place">鉄錆山</span></span>
-              <span class="guide-compass" style="background:#6b7c8d" aria-hidden="true">西</span>
-            </div>
-            <span class="guide-tag">似合う仕事：工業</span><br>
-            鉱山や精錬所、造船所、缶詰工場が集まる、物を作る地域。天気にはほぼ左右されず、交易の風と景気のよさで伸びる。もうかったときは物件の値段の育ちも大きいよ。
-            <div class="guide-quote">案内役より「西の物件は、育てて最後のスコアに残す楽しみもあるよ」</div>
-          </div>
+          <div class="manual-card"><b class="card-head">4つの地域</b>
+            北の港町（潮見港）／東の農地（麦穂平野）／南のリゾート（珊瑚浜）／西の鉱山（鉄錆山）。同じ地域の3件で同地域コンボ。地域全体の出来事は、その地域の物件すべてに同じように効く。</div>
+          <div class="manual-card"><b class="card-head">5つの仕事</b>
+            観光（晴れ・祭りに強い）／農業（安定、雨に弱い）／工業（交易・景気に強い）／運輸（交易・祭りに強い、荒天に弱い）／小売（雨に強い守り）。物の流れでは農業＝原料、工業・運輸＝製造・流通、観光・小売＝販売・接客。</div>
+          <div class="manual-card"><b class="card-head">物件の個性</b>
+            カードの印で見分ける。<b>成</b>＝成長型（跳ねるが振れも大きい）、<b>円</b>＝円熟型（安定して少しお得）、<b>連</b>＝連携型（つながりのボーナスを強くする）。</div>
+          <div class="manual-card"><b class="card-head">つながりのボーナス</b>
+            コンボとは別に、同じ仕事・同じ地域の仲間が多いほど、もうかった週に追加のお金が降る。連携型を選ぶと1件につきつながりの強さが+2される。</div>
         </div>
-        <div class="manual-note">「似合う仕事」は、その地域の景色の目安だよ。どの地域にもいろいろな仕事の物件が出るし、仕事の得意・不得意は業種ごとに決まる。地域で大事なのは、同地域コンボとつながりの強さ、それに地域全体の出来事の当たり外れだね。</div>
+      </section>
 
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">仕事の担当さんたち</h4>
-        <p>島の仕事は5つ。それぞれ天気・交易の風と景気・祭りと流行への反応が違うよ。物の流れでは、農業が「原料」、工業と運輸が「製造・流通」、観光と小売が「販売・接客」の役目を担う。</p>
+      <section class="manual-sec" id="manual-sec2">
+        <h3><span class="sec-no">2</span>1週間の流れ<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
         <div class="manual-cards">
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGNkwAJeZET8xyYuMWMFI7oYigAujfgMYiRFIzaD4CZFudn8Z2BgYFg6IQ+vpuiCSQwMDAwMy3YdYWRgYGBgQpaEaZb0asPQCBNDt4AJm8Ln26pQDMEmBgMsyJyXk9YxXPDQYGBgYGB4vq2K4XrXNjibgYGB4YKHBsPLSetQDECJBULhgO5/DANggJR0gBEG/6+twhml2OQwDCAVYPXCr2+vsbqCjUuUsBfQNWDThNcFEgoGcNtfPLjAiEts8AAAVjZLYOz/eKwAAAAASUVORK5CYII=" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">観光<span class="guide-place">販売・接客</span></span>
-            </div>
-            リゾートホテル、祭り劇場、温泉旅館、遊園地。晴れ・祭り・景気のよいときに強く、動きは大きい。物件は安めに出やすいので、跳ねを狙う攻めの担当だよ。
-            <div class="guide-quote">「晴れて祭りなら、私の出番！」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4nGNkwAJ+3cn7j02cTWUSI7oYigAujfgMYiRFIzaD4CZJKBj8Z2BgYHi+rQqvJkmvNgYGBgaGFw8uMDIwMDAwIUsS0oxNDRO6AkmvNrgt+MRggAWZ83LSOoYLHhoM4nlBcLHrXdvgtr6ctA7DAJRYIBQO6P7HcAFMIvHeNqyxgqwRBjDC4P+1VTijFJschgGkAgwnMTAwMES52WB1xbJdRwh7AV0DNk14XQCLCQYGRKBhExs8AAA1y0vvjGN5wAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAoklEQVR4nGNgIBMwYhMM6bnzH5m/pkQFQx0LNg3LsvjRlEHEsRnAENJz5/+vb6////r2+r+EggGcDcMhPXf+I7uECaYJ2ZZH13bj9BtMMyO6JnwgatpHOJtpTYkKI7IAMZrWlKgwwj2Lz2aYJuTAQQkl9FDFpgEGUKIDoQA1HrEBFI16SxZA4isG1QaY+KWYBLg4E7oksWxGdAFiALLNQwAAAHSkZ1epTnTMAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">農業<span class="guide-place">原料</span></span>
-            </div>
-            果樹園、漁港市場、棚田農場、漁船団、牧場。食べ物を作る安定した仕事で、雨や荒れた天気には弱い。物の流れの出発点になる大事な役目だよ。
-            <div class="guide-quote">「毎日食べてもらえるのが強みだよ」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR4nGNkwAI+THP7j01cIGsXI7oYigAujfgMYiJGAz4AN0lCweA/AwMDw/NtVXg1SHq1MTAwMDC8eHCBEasBMIBsEEwTTFzSqw1uAAs2TcgasBmIDFAMeDlpHYri3wqODAwMDAyPrjkyMDzYD5dHBiixQCgc0P2PYQAMkJIOMKLx/7VVONMCNjnqpQNkYBAyDasrLqzJIuwFdA3YNOF1AXKCgoU2NrHBAwAgxktXFZG0LAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAYklEQVR4nGNgQAKr9p39v2rf2f8MRAAmYhSRrBGfCyi3EdlkYvzJCGO8yIggKlAkZqxghNtIrCZktXCnCvVNZhDqm4yXjeFUUmyEOZf+NrKgCxrsuIGh8IKHBoYY2QlgCAEALWU2AiRiixAAAAAASUVORK5CYII=" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">工業<span class="guide-place">製造・流通</span></span>
-            </div>
-            鉱山、造船所、缶詰工場、精錬所、食品工場。交易の風と景気のよいときに伸びて、天気にはほぼ左右されない。もうかった週は物件の値段もよく育つよ。
-            <div class="guide-quote">「作って、育てて、残すのが私の仕事」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGNkwAJCeu78xya+pkSFEV0MRQCXRnwGMRGjAR+AmyShYPCfgYGB4fm2KrwaJL3aGBgYGBhePLjAiOECQpqxqcHqBZgtuPjIgAWZ83LSOhRbrndtQ+HD5JEBSiwQCgd0/2O4ACYRus0Ia3Qia4QBjDD4f20VzrSATY566QAZwMICHRDlBXQN2DThNQCX7YTkBg4AAHVxQR0Y/zbfAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">運輸<span class="guide-place">製造・流通</span></span>
-            </div>
-            港湾倉庫、島内バス、貿易商館、フェリー、配送センター。交易と祭りに強く、荒れた天気では船とバスが止まって弱い。島の物を動かす要だよ。
-            <div class="guide-quote">「物も人も、運ぶのは任せて」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nGNkwAKm5Z34j008a5IFI7oYigAujfgMYiJVM7paFnTJzIxHeDVPnyGHwmdC5sA0S3q1MUh6tcHFkfnoFqAYgAweXduNlw8DKF54OWkdAwMDA8PzbVUMDA/2M1zv2obCh8kzsBXA9WCNBVzhAPM/cixgxCsDAwOD3pIFWGPkUkwCVvUo4P+1Vf/1liz4/+vbaxSst2TB///XVmEYjDUQzwR5EyXGwIDDC1FuNli9sGzXEQz1OKMRpgGbJrwukFAwgNv+4sEFRlxigwcAAMVRZExFP3cOAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">小売<span class="guide-place">販売・接客</span></span>
-            </div>
-            雨具工房、日用品店、自動車販売店、修理店、生活雑貨店。雨と景気のよいときに強く、動きが小さい守りの担当。物件は高めに出やすいけれど、週のブレを和らげてくれるよ。
-            <div class="guide-quote">「雨の日こそ、お店がにぎわうの」</div>
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">物件の個性も見てね<span class="guide-place">成長型・円熟型・連携型</span></span>
-            </div>
-            同じ仕事・同じ地域でも、物件ごとに個性があるよ。跳ねる<b>成長型</b>、安定して少しお得な<b>円熟型</b>、つながりの強さを+2してくれる<b>連携型</b>。カードの印（成／円／連）で見分けられる。
-            <div class="guide-quote">「値段には、みんなの期待も入っているよ」</div>
-          </div>
+          <div class="manual-card"><b class="card-head">① 読む</b>
+            新聞・噂・地方紙の3行と「島の景気メモ」で、今週もうかりそうな仕事と地域に見当を付ける。</div>
+          <div class="manual-card"><b class="card-head">② 買う（最大1件）</b>
+            市場の物件4件から最大1件。買わないのも自由で、持っている物件は値段の85%で売れる（所有カードをタップ）。値段は早い週の200万円くらいから、後の週は1,000万円くらいまで上がる。</div>
+          <div class="manual-card"><b class="card-head">③ 組む</b>
+            持っている物件から3件を選び、チップを分ける。チップ1枚＝手持ちのお金の10分の1で基本10枚。<b>残したチップは最大3枚まで次の週に取っておける</b>（次週は最大13枚）。</div>
+          <div class="manual-card"><b class="card-head">④ 降る</b>
+            もうけにコンボの倍率とつながりのボーナスが乗ってお金がもらえる。損をした週は倍率もボーナスも付かない。お疲れと物件の育ちもここで決まる。</div>
         </div>
+        <p style="font-size:.88rem;color:var(--sub)">※持っている物件が2件以下になったら、その数で使う（コンボは付かない）。0件の週はお休みで、次の週の市場で買い戻せる。</p>
+      </section>
 
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">情報は3か所で集めよう</h4>
-        <p>毎週の始まりに、島の新聞・酒場の噂・地方紙の3つが届くよ。どれも外れることがあるので、当たる確率の目安を知って、置くチップの数で賭ける大きさを調整するのがコツ。</p>
-        <div class="manual-cards">
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">島の新聞<span class="guide-place">信頼度：高</span></span>
-            </div>
-            当たるのは<span class="big">約7割</span>。天気・交易の風と景気・祭りと流行のうち、その週いちばん大きく動くものを伝えるよ。チップをいちばん多く置く「本命」を決める手がかりにしよう。みんな知っている話なので、もうけはほどほどだね。
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nGNkwALymqb9xyY+qS6LEV0MRQCXRnwGMZGqGV0tC7rkxBARvJrz17xB4TMhc2CaJb3aMDTCxNAtYMKm8Pm2KhRDsInBAIoXXk5ax3DBQ4OBgYGB4fm2KobrXdvgbAYGBoYLHhoMLyetY2CQsoPrwRoLuMIB5n/kWMCIVwYGBoZpeSewxkjWJAsM9Rhh8P/aKpzRiU0OwwBSAVYv2OioYXXFkSu3CHsBXQM2TXhdIKFgALf9xYMLjLjEBg8AAO9sTAyzdGhhAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">酒場の噂<span class="guide-place">信頼度：低</span></span>
-            </div>
-            当たるのは<span class="big">約半々</span>。ただし当たれば、その仕事が大きく跳ねるよ。外れれば弱い仕事をつかむことになるので、噂にはチップを少なめに置いて、少額で大きく狙うのがおすすめ。
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">地方紙・地域の様子<span class="guide-place">信頼度：中</span></span>
-            </div>
-            その週いちばん大きく動きそうな地域の調子を、<span class="big">約6〜7割</span>の当たりやすさで伝えるよ。同じ地域に寄せるか、地域を散らして守るかを決める手がかりになる。
-          </div>
-          <div class="manual-card">
-            <div class="guide-card-head">
-              <img class="pixel guide-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-              <span class="guide-name">読み合わせのコツ<span class="guide-place">島の景気メモ・観察メモ</span></span>
-            </div>
-            新聞と地方紙が同じ方向を向いた週は、少し強気に出やすい。食い違う週や手がかりの少ない週は、予備チップを残して守るのも手だよ。画面の「島の景気メモ」では先週の動きと仕事の勢い（↗／→／↘）が見られて、結果画面の「観察メモ」では、どの仕事同士が一緒に動いたか振り返れる。
-          </div>
+      <section class="manual-sec" id="manual-sec3">
+        <h3><span class="sec-no">3</span>コンボ表<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
+        <p>選んだ3件の組み合わせで決まり、倍率は<b>その週のもうけ</b>にかかる。重なっても一番大きい倍率1つだけ。効き具合は3件の中でいちばん少ないチップで決まる（1枚で60%、2枚で80%、3枚以上で100%）。</p>
+        <table class="manual-table">
+          <tr><th>コンボ</th><th>条件と組み合わせ例</th><th>倍率</th></tr>
+          <tr><td><b>島内完結コンボ</b></td>
+              <td><b>農業＋工業＋小売</b>。例：果樹園→缶詰工場→日用品店。<b>3件すべてもうかった</b>ときだけ。</td>
+              <td class="mult">×2.65</td></tr>
+          <tr><td><b>物の流れコンボ</b><br><small>画面では「供給網コンボ」</small></td>
+              <td>原料（農業）＋製造・流通（工業・運輸）＋販売・接客（観光・小売）。例：漁船団→港湾倉庫→リゾートホテル。<b>3件すべてもうかった</b>ときだけ。</td>
+              <td class="mult">×2.5</td></tr>
+          <tr><td><b>同じ仕事のコンボ</b><br><small>画面では「同業種コンボ」</small></td>
+              <td>3件すべて同じ仕事。例：リゾートホテル＋祭り劇場＋温泉旅館（観光×3）。</td>
+              <td class="mult">×1.5</td></tr>
+          <tr><td><b>同地域コンボ</b></td>
+              <td>3件すべて同じ地域。例：南のリゾートのホテル＋フェリー＋日用品店。続けて使うと飽きられて下がる。</td>
+              <td class="mult">×1.5<br><small>→×1.35→×1.2</small></td></tr>
+          <tr><td><b>観光満喫コンボ</b></td>
+              <td><b>観光＋運輸＋小売</b>。例：リゾートホテル＋フェリー＋日用品店。</td>
+              <td class="mult">×1.4</td></tr>
+          <tr><td><b>同じ個性のコンボ</b></td>
+              <td>個性（成／円／連）を3件そろえる。例：成長型の果樹園＋成長型のフェリー＋成長型のホテル。</td>
+              <td class="mult">成長×1.4<br>円熟×1.3<br>連携×1.3</td></tr>
+          <tr><td><b>バランス型コンボ</b></td>
+              <td><b>成長型＋円熟型＋連携型</b>。例：成長型のホテル＋円熟型の果樹園＋連携型のフェリー。</td>
+              <td class="mult">×1.25</td></tr>
+          <tr><td><b>コンボなし</b></td>
+              <td>倍率は付かない。その代わり逆に動く仕事を混ぜれば守りになる。</td>
+              <td class="mult">×1.0</td></tr>
+        </table>
+        <div class="manual-note"><b>まだ知られていない組み合わせもあるらしい。</b>表にない組み合わせで倍率が出ることがあるとか。いろいろ試してみよう。一度出た組み合わせは、次から画面でも表示される。</div>
+      </section>
+
+      <section class="manual-sec" id="manual-sec4">
+        <h3><span class="sec-no">4</span>お疲れと独立</h3>
+        <p>使った物件は疲れが1段階進み、選ばなかった物件は1段階元気に戻る。</p>
+        <div class="fatigue-flow">
+          <div class="fatigue-stage"><div class="f-dot" style="background:var(--ink)"></div><b>黒</b>元気</div>
+          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat1)"></div><b>青</b>少しお疲れ</div>
+          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat2)"></div><b>黄</b>かなりお疲れ</div>
+          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat3)"></div><b>赤</b>独立の危険！</div>
         </div>
+        <div class="manual-note warn"><b>赤い物件を使うと、約35%の確率で勝手に出ていって失う。</b>その週のもうけは入るが、物件とその値段は消える。黄色のうちに休ませるのが安全だよ。</div>
+      </section>
 
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">1週間の過ごし方</h4>
-        <p>8週間、毎週「読む → 買う → 組む → 降る」のくり返しだよ。</p>
-        <div class="guide-route">
-          <div class="guide-step">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-            <b>1. 読む</b>
-            新聞・噂・地方紙と島の景気メモを見て、今週もうかりそうな仕事と地域に見当を付ける。持っている物件のお疲れ具合も確認しておこう。
-          </div>
-          <div class="guide-step">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-            <b>2. 買う</b>
-            市場の物件4件から最大1件。足りない役目、同じ地域、同じ仕事の仲間を増やす買い方が、後のコンボとつながりにつながる。買わない自由もあるし、持っている物件を値段の85%で売ることもできるよ。
-          </div>
-          <div class="guide-step">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">
-            <b>3. 組む</b>
-            持っている物件から3件を選び、お金のチップを分ける。いちばん少ない物件が1枚ならコンボは60%、2枚で80%、3枚以上で100%効く。最大3枚は次の週に取っておけるよ。
-          </div>
-          <div class="guide-step">
-            <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">
-            <b>4. 降る</b>
-            もうかれば、コンボの倍率とつながりのボーナスでお金が降ってくる。観察メモで当たり外れを振り返って、疲れた物件は次の週に休ませよう。
-          </div>
-        </div>
-        <div class="manual-note"><b>週が進むほど、買い物は高くなる。</b>物件の値段は早い週の200万円くらいから、後の週は1,000万円くらいまで上がっていく。早いうちに安く集めてつながりを育てるか、お金を残してその週のもうけを大きくするか。「いつ集めるのをやめて、稼ぐ方に回るか」が勝負どころだよ。最後の週は次の週がないので、予備チップを残す意味は損を避けることだけになる。</div>
-
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">スコアを伸ばす島の歩き方</h4>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">コンボの形を先に決める</b>
-            選んだ3件の組み合わせで倍率が決まるよ。島内完結（農業＋工業＋小売）×2.65、物の流れ×2.5はどちらも3件すべてもうかったときだけかかる大技。同じ仕事×1.5、同地域×1.5、観光満喫×1.4など、狙いやすい形から覚えよう。重なったら一番大きい倍率1つだけがかかる。</div>
-          <div class="manual-card"><b class="card-head">つながりを育てる</b>
-            コンボとは別に、同じ仕事・同じ地域の仲間が多いほど、もうかった週に追加のお金が降ってくる。物件を1件増やすと、もともと持っていた物件の仲間も同時に増えるので、後の週ほど効果が大きくなる。連携型を選ぶと、つながりの強さが1件につき+2されるよ。</div>
-          <div class="manual-card"><b class="card-head">予備チップで勝負週を作る</b>
-            手がかりの少ない週はチップを最大3枚残して、次の週に最大13枚で勝負できる。新聞が当たりそうな週やコンボが組める週に、取っておいた分まで使うのが気持ちいい使い方だね。</div>
-          <div class="manual-card"><b class="card-head">売って乗り換える</b>
-            市場では持っている物件を値段の85%で売れる。赤く疲れた物件が出ていく前に売ったり、飽きられた地域からほかの地域へ乗り換えたり、買いたい物件のお金を作ったり。15%減るので、持ち続けるより得なときだけにしよう。</div>
-          <div class="manual-card"><b class="card-head">お疲れを回す</b>
-            使った物件は黒→青→黄→赤と疲れていき、休ませると元気に戻る。赤い物件を使うと約35%の確率で勝手に出ていって失うので、黄色のうちに休ませるのが安全。交代用の物件を集めておくと、主力と交代で回せるよ。</div>
-          <div class="manual-card"><b class="card-head">同じ地域の使いすぎに注意</b>
-            同じ地域の3件を使う週が続くと、飽きられて倍率が×1.5→×1.35→×1.2と下がる。別の地域の3件を使うか、同じ地域でない週を挟むと×1.5に戻るので、地域を交代で使う理由になるね。</div>
-        </div>
-        <div class="manual-note"><b>まだ知られていない組み合わせもあるらしい。</b>表にない組み合わせで倍率が出ることがあるとか。酒場でも噂だけが先に広まっていて、確かなことは誰も知らない。いろいろな組み合わせを試してみよう。一度出た組み合わせは、次から画面でも表示されるよ。</div>
-
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" draggable="false">記録カードと称号を楽しもう</h4>
-        <p>8週間終えると、島のイラストと案内役たち入りの記録カードが出るよ。最終スコア、称号、よく使ったコンボの一言、シード、日付がまとまっていて、画像として保存したり、スクリーンショットを撮ったりできる。</p>
+      <section class="manual-sec" id="manual-sec5">
+        <h3><span class="sec-no">5</span>記録と称号<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
         <div class="rank-chips">
           <span class="rank-chip">S級・伝説の買収王 4,100万円〜</span>
           <span class="rank-chip">A級・島を動かす大商人 3,100万円〜</span>
@@ -1583,281 +1460,132 @@
           <span class="rank-chip">C級・港町の商人 1,700万円〜</span>
           <span class="rank-chip">D級・見習い商人 1,700万円未満</span>
         </div>
-        <p>記録はこの端末の中だけに残って、上位3件をスタート画面と最終画面で見返せるよ。新記録や上位3入りのときはバッジも付く。最初は合計1,300万円からの出発なので、まずはB級の2,400万円、慣れてきたらA級・S級を目指してみてね。</p>
-
-        <h4 class="guide-subhead"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" draggable="false">シードで同じ島に再挑戦</h4>
-        <p>シードが同じなら、島のもうけの動き・地域全体の出来事・地方紙・市場の物件まで、まったく同じ島になるよ。最終画面の「同じシードで再挑戦」で買い方や組み方を変えてもう一度挑んだり、友達と同じシードでスコアを競ったりできる。画面の上の方のシード表示から、シードを入れて始め直すこともできるよ。</p>
-        <div class="manual-note">同じ地域を集めたときの値上がりは買い方で変わるので、値段まで同じになるのは同じ買い方をしたとき。赤い物件が出ていくかどうか（約35%）だけは毎回くじ引きなので、同じ手順でも結果が変わることがあるよ。新しい島に移りたいときは「新しい島へ」を選んでね。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec1">
-        <h3><span class="sec-no">1</span>目標とスコア<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
-        <div class="formula">最終スコア ＝ <span class="hl">手持ちのお金</span> ＋ <span class="hl">持っている物件の値段の合計</span></div>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">期間は全8週</b>
-            毎週「市場で買う→物件を使う」を1回として、8週目の結果で終わる。</div>
-          <div class="manual-card"><b class="card-head">買う値段と、物件の値段は少しずれる</b>
-            安定した小売や農業の物件は、物件の値段より少し高めに出やすい。動きの大きい観光は安めに出やすい。安く買えれば買った時点で合計スコアも少し増え、高く買えばその逆になる。市場カードの「割安／割高」の表示と値段を見比べよう。買えば、その週に使えるお金は減る。さらに、<b>同じ地域の物件を集めるほど、その地域の物件は人気が出て値段が上がる</b>（同じ地域で2件持っていれば+7%、3件なら+14%…最大+42%）。ほかの地域は、その分だけ安く見えるようになる。</div>
-          <div class="manual-card"><b class="card-head">物件は育つ</b>
-            使ってもうかった物件は、物件の値段も上がる。育ち方は工業がいちばん大きく、小売は小さめ。買った物件が育つほど、最後のスコアも増える。</div>
-          <div class="manual-card"><b class="card-head">物件の個性3タイプ</b>
-            <b>成長型</b>は、普段もうかる額は小さめだが、たまに大きく跳ねる週があり、もうかった週は物件の値段も大きく育つ。<b>円熟型</b>は動きが小さく、安定して少しお得にもうけが積み上がる。<b>連携型</b>は、物件同士のつながりの力（画面の「ネットワーク力」）を強くする。カードの印（成／円／連）で見分けられる。値段にはみんなの期待がすでに入っていて、成長型は高め（+5%）、円熟型は少し安め（−2%）、連携型は高め（+6%）に出やすい。安く買える円熟型で堅く積むか、高くても跳ねを狙うかは、どこで勝負するかの選び方になる。なお、小さい物件は動きが大きく、大きい物件は穏やかに動く。</div>
-          <div class="manual-card"><b class="card-head">流行には勢いがある</b>
-            調子のよかった仕事は次の週からも勢いが続きやすく、調子の悪い仕事は沈みやすい。勢いは数週間で弱まる。「島の景気メモ」の仕事の欄に「勢い↗／→／↘」が出るので、流れに乗るか、逆に賭けるかを読もう。</div>
-          <div class="manual-card"><b class="card-head">大もうけの週は少し減らされる</b>
-            島が一度に受け止められるお金には限りがある。1週間のもうけが、使ったお金の28%を超えると、超えた分は一部だけもらえる。気持ちよく伸ばせる範囲は広いが、上に近づくほど、もう一歩伸ばすのが難しくなる。</div>
-          <div class="manual-card"><b class="card-head">売って身軽になる</b>
-            市場では、持っている物件を<b>物件の値段の85%</b>で売れる。赤く疲れた物件が出ていく前に売ってお金にしたり、飽きられた地域の物件を売ってほかの地域に乗り換えたり、買いたい物件のお金を作ったりできる。15%減ってしまうので、売るのは「持ち続けるより得」なときだけにしよう。</div>
-          <div class="manual-card"><b class="card-head">失うと、物件の値段も消える</b>
-            勝手に出ていった物件は手元からなくなり、その値段もスコアから消える。物件を疲れさせすぎないことが、そのままスコアを守ることになる。</div>
-        </div>
-        <p><b>ランクの目安</b>（最終スコア）</p>
-        <div class="rank-chips">
-          <span class="rank-chip">S級 4,100万円〜</span>
-          <span class="rank-chip">A級 3,100万円〜</span>
-          <span class="rank-chip">B級 2,400万円〜</span>
-          <span class="rank-chip">C級 1,700万円〜</span>
-          <span class="rank-chip">D級 1,700万円未満</span>
-        </div>
-        <p>8週間終えると、スコア・称号・シード・日付がこの端末の中に記録されて、上位3件を見返せるよ。最終画面の記録カードは、画像として保存したりスクリーンショットを撮ったりできる。記録は外に送られない。</p>
-      </section>
-
-      <section class="manual-sec" id="manual-sec2">
-        <h3><span class="sec-no">2</span>1ターンの流れ<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAlklEQVR4nGNgIBMwogvoLVnwH5vCSzEJKGrhHJiGM0HeWG0wWbcVxQBGmCaYBpgCdIAsfykmgZEJm6n4bIQBFmTbYOCQzAIUvt2TBBSbTZYs+A+3EWYiuiZkMWRbWbA5i8tsNQr/26lQDDVYNWJTiA7gToX5E9k/MAATQw4LlOjAF6owjVijA1fkY5OjLOUgA2LTKv0BALxES+q4txrRAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">① 新聞・噂・地方紙を読む</b>
-            画面の上の方に今週のヒントが3つ出る。どの仕事・どの地域がもうかりそうか、まず見当を付けよう。</div>
-          <div class="manual-card"><b class="card-head">② 市場で最大1件買う（売ることもできる）</b>
-            物件4件から1件だけ買える（買わないのも自由）。「この物件を買う」を押すと、値段・買ったあとのお金・物件の値段との差を確認してから買うことになるので、間違えて押しても買ってしまうことはない。値段は早い週の200万円くらいから、後の週は1,000万円くらいまで上がっていく。手持ちのお金が値段より多いときだけ買える。同じ地域の物件を多く持つほど、その地域の物件は人気が出て値段が上がるので、カードの表示も見よう。持っている物件を売ること（物件の値段の85%）も、ここでできる。所有物件のカードをタップすると売却ボタンが出る。</div>
-          <div class="manual-card"><b class="card-head">③ 3件にチップを分ける（残してもよい）</b>
-            持っている物件から3件を選び、お金のチップを分ける。チップ1枚＝手持ちのお金の10分の1で、基本は10枚。全部使わなくてもよく、<b>残したチップは最大3枚まで次の週に取っておける</b>（次の週は最大13枚まで使える）。手がかりの少ない週は7枚だけ使って取っておき、新聞が当たりそうな週やコンボが組める週に、取っておいた分まで使うのが勝負どころ。最後の週は次の週がないので、残す意味は損を避けることだけになる。</div>
-          <div class="manual-card"><b class="card-head">④ 結果発表</b>
-            仕事ごとのもうけが決まり、もうけにコンボの倍率と、つながりのボーナスが乗ってお金がもらえる。物件のお疲れ・出ていくかどうか・物件の育ちも、ここで決まる。</div>
-        </div>
-        <div class="manual-note"><b>買うか、残すか。</b>早いうちに安い物件を集めるとつながりが育って、後の週にもらえるお金が大きくなる。逆に買わずにお金を多く残せば、その週のもうけは大きくなる。後の週ほど物件が高いので、「いつ集めるのをやめて、稼ぐ方に回るか」が勝負どころ。</div>
-        <p style="font-size:.88rem;color:var(--sub)">※持っている物件が2件以下になったら、その数で使う（コンボは付かない）。0件の週はお休みで、次の週の市場で買い戻せる（お休みの週はチップを取っておけない）。</p>
-      </section>
-
-      <section class="manual-sec" id="manual-sec3">
-        <h3><span class="sec-no">3</span>ヒントの見方<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"></h3>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head"><img class="pixel head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvUlEQVR4nGNkwAJW7Tv7H5t4mJMxI7oYigAujfgMYiRFIzaD4CbZ6Kj9Z2BgYDi8qgWvJtuwGgYGBgaGI1duMTIwMDCwIEve+cLFIOnVxsDAwMDwfFsVXBwmBhFvgRuCYQBME7IGdDl0gGLAy0nrUBT/VnBkYGBgYHh0zZGB4cF+uDwyQIkFQuGA7n8MA2CAlHTAhC7w/9oqnFGKTQ7DAFIBVi9IKBhgdcWLBxcIewFdAzZNeA3AZTshuYEDAHxPSn83tgHsAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false">島の新聞 ― 信頼度：高</b>
-            <span class="big">約7割</span> 当たる予想。天気・交易の風と景気・祭りと流行のうち、その週いちばん大きく動くものを伝える。みんな知っている話なので、もうけはほどほど。チップをいちばん多く置く「本命」を決める手がかりになる。</div>
-          <div class="manual-card"><b class="card-head"><img class="pixel head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nGNkwALymqb9xyY+qS6LEV0MRQCXRnwGMZGqGV0tC7rkxBARvJrz17xB4TMhc2CaJb3aMDTCxNAtYMKm8Pm2KhRDsInBAIoXXk5ax3DBQ4OBgYGB4fm2KobrXdvgbAYGBoYLHhoMLyetY2CQsoPrwRoLuMIB5n/kWMCIVwYGBoZpeSewxkjWJAsM9Rhh8P/aKpzRiU0OwwBSAVYv2OioYXXFkSu3CHsBXQM2TXhdIKFgALf9xYMLjLjEBg8AAO9sTAyzdGhhAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false">酒場の噂 ― 信頼度：低</b>
-            当たるのは<span class="big">約半々</span>。ただし当たれば、その仕事が大きく跳ねる。外れれば弱い仕事をつかむことになるので、置くチップの数で賭ける大きさを調整するのがコツ。</div>
-          <div class="manual-card"><b class="card-head"><img class="pixel head-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAWElEQVR4nGNgIBMwwhi/vr3+T4wGNi5RRgYGBgYmUjQhq2WBCZT0rCZKY09JKMKppNjIwABxLlYbV82bxfDo2m6sroDZyESKTciAuk7FB4agU8lOckMIAAAfgS3Q3Cd1qgAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">地方紙・地域の様子 ― 信頼度：中</b>
-            その週いちばん大きく動きそうな地域の調子のよしあしを、<span class="big">約6〜7割</span>の当たりやすさで伝える。荒れた天気・工事・観光客の増減といった<b>地域全体の出来事</b>は、その地域の物件すべてに同じように効く。仕事がバラバラでも、同じ地域なら一緒に上がり、一緒に沈む。</div>
-        </div>
-        <p>島のもうけは「天気（晴れ↔雨）・交易の風と景気・祭りと流行」の3つで動く。仕事は5つに分かれていて、クセはだいたいこう。</p>
-        <table class="manual-table">
-          <tr><th>仕事の種類</th><th>物件の例</th><th>もうかる条件の目安</th></tr>
-          <tr><td><span class="sector-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGNkwAJeZET8xyYuMWMFI7oYigAujfgMYiRFIzaD4CZFudn8Z2BgYFg6IQ+vpuiCSQwMDAwMy3YdYWRgYGBgQpaEaZb0asPQCBNDt4AJm8Ln26pQDMEmBgMsyJyXk9YxXPDQYGBgYGB4vq2K4XrXNjibgYGB4YKHBsPLSetQDECJBULhgO5/DANggJR0gBEG/6+twhml2OQwDCAVYPXCr2+vsbqCjUuUsBfQNWDThNcFEgoGcNtfPLjAiEts8AAAVjZLYOz/eKwAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel sector-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span><b>観光</b></td><td>リゾートホテル、祭り劇場、温泉旅館</td><td>晴れ・祭り・景気のよいとき。動きは大きく、祭りで大当たりすることもある。物件は安めに出やすい</td></tr>
-          <tr><td><span class="sector-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAu0lEQVR4nGNkwAJ+3cn7j02cTWUSI7oYigAujfgMYiRFIzaD4CZJKBj8Z2BgYHi+rQqvJkmvNgYGBgaGFw8uMDIwMDAwIUsS0oxNDRO6AkmvNrgt+MRggAWZ83LSOoYLHhoM4nlBcLHrXdvgtr6ctA7DAJRYIBQO6P7HcAFMIvHeNqyxgqwRBjDC4P+1VTijFJschgGkAgwnMTAwMES52WB1xbJdRwh7AV0DNk14XQCLCQYGRKBhExs8AAA1y0vvjGN5wAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel sector-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAoklEQVR4nGNgIBMwYhMM6bnzH5m/pkQFQx0LNg3LsvjRlEHEsRnAENJz5/+vb6////r2+r+EggGcDcMhPXf+I7uECaYJ2ZZH13bj9BtMMyO6JnwgatpHOJtpTYkKI7IAMZrWlKgwwj2Lz2aYJuTAQQkl9FDFpgEGUKIDoQA1HrEBFI16SxZA4isG1QaY+KWYBLg4E7oksWxGdAFiALLNQwAAAHSkZ1epTnTMAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span><b>農業</b></td><td>果樹園、漁港市場、棚田農場</td><td>食べ物は毎日必要なので安定している。雨や荒れた天気では畑仕事と漁が止まって弱い。よく実った週・よく獲れた週に跳ねることもある</td></tr>
-          <tr><td><span class="sector-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAArElEQVR4nGNkwAI+THP7j01cIGsXI7oYigAujfgMYiJGAz4AN0lCweA/AwMDw/NtVXg1SHq1MTAwMDC8eHCBEasBMIBsEEwTTFzSqw1uAAs2TcgasBmIDFAMeDlpHYri3wqODAwMDAyPrjkyMDzYD5dHBiixQCgc0P2PYQAMkJIOMKLx/7VVONMCNjnqpQNkYBAyDasrLqzJIuwFdA3YNOF1AXKCgoU2NrHBAwAgxktXFZG0LAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel sector-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAYklEQVR4nGNgQAKr9p39v2rf2f8MRAAmYhSRrBGfCyi3EdlkYvzJCGO8yIggKlAkZqxghNtIrCZktXCnCvVNZhDqm4yXjeFUUmyEOZf+NrKgCxrsuIGh8IKHBoYY2QlgCAEALWU2AiRiixAAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span><b>工業</b></td><td>鉱山、造船所、缶詰工場</td><td>交易の風・景気のよいとき。天気にはほぼ左右されない。もうかったとき、物件の値段の育ちが大きい</td></tr>
-          <tr><td><span class="sector-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGNkwAJCeu78xya+pkSFEV0MRQCXRnwGMRGjAR+AmyShYPCfgYGB4fm2KrwaJL3aGBgYGBhePLjAiOECQpqxqcHqBZgtuPjIgAWZ83LSOhRbrndtQ+HD5JEBSiwQCgd0/2O4ACYRus0Ia3Qia4QBjDD4f20VzrSATY566QAZwMICHRDlBXQN2DThNQCX7YTkBg4AAHVxQR0Y/zbfAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel sector-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span><b>運輸</b><br><small>島の中と貿易</small></td><td>港湾倉庫、島内バス、貿易商館、フェリー</td><td>交易と祭り。荒れた天気では船とバスが止まって弱い。物を運ぶ大事な役目を担う</td></tr>
-          <tr><td><span class="sector-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA0klEQVR4nGNkwAKm5Z34j008a5IFI7oYigAujfgMYiJVM7paFnTJzIxHeDVPnyGHwmdC5sA0S3q1MUh6tcHFkfnoFqAYgAweXduNlw8DKF54OWkdAwMDA8PzbVUMDA/2M1zv2obCh8kzsBXA9WCNBVzhAPM/cixgxCsDAwOD3pIFWGPkUkwCVvUo4P+1Vf/1liz4/+vbaxSst2TB///XVmEYjDUQzwR5EyXGwIDDC1FuNli9sGzXEQz1OKMRpgGbJrwukFAwgNv+4sEFRlxigwcAAMVRZExFP3cOAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false"><img class="pixel sector-obj" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"></span><b>小売</b><br><small>生活に必要な物のお店</small></td><td>雨具工房、日用品店、自動車販売、修理店</td><td>雨（傘や室内での買い物）と景気のよいとき。動きが小さく守り向きだが、大当たりはしにくく、物件は高めに出やすい</td></tr>
-        </table>
-        <div class="manual-note">仕事ごとの反応のしかたは、島（シード）ごとに少しずつ違う。結果画面の「観察メモ」と「島の景気メモ」で、どの仕事同士が一緒に動くか見ていこう。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec-corr">
-        <h3><span class="sec-no">4</span>一緒に動く仕事、逆に動く仕事</h3>
-        <p>天気・交易・祭りへの反応が似ている仕事同士は一緒に動き、反応が逆の仕事同士は逆に動く。まずは3つへのクセから見てみよう。</p>
-        <table class="manual-table corr-table">
-          <tr><th>仕事</th><th>天気<br>（晴れ）</th><th>交易の風<br>と景気</th><th>祭り<br>と流行</th><th>性格</th></tr>
-          <tr><td>観光</td><td>↑↑</td><td>↑</td><td>↑↑</td><td style="font-size:.85rem">動きが大きい</td></tr>
-          <tr><td>農業</td><td>↑</td><td>→</td><td>→</td><td style="font-size:.85rem">安定・食べ物</td></tr>
-          <tr><td>工業</td><td>→</td><td>↑↑</td><td>→</td><td style="font-size:.85rem">交易と一緒に動く</td></tr>
-          <tr><td>運輸</td><td>↑</td><td>↑↑</td><td>↑</td><td style="font-size:.85rem">交易＋祭り</td></tr>
-          <tr><td>小売</td><td>↓</td><td>↑</td><td>→</td><td style="font-size:.85rem">動きが小さい</td></tr>
-        </table>
-        <p style="font-size:.85rem;color:var(--sub)">↑↑＝強くもうかる、↑＝もうかる、→＝あまり変わらない、↓＝晴れだと弱い（＝雨でもうかる）。</p>
-        <p>これを組み合わせると、仕事の組み合わせごとの動きやすさはこうなる。</p>
-        <table class="manual-table corr-table" aria-label="仕事の組み合わせごとの動きやすさ">
-          <tr><th></th><th>観光</th><th>農業</th><th>工業</th><th>運輸</th><th>小売</th></tr>
-          <tr><td>観光</td><td>—</td><td>○</td><td>△</td><td class="sym-strong">◎</td><td class="sym-rev">▽</td></tr>
-          <tr><td>農業</td><td>○</td><td>—</td><td>△</td><td>○</td><td class="sym-rev">▽</td></tr>
-          <tr><td>工業</td><td>△</td><td>△</td><td>—</td><td class="sym-strong">◎</td><td>○</td></tr>
-          <tr><td>運輸</td><td class="sym-strong">◎</td><td>○</td><td class="sym-strong">◎</td><td>—</td><td>△</td></tr>
-          <tr><td>小売</td><td class="sym-rev">▽</td><td class="sym-rev">▽</td><td>○</td><td>△</td><td>—</td></tr>
-        </table>
-        <p style="font-size:.85rem;color:var(--sub)"><b>◎</b>＝強く一緒に動く　<b>○</b>＝やや一緒に動く　<b>△</b>＝あまり関係ない　<b>▽</b>＝逆に動きやすい</p>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">一緒に動きやすい：工業 × 運輸</b>
-            交易の風がよいとき、景気のよいときに両方伸びる。新聞が交易の追い風を伝えた週の大勝負向き。ただし向かい風では両方沈む。</div>
-          <div class="manual-card"><b class="card-head">一緒に動きやすい：観光 × 運輸</b>
-            晴れた日と祭りで観光客が動き、フェリーや島のバスももうかる。祭りの週に固めると跳ねやすい。</div>
-          <div class="manual-card"><b class="card-head">逆に動きやすい：観光 × 小売</b>
-            晴れれば観光、雨なら傘や雨具、室内での買い物の小売。天気がどちらに転んでも片方が支える、守りの代表的な組み合わせ。</div>
-          <div class="manual-card"><b class="card-head">支え役：小売と農業</b>
-            小売は生活に必要な物のお店、農業は食べ物を作る仕事で、どちらも動きが小さい。攻めの仕事に添えると、週ごとのブレが和らぐ。</div>
-        </div>
-        <div class="manual-note">反応のしかたは島（シード）ごとに少しずつ違い、効きやすいものも島ごとに違う（祭りの島、交易の島、天気の島…）。だから一緒に動く強さも毎回少し違う。結果画面の「観察メモ」で、その島でどの仕事同士が一緒に動いたか見ていこう。</div>
-        <div class="manual-note"><b>値段とボーナスにもブレーキがある。</b>安定した仕事の物件は高め、動きの大きい仕事の物件は安めに出やすいので、強い仕事ばかり集めるのは高くつく。同じ地域を集めれば、その地域の物件の値段も人気で上がる。つながりのボーナスも、つながりが強くなるほど、増え方は少しずつゆるやかになる。固めるほど跳ねるが、際限なくは増えない。</div>
-        <div class="manual-note"><b>地域でも一緒に動く。</b>仕事の動きとは別に、地域全体の出来事が同じ地域の物件すべてに同じように効く。同じ地域のコンボは仕事を混ぜられても、地域の当たり外れからは逃げられない。地方紙で地域の様子を見て、寄せるか散らすか決めよう。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec4">
-        <h3><span class="sec-no">5</span>コンボ一覧</h3>
-        <p>選んだ3件の組み合わせで決まる。倍率は<b>その週のもうけ</b>にかかる（損をした週は倍率なし）。コンボが重なっても、かかるのは一番大きい倍率1つだけ。</p>
-        <div class="manual-note"><b>コンボの効き具合（画面の「発揮率」）は、いちばん少ないチップで決まる。</b>コンボで増えるお金は、3件の中でいちばん少ないチップの数に合わせて変わる。いちばん少ない物件が1枚なら60%、2枚なら80%、3枚以上なら100%効く。たとえば同じ地域の×1.5でも、チップが6・3・1なら実際に効くのは×1.3まで弱まり、4・3・3なら×1.5が全部効く。画面の下の方には実際に効く倍率（実効倍率）が表示され、いちばん少ない物件には「ボトルネック」の印が付く。本命に寄せるほどその物件のもうけは伸びるが、コンボは弱くなる。チップの分け方そのものがパズルになる。</div>
-        <table class="manual-table">
-          <tr><th>コンボ</th><th>成立条件と組み合わせ例</th><th>倍率</th></tr>
-          <tr><td><b>島内完結コンボ</b></td>
-              <td><b>農業＋工業＋小売</b>を1件ずつ。例：果樹園→缶詰工場→日用品店。島の中で作って、加工して、売るまでがそろう形。物の流れの中でもぴったり合う組み合わせなので、倍率は少し上。ただし<b>3件すべてもうかった</b>ときだけかかる。</td>
-              <td class="mult">×2.65</td></tr>
-          <tr><td><b>物の流れコンボ</b><br><small>画面では「供給網コンボ」</small></td>
-              <td>下の3つの役目を1件ずつ。例：漁船団（農業）→港湾倉庫（運輸）→リゾートホテル（観光）、果樹園（農業）→配送センター（運輸）→温泉旅館（観光）。ただし<b>3件すべてもうかった</b>ときだけ倍率がかかる。1件でも損をしたら効かない。</td>
-              <td class="mult">×2.5</td></tr>
-          <tr><td><b>同じ仕事のコンボ</b><br><small>画面では「同業種コンボ」</small></td>
-              <td>3件すべて同じ仕事。例：リゾートホテル＋祭り劇場＋温泉旅館（観光×3）、果樹園＋漁港市場＋牧場（農業×3）。当たれば大きいが、その仕事が沈むと全部だめになりやすい。</td>
-              <td class="mult">×1.5</td></tr>
-          <tr><td><b>同地域コンボ</b></td>
-              <td>3件すべて同じ地域（北の港町／南のリゾート／東の農地／西の鉱山）。例：南のリゾートのホテル＋フェリー＋日用品店。仕事は混ぜられるが、地域全体の出来事は3件とも同じように効く。同じ地域の3件を使う週が続くと飽きられて倍率が下がる（下の説明を見てね）。</td>
-              <td class="mult">×1.5<br><small>→×1.35→×1.2</small></td></tr>
-          <tr><td><b>観光満喫コンボ</b></td>
-              <td><b>観光＋運輸＋小売</b>を1件ずつ。例：リゾートホテル＋フェリー＋日用品店。泊まって、移動して、おみやげを買うまでがそろう形。</td>
-              <td class="mult">×1.4</td></tr>
-          <tr><td><b>同じ個性のコンボ</b></td>
-              <td>物件の個性を3件そろえる。例：成長型の果樹園＋成長型のフェリー＋成長型のホテル、円熟型の棚田農場＋円熟型の修理店＋円熟型の港湾倉庫、連携型の缶詰工場＋連携型の旅行案内所＋連携型の牧場。カードの印（成／円／連）で見分けられる。</td>
-              <td class="mult">成長×1.4<br>円熟×1.3<br>連携×1.3</td></tr>
-          <tr><td><b>バランス型コンボ</b></td>
-              <td><b>成長型＋円熟型＋連携型</b>を1件ずつ。例：成長型のホテル＋円熟型の果樹園＋連携型のフェリー。跳ねる役、堅い役、つなぐ役がそろう形。</td>
-              <td class="mult">×1.25</td></tr>
-          <tr><td><b>コンボなし</b></td>
-              <td>倍率は付かない。その代わり、逆に動く仕事を混ぜれば守りになる（⑧を見てね）。</td>
-              <td class="mult">×1.0</td></tr>
-        </table>
-        <p>コンボが何個も重なったときは、一番大きい倍率のもの1つだけがかかる。たとえば観光満喫の3件が全部南のリゾートなら、同地域の×1.5が優先される。</p>
-        <p><b>物の流れの3つの役目</b>は仕事で決まる。カードの印（原料／製造・流通／販売・接客）が目印。</p>
-        <div class="supply-flow">
-          <div class="stage-box"><b>原料</b><span class="stage-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAoklEQVR4nGNgIBMwYhMM6bnzH5m/pkQFQx0LNg3LsvjRlEHEsRnAENJz5/+vb6////r2+r+EggGcDcMhPXf+I7uECaYJ2ZZH13bj9BtMMyO6JnwgatpHOJtpTYkKI7IAMZrWlKgwwj2Lz2aYJuTAQQkl9FDFpgEGUKIDoQA1HrEBFI16SxZA4isG1QaY+KWYBLg4E7oksWxGdAFiALLNQwAAAHSkZ1epTnTMAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span>農業<br><small>果樹園・漁船団など</small></div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="stage-box"><b>製造・流通</b><span class="stage-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAYklEQVR4nGNgQAKr9p39v2rf2f8MRAAmYhSRrBGfCyi3EdlkYvzJCGO8yIggKlAkZqxghNtIrCZktXCnCvVNZhDqm4yXjeFUUmyEOZf+NrKgCxrsuIGh8IKHBoYY2QlgCAEALWU2AiRiixAAAAAASUVORK5CYII=" alt="" aria-hidden="true" width="14" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></span>工業・運輸<br><small>缶詰工場・港湾倉庫など</small></div>
-          <div class="arrow" aria-hidden="true">→</div>
-          <div class="stage-box"><b>販売・接客</b><span class="stage-sprites" aria-hidden="true"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAaklEQVR4nGNgwAFeZET8f5ER8R+XPBMuTdjYeDViU4hNjBGZ8+vba5xOY2BgYGDjEoWrx7Dx26lQhm+nQnHyh4ONMCCn5cogp+WK0xCcGgkBsjXC3ZywJQGv/2Bggc8CRriNxGoiVe0gAQDubjanSIn2QAAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"><img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVR4nGNgwAFeZET8f5ER8R+XPAww4tKMTVxixgoM9SgCMI1CfZMZGBgYGN4V5TIg89m4RDEMYEHWjEsjjP/r2+v/6IYw4XMyNvDr22sUtYykaEYG2MIDVYGCwX8JBQOChjORY/tINABfYBI0gJiYwKuZIgPoAgCm8i/2oX6r0gAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="16" height="16" draggable="false"></span>観光・小売<br><small>リゾートホテル・日用品店など</small></div>
-        </div>
-        <p>例：漁船団（農業）→ 港湾倉庫（運輸）→ リゾートホテル（観光）。農業＋工業＋小売のぴったりの形（果樹園→缶詰工場→日用品店）は、上の「島内完結コンボ」になる。</p>
-        <div class="manual-note">最初に持っている2件は同じ地域で、物の流れの役目も別々。足りない役目の物件や、同じ地域の物件を買うと、早いうちからコンボが組めるようになる。市場カードの地域・業種・個性バッジ（成／円／連）を見て、持っている物件と重なるかどうかを確かめよう。</div>
-        <div class="manual-note"><b>まだ知られていない組み合わせもあるらしい。</b>表にない組み合わせで倍率が出ることがあるとか。酒場でも噂だけが先に広まっていて、確かなことは誰も知らない。いろいろな組み合わせを試してみよう。一度出た組み合わせは、次から画面でも表示される。</div>
-        <div class="manual-note"><b>同じ地域ばかり使うと飽きられる（画面の「飽和」）。</b>同じ地域の3件を使う週が続くと、倍率は1週目×1.5、2週目×1.35、3週目から×1.2（一番下）まで下がる。物の流れなど別のコンボが使われた週も、同じ地域の3件なら続いたものとして数える。別の地域の3件を使うか、同じ地域でない組み合わせの週を挟むと、次から×1.5に戻る。画面の下の方に「飽和：北×1.2」のように今の倍率が表示されるので、地域を交代で使う理由になる。</div>
-        <div class="manual-note"><b>強い組み合わせほど、もらえるお金の動きは荒れる。</b>物の流れのような大きな倍率や、大きなつながりのボーナスほど、その週にもらえる額の動きが大きい。うまくかみ合えば大当たりでお金がどっと降ってくることもあれば、思ったほど伸びない週もある。弱い組み合わせや、分け方を散らしたときは、動きが小さい分だけ安定している。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec5">
-        <h3><span class="sec-no">6</span>つながりのボーナス（グループ資金力）<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
-        <p>コンボとは別に、<b>持っている物件同士のつながり</b>そのものがお金を生む。選んだ物件それぞれについて、「同じ仕事の物件を何件持っているか」と「同じ地域の物件を何件持っているか」が多いほど、追加でもらえるお金がぐんと増える。</p>
-        <div class="formula">ボーナス ＝ 選んだ3件の値段の合計 × 1.6% × <span class="hl">つながりの強さ<sup>0.8</sup></span>（増え方は少しずつゆるやかに）</div>
-        <ul>
-          <li><b>つながりの強さ（画面の「ネットワーク力」）</b>は、選んだ物件ごとに（同じ仕事の持ち数−1）＋（同じ地域の持ち数−1）を計算して、全部足したもの。結果画面の「今週の詳しい内訳」で、もらえた額と一緒に確かめられる。</li>
-          <li>たとえば選んだ3件の値段の合計が600万円で、つながりの強さが6なら<b>約40万円</b>、10なら約60万円が追加で降ってくる。強くなるほど増え方はゆるやかになるので、同じ組み合わせに固めすぎるより、散らしたり物の流れと組み合わせたりする余地が残る。</li>
-          <li>ボーナスが出るのは<b>その週にもうかったときだけ</b>。損をした週は出ない。</li>
-          <li><b>連携型</b>の物件を選ぶと、その物件1件につき、つながりの強さが<b>+2</b>される。つながりがまだ弱い早いうちほど効くので、連携型を中心に集めるのも手。</li>
-        </ul>
-        <div class="manual-note"><b>集めるほど跳ねる理由。</b>物件を1件増やすと、もともと持っていた物件の「同じ仕事・同じ地域の仲間」も同時に増える。だから後の週ほど、1件増やす効果が大きくなる。ただし、買うお金と、物件を疲れさせすぎないこととのバランスが要る。</div>
+        <p>8週間終えると、スコア・称号・シード・日付入りの記録カードが出る。画像として保存したりスクリーンショットを撮ったりできるよ。記録はこの端末の中だけに残り、上位3件をスタート画面と最終画面で見返せる。</p>
       </section>
 
       <section class="manual-sec" id="manual-sec6">
-        <h3><span class="sec-no">7</span>お疲れと独立</h3>
-        <p>使った物件は疲れが1段階進み、名前と枠の色が変わる。選ばなかった物件は1段階元気に戻る。</p>
-        <div class="fatigue-flow">
-          <div class="fatigue-stage"><div class="f-dot" style="background:var(--ink)"></div><b>黒</b>元気</div>
-          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat1)"></div><b>青</b>少しお疲れ</div>
-          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat2)"></div><b>黄</b>かなりお疲れ</div>
-          <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat3)"></div><b>赤</b>独立の危険！</div>
-        </div>
-        <div class="manual-note warn"><b>赤い物件を使うと、約35%の確率で勝手に出ていって失う。</b>その週のもうけは入るが、物件とその値段は消え、つながりも弱くなる。黄色のうちに休ませるのが安全だよ。</div>
+        <h3><span class="sec-no">6</span>シード<img class="pixel sec-sprite" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAdUlEQVR4nGNgwAN+fXv9H5ccEz6N+DQT1IhLM1EasWkmWiMum0lWSJKNyIARxohysyHKGct2HWGE20isJmS1TMimkGwjsZqR1bAwMDAw6C1Z8J+BgYFhWUwCIzL/EhqfYdcRuCGMcEFygN6SBf+RDSDEHxgAAOolRFcZ0LQdAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="14" height="16" draggable="false"></h3>
         <ul>
-          <li>毎週使う物件は3回使った時点で赤くなり、4週目に使うときから出ていく危険が出る。交代用の物件を集めておくと、休ませながら回せる。</li>
-          <li>「今週の大勝負に赤い主力を使うか」は、出ていく危険35%と引き換えの判断になる。最後の週なら、失っても残りの週がない分だけ割り切りやすい。</li>
+          <li>シードが同じなら、もうけの動き・地域の出来事・地方紙・市場の物件まで同じ島になる。友達と同じシードで競ったり、買い方を変えて再挑戦したりできる。</li>
+          <li>ただし同じ地域を集めたときの値上がりは買い方で変わり、赤い物件が出ていくかどうか（約35%）だけは毎回くじ引き。</li>
+          <li>画面の上のシード表示からシードを入れて始め直せる。「↺ リセット」では同じシード／新しい島を選べる。</li>
+        </ul>
+        <div class="manual-note">ここまでがルール。ここから先は、勝ちにいくための読み物だよ。</div>
+      </section>
+
+      <div class="hints-divider" id="manual-hints">
+        <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAw0lEQVR4nGNkwALymqb9xyY+qS6LEV0MRQCXRnwGMZGqGV0tC7rkxBARvJrz17xB4TMhc2CaJb3aMDTCxNAtYMKm8Pm2KhRDsInBAIoXXk5ax3DBQ4OBgYGB4fm2KobrXdvgbAYGBoYLHhoMLyetY2CQsoPrwRoLuMIB5n/kWMCIVwYGBoZpeSewxkjWJAsM9Rhh8P/aKpzRiU0OwwBSAVYv2OioYXXFkSu3CHsBXQM2TXhdIKFgALf9xYMLjLjEBg8AAO9sTAyzdGhhAAAAAElFTkSuQmCC" alt="" aria-hidden="true" width="16" height="16" draggable="false">
+        <div>
+          <h3>攻略ヒント集</h3>
+          <p>読まなくても遊べる。でも読むと、チップの置き方と買い物の判断が変わるはず。</p>
+        </div>
+        <img class="pixel" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAQCAYAAAAmlE46AAAAfElEQVR4nGNgIBMwogt8OODwH5tCAYcDKGrhHFwacBnAiK7pypkHWDXomCigaGZBlrxy5gGKAnxyTMRogtmI7BoWdAUwPxzpUfjPwMDAYFPyAMM7KDaSCjBsRDf5wwEFrKENtxHdD+gAPQxQbMSnGT3gKEsAyIDYJDeEAABGLDpapa2TyQAAAABJRU5ErkJggg==" alt="" aria-hidden="true" width="14" height="16" draggable="false">
+      </div>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">攻</span>チップ配分とコンボの効き具合</h3>
+        <p>コンボで増える分は、いちばん少ないチップで決まる。1枚なら60%、2枚で80%、3枚以上で100%。たとえば同地域×1.5でも、配分が6・3・1なら実際に効くのは×1.3まで弱まり、4・3・3なら×1.5が全部効く。画面の下に出る「実効倍率」と、いちばん少ない物件の「ボトルネック」印を見よう。</p>
+        <div class="manual-cards">
+          <div class="manual-card"><b class="card-head">集中 6・3・1</b>
+            本命に寄せる形。本命が跳ねれば大きいが、コンボは60%しか効かない。コンボなしで本命一本に賭ける週向き。</div>
+          <div class="manual-card"><b class="card-head">均等寄り 4・3・3</b>
+            コンボ100%。物の流れや同地域の形が作れる週は、集中よりこちらが上回りやすい。倍率は「もうけ」にかかるので、もうけ自体を3件で作るのが大事。</div>
+          <div class="manual-card"><b class="card-head">島内完結・物の流れの注意</b>
+            ×2.65と×2.5は3件すべてもうかったときだけ。1件でも損をすれば倍率なし。だからこの2つは、3件とも沈みにくい週・配分で狙う大技だよ。</div>
+          <div class="manual-card"><b class="card-head">効率％も見る</b>
+            物件ごとの「効率」が高いほど、同じチップ・同じ動きでももうけが大きくなる。迷ったら効率の高い方に1枚多く。</div>
+        </div>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">予</span>予備チップの使いどころ</h3>
+        <p>使わなかったチップは最大3枚まで次週に取っておけ、次週は最大13枚で勝負できる。手がかりの少ない週に3・2・2＋予備3と置けば、損は7枚分に抑えられ、次週は5・4・4でコンボを全部効かせながら本命にも寄せられる。</p>
+        <ul>
+          <li><b>残す週：</b>新聞・地方紙の向きが食い違う、噂しか手がかりがない、主力が疲れている。</li>
+          <li><b>使う週：</b>新聞と地方紙が同じ方向、大きなコンボが組める、勢いのある仕事に寄せられる。</li>
+          <li><b>最後の週</b>は次がないので、残す意味は損を避けることだけ。勝負できるなら使い切ろう。</li>
         </ul>
       </section>
 
-      <section class="manual-sec" id="manual-sec7">
-        <h3><span class="sec-no">8</span>守り方</h3>
-        <p>守るための専用ボタンはない。<b>組み方そのものが守り</b>になる。逆に動く仕事を混ぜれば、片方が沈んでももう片方が支える。</p>
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">買</span>買う・買わない・売るの判断</h3>
+        <p>物件は早い週ほど安く（200万円くらい）、後の週ほど高い（1,000万円くらい）。早めに集めると、同じ仕事・同じ地域の仲間が増えてつながりのボーナスが育ち、交代要員にもなる。逆に買えばその週の元手は減る。「いつ集めるのをやめて稼ぐ方に回るか」が勝負どころ。</p>
         <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">代表例：観光 × 小売</b>
-            晴れれば観光がもうかり、傘や雨具を扱う小売が沈む。雨なら逆。どちらに転んでも片方はもうかりやすいので、週ごとのブレが小さくなる。</div>
-          <div class="manual-card"><b class="card-head">安定した仕事を添える</b>
-            小売と農業は動きが小さい。観光や工業・運輸の攻めに1件添えるだけで、大損の週が減る（④も見てね）。</div>
-          <div class="manual-card"><b class="card-head">同じ地域のコンボは攻め寄り</b>
-            同じ地域の3件なら、仕事を混ぜたまま×1.5が付く。でも地域全体の出来事は3件とも同じように効き、続けて使うと倍率も下がる。地方紙がその地域の調子のよさを伝える週に寄せるのが、攻めの使い方。</div>
+          <div class="manual-card"><b class="card-head">買う理由</b>
+            足りない役目（原料／製造・流通／販売・接客）が埋まる、同じ地域・同じ仕事の仲間が増える、疲れた主力の交代になる、割安に出ている。最初は同じ地域・別々の役目の2件から始まるので、足りない役目か同じ地域を買うと早めにコンボが組める。</div>
+          <div class="manual-card"><b class="card-head">買わない理由</b>
+            値段が高くて元手が細る、仲間が増えない単発の物件、需要高で割高になっている。買わない自由は立派な選択だよ。</div>
+          <div class="manual-card"><b class="card-head">売る理由（値段の85%）</b>
+            赤く疲れた物件が出ていく前に回収する、飽きられた地域から乗り換える、買いたい物件の資金を作る。15%減るので、持ち続けるより得なときだけ。</div>
+          <div class="manual-card"><b class="card-head">値段のクセ</b>
+            安定した小売・農業は少し高め、動きの大きい観光は安めに出やすい。カードの「割安／割高」表示と値段を見比べよう。もうかった物件は値段も育ち、育ちは工業が大きく小売は小さめ。</div>
+        </div>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">地</span>同地域の飽きられと需要高</h3>
+        <div class="manual-cards">
+          <div class="manual-card"><b class="card-head">飽きられ（飽和）</b>
+            同じ地域の3件を使う週が続くと、倍率は×1.5→×1.35→×1.2と下がる。別の地域の3件を使うか、同じ地域でない週を挟むと×1.5に戻る。2つの地域に3件ずつ持てば週替わりで回せる。画面の下の「飽和：北×1.2」のような表示が目印。</div>
+          <div class="manual-card"><b class="card-head">需要高（人気で値上がり）</b>
+            同じ地域の物件を集めるほど、その地域の市場価格が上がる。同じ地域で2件持っていれば+7%、3件で+14%…最大+42%。集めるほど次の1件が高くなるので、ほかの地域の安さと見比べよう。</div>
+        </div>
+        <p>同地域は仕事を混ぜたまま×1.5が付く攻めの形。でも地域全体の出来事は3件とも同じように効くので、当たれば一緒に跳ね、外れれば一緒に沈む。地方紙がその地域の好調を伝える週に寄せるのが使い方だよ。</p>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">勢</span>勢い（流行の流れ）の読み方</h3>
+        <p>調子のよかった仕事は次の週からも勢いが続きやすく、調子の悪い仕事は沈みやすい。勢いは数週間で弱まる。「島の景気メモ」の仕事の欄に「勢い↗／→／↘」が出るので、流れに乗るか、逆に賭けるかを読もう。</p>
+        <ul>
+          <li>↗の仕事は、新聞の向きと合えば本命にしやすい。ただし勢いだけで全チップを寄せないこと。</li>
+          <li>↘の仕事は避けるのが基本。安く買える・割安な物件なら、反発を待つ買い方もある。</li>
+          <li>結果画面の「観察メモ」で、どの仕事同士が一緒に動いたか振り返ると、その島のクセが見えてくる。反応のしかたは島（シード）ごとに少しずつ違うよ。</li>
+        </ul>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">個</span>成長型と円熟型の使い分け</h3>
+        <div class="manual-cards">
+          <div class="manual-card"><b class="card-head">成長型（成）</b>
+            振れが大きく、たまに大きく跳ねる週がある。もうかった週は物件の値段も大きく育つ。値段は高め（+5%）に出やすいので、跳ねを狙う攻めの席に置こう。沈む週も深いので、チップを寄せすぎないこと。</div>
+          <div class="manual-card"><b class="card-head">円熟型（円）</b>
+            動きが小さく、安定して少しお得にもうけが積み上がる。値段は少し安め（−2%）に出やすい。攻めの物件に添える支え役や、島内完結・物の流れで「3件とももうかる」を守る席に向く。</div>
+          <div class="manual-card"><b class="card-head">連携型（連）</b>
+            もうけ自体は並みだが、選ぶとつながりの強さが1件につき+2。仲間がまだ少ない早いうちほど効く。値段は高め（+6%）に出やすい。</div>
+          <div class="manual-card"><b class="card-head">大きさのクセ</b>
+            小さい物件は動きが大きく、大きい物件は穏やかに動く。同じ仕事でも、攻めるなら小さい方、守るなら大きい方という選び方がある。</div>
+        </div>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">情</span>新聞・噂・地方紙の使い分け</h3>
+        <div class="manual-cards">
+          <div class="manual-card"><b class="card-head">島の新聞 ― 約7割当たる</b>
+            天気・交易の風と景気・祭りと流行のうち、その週いちばん大きく動くものを伝える。チップをいちばん多く置く「本命」を決める手がかり。みんな知っている話なので、もうけはほどほど。</div>
+          <div class="manual-card"><b class="card-head">酒場の噂 ― 約半々</b>
+            当たればその仕事が大きく跳ねるが、外れれば弱い仕事をつかむ。噂にはチップを少なめに（たとえば本命5・3、噂の仕事2）置いて、少額で大きく狙うのがおすすめ。</div>
+          <div class="manual-card"><b class="card-head">地方紙 ― 約6〜7割当たる</b>
+            その週いちばん大きく動きそうな地域の調子を伝える。同じ地域に寄せるか、地域を散らして守るかを決める手がかり。</div>
+          <div class="manual-card"><b class="card-head">読み合わせ</b>
+            新聞と地方紙が同じ方向を向いた週は少し強気に出やすい。食い違う週や手がかりの少ない週は、予備チップを残して守るのも手だよ。</div>
+        </div>
+        <p>仕事同士の動きも覚えておくと読みやすい。工業×運輸、観光×運輸は一緒に動きやすく、観光×小売は逆に動きやすい（晴れれば観光、雨なら傘や室内の買い物の小売）。</p>
+      </section>
+
+      <section class="manual-sec hint-sec">
+        <h3><span class="sec-no">守</span>守りの組み方</h3>
+        <p>守るための専用ボタンはない。組み方そのものが守りになる。</p>
+        <div class="manual-cards">
+          <div class="manual-card"><b class="card-head">逆に動く仕事を混ぜる</b>
+            代表は観光×小売。どちらに転んでも片方が支えるので、週ごとのブレが小さくなる。小売と農業は動きが小さいので、攻めに1件添えるだけでも大損の週が減る。</div>
           <div class="manual-card"><b class="card-head">地域を散らす・回す</b>
-            地域を散らせば、地域全体の出来事の影響が薄まる。2つの地域に3件ずつ持てば、同じ地域のコンボを週替わりで回して、飽きられるのを避けられる。ただし集めるほど、その地域の物件の値段は人気で上がる。</div>
-          <div class="manual-card"><b class="card-head">お疲れを散らす</b>
-            主力を休ませて交代用の物件を回すことも守りになる。出ていかれて物件を失うのが一番痛い。</div>
-          <div class="manual-card"><b class="card-head">予備チップで守る</b>
-            手がかりの少ない週や、損をしそうな週は、チップを最大3枚残して、使う額そのものを少なくできる。残した分は次の週に取っておけるので、守りながら次の勝負の週の力にもなる。</div>
-          <div class="manual-card"><b class="card-head">円熟型・売ることも守り</b>
-            円熟型の物件は動きが小さく、もうけも安定して少しお得なので、攻めの物件に添える支えになる。赤く疲れた物件は、出ていかれる前に市場で売って85%を取り戻す判断もある。</div>
-          <div class="manual-card"><b class="card-head">買いすぎない</b>
-            お金を物件に変えすぎると、もうけの元手が少なくなる。後の週の高い物件は、つながりにどれだけ役立つかと見比べて買おう。</div>
+            地域を散らせば地域全体の出来事の影響が薄まる。同地域で攻める週と、散らして守る週を切り替えよう。</div>
+          <div class="manual-card"><b class="card-head">お疲れを回す</b>
+            主力を黄色のうちに休ませ、交代要員を回す。出ていかれて物件を失うのが一番痛い。赤い主力を大勝負に使うのは、約35%の独立と引き換えの判断。最後の週なら割り切りやすい。</div>
+          <div class="manual-card"><b class="card-head">予備チップと買いすぎ注意</b>
+            損をしそうな週はチップを最大3枚残して使う額を減らす。お金を物件に変えすぎると元手が細るので、後の週の高い物件はつながりへの貢献と見比べて買おう。</div>
         </div>
-        <div class="manual-note">守りに入ると倍率や大もうけは遠のく。「今週は新聞が当たりそうだから攻める」「噂しか手がかりがないから守る」のように、週ごとに攻めと守りを切り替えるのがコツ。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec8">
-        <h3><span class="sec-no">9</span>チップの分け方の例</h3>
-        <p>お金1,000万円（チップ1枚＝100万円）の週を例に、分け方のパターンを見てみよう。色の違う丸が、物件ごとのチップの数。</p>
-        <div class="manual-cards">
-          <div class="manual-card"><b class="card-head">集中投資 6・3・1</b>
-            <div class="alloc-dots"><span></span><span></span><span></span><span></span><span></span><span></span><span class="alt"></span><span class="alt"></span><span class="alt"></span><span class="alt2"></span></div>
-            本命に600万円。本命が＋30%ならそれだけで＋180万円。逆に−30%なら−180万円。ただし一番少ない物件が1枚なので、コンボの効き具合は60%まで落ちる。コンボなしで本命一本に賭ける週向き。</div>
-          <div class="manual-card"><b class="card-head">散らして守る 4・3・3</b>
-            <div class="alloc-dots"><span></span><span></span><span></span><span></span><span class="alt"></span><span class="alt"></span><span class="alt"></span><span class="alt2"></span><span class="alt2"></span><span class="alt2"></span></div>
-            観光4・小売3・農業3のように、逆に動く仕事と安定した仕事を混ぜる。一番少ない物件が3枚で、コンボの効き具合は100%。同じ地域や物の流れの形が作れる週は、この均等寄りが本命への集中を上回りやすい。</div>
-          <div class="manual-card"><b class="card-head">予備を残す 3・2・2＋予備3</b>
-            <div class="alloc-dots"><span></span><span></span><span></span><span class="alt"></span><span class="alt"></span><span class="alt2"></span><span class="alt2"></span></div>
-            7枚だけ使って3枚を次の週へ。コンボの効き具合は80%に落ちるが、損も7割に抑えられ、次の週は13枚で5・4・4と、コンボを全部効かせながら本命にも寄せられる。手がかりの少ない週の形。</div>
-          <div class="manual-card"><b class="card-head">噂に少額 5・3・2</b>
-            <div class="alloc-dots"><span></span><span></span><span></span><span></span><span></span><span class="alt"></span><span class="alt"></span><span class="alt"></span><span class="alt2"></span><span class="alt2"></span></div>
-            新聞の本命に5・3、噂の仕事に2枚（200万円）だけ賭ける。噂が当たって＋50%なら＋100万円、外れて−30%でも−60万円で済む。</div>
-          <div class="manual-card"><b class="card-head">効率％も見よう</b>
-            物件ごとの「効率」が高いほど、同じチップで多く稼げる。その仕事が＋20%の週でも、効率110%ならもうけは＋32%、効率90%なら＋8%。安くて効率のよい物件は、買う候補になる。</div>
-        </div>
-        <div class="manual-note"><b>倍率はもうけにかかる。</b>もうけ100万円に物の流れ×2.5がかかれば、もらえるのは＋250万円分（増えた分は＋150万円）。だから「もうけそのものを大きくするチップの分け方」と「倍率の形を作る組み合わせ」の両方が要る。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec9">
-        <h3><span class="sec-no">10</span>シードと再挑戦</h3>
-        <ul>
-          <li><b>シード</b>が同じなら、島のもうけの動き・地域全体の出来事・地方紙・市場の物件まで、まったく同じ島になる。ただし同じ地域を集めたときの値上がりは買い方で変わるので、値段まで同じになるのは、同じ買い方をしたとき。友達と同じシードでスコアを競ったり、同じ島で買い方を変えて再挑戦したりできる。</li>
-          <li>強いコンボでもらえる額のブレ（大当たり／伸び悩み）もシードで決まるので、同じシード・同じ手順なら同じになる。物件の個性（成長型・円熟型・連携型）もシードで決まる。ただし赤い物件が出ていくかどうか（約35%）だけは毎回くじ引き。同じ手順でも結果が変わることがある。</li>
-          <li>画面の上の方のシード表示を押すと開始画面が開き、シードを入れて最初から始め直せる。遊んでいる途中のゲームがあるときは注意が出て、×ボタン・「やめて戻る」・Escキーで閉じれば、そのまま続けられる。始め直すボタンを押したときだけ、今の進行が消える。</li>
-          <li>結果画面のコインの音は、画面の上の方の「♪ 音 ON／OFF」で切り替えられる。</li>
-          <li>遊んでいる途中は、画面の上の<b>「↺ リセット」</b>（結果画面ではシートの中）からいつでもやり直せる。「同じシードで最初から」なら同じ島をもう一度、「新しい島」でランダムな島に移れる。お金・持っている物件・お疲れ・取っておいたチップなど、今の状態はすべて最初に戻る。</li>
-          <li>最終結果画面では「同じシードで再挑戦」と「新しい島へ」が選べる。</li>
-        </ul>
-        <div class="manual-note">このマニュアルは、タイトル画面や画面の上にある「遊び方」ボタンからいつでも開ける。閉じれば遊んでいた画面にそのまま戻り、ゲームはリセットされない。</div>
-      </section>
-
-      <section class="manual-sec" id="manual-sec10">
-        <h3><span class="sec-no">11</span>用語集</h3>
-        <dl class="glossary">
-          <div><dt>資金（手持ちのお金）</dt><dd>現金のこと。チップの元手で、最終スコアの一部。毎週もらうお金で増えたり減ったりする。</dd></div>
-          <div><dt>資産評価額（物件の値段）</dt><dd>持っている物件の値段の合計。買う値段とは少しずれることがあり（安め・高め）、もうかると育つ。</dd></div>
-          <div><dt>資金チップ</dt><dd>お金の分け方の単位。基本10枚で手持ちのお金全部を表し、1枚＝お金の10分の1。</dd></div>
-          <div><dt>予備チップ</dt><dd>使わずに残したチップ。最大3枚まで次の週に取っておけ、次の週は最大13枚まで使える。</dd></div>
-          <div><dt>コンボ発揮率（コンボの効き具合）</dt><dd>コンボで増えるお金がどれだけ効くか。3件の中でいちばん少ないチップで決まり、1枚で60%、2枚で80%、3枚以上で100%。</dd></div>
-          <div><dt>物件の個性</dt><dd>成長型（跳ねるが動きも大きい）・円熟型（安定して少しお得）・連携型（つながりの強さ+2）のこと。値段には期待がすでに入っていて、成長型は高め・円熟型は少し安めに出やすい。</dd></div>
-          <div><dt>勢い</dt><dd>仕事の流行が続くこと。調子のよい仕事は数週間勢いが続きやすく、調子の悪い仕事も沈みやすい。「島の景気メモ」に↗→↘で表示される。</dd></div>
-          <div><dt>売却（売ること）</dt><dd>市場で、持っている物件を物件の値段の85%で売ること。お疲れや、飽きられた地域から抜ける手になる。</dd></div>
-          <div><dt>業種（仕事の種類）</dt><dd>観光・農業・工業・運輸・小売の5つ。天気・交易の風と景気・祭りと流行への反応のしかたが違う。</dd></div>
-          <div><dt>地域</dt><dd>北の港町・南のリゾート・東の農地・西の鉱山の4つ。同じ地域のコンボ、つながりの強さ、地域全体の出来事、人気による値上がりに関係する。</dd></div>
-          <div><dt>地域全体の出来事</dt><dd>荒れた天気・工事・観光客の増減など、ある地域全体の調子のよしあし。同じ地域の物件すべてに同じように効く。地方紙が約6〜7割の当たりやすさで知らせる。</dd></div>
-          <div><dt>需要高（人気で値上がり）</dt><dd>同じ地域の物件を集めるほど、その地域の物件の値段が上がること。同じ地域で2件持っていれば+7%、3件で+14%…最大+42%。</dd></div>
-          <div><dt>飽和（飽きられること）</dt><dd>同じ地域の3件を使う週が続くと、倍率が×1.5→×1.35→×1.2と下がること。別の地域か、同じ地域でない週を挟むと戻る。</dd></div>
-          <div><dt>物の流れの役目</dt><dd>原料＝農業、製造・流通＝工業・運輸、販売・接客＝観光・小売。3つの役目を1件ずつそろえると、物の流れコンボ（画面の「供給網コンボ」）になる。</dd></div>
-          <div><dt>一緒に動くかどうか</dt><dd>仕事同士の動きの近さ。工業×運輸や観光×運輸は一緒に動きやすく、観光×小売は逆に動きやすい。</dd></div>
-          <div><dt>隠れた組み合わせ</dt><dd>表にない組み合わせで出ることがあるらしい、まだ知られていない倍率。一度出れば、次から画面に表示される。</dd></div>
-          <div><dt>効率</dt><dd>物件ごとの稼ぐ力。高いほど、同じチップ・同じ動きでも、もうけが大きくなる。</dd></div>
-          <div><dt>ネットワーク力（つながりの強さ）</dt><dd>選んだ物件と、同じ仕事・同じ地域の仲間の数から決まる数。大きいほど、つながりのボーナスが跳ねる。</dd></div>
-          <div><dt>疲弊（お疲れ）</dt><dd>使い続けた物件の疲れ具合。黒→青→黄→赤と進み、休ませると元気に戻る。</dd></div>
-          <div><dt>独立</dt><dd>赤い物件を使ったとき約35%で起き、物件が勝手に出ていって失う出来事。</dd></div>
-          <div><dt>シード</dt><dd>島の動きと市場を決める番号。同じシードは同じ島になる。</dd></div>
-          <div><dt>観察メモ</dt><dd>結果画面に出る、その週の仕事の動きのまとめ。どの仕事が一緒に動いたかを見る手がかり。</dd></div>
-        </dl>
+        <div class="manual-note">守りに入ると倍率や大もうけは遠のく。「今週は新聞が当たりそうだから攻める」「噂しか手がかりがないから守る」のように、週ごとに攻めと守りを切り替えるのがコツだよ。</div>
       </section>
 
     </div>
