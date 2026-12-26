@@ -51,7 +51,7 @@ function buildPrompt(data, state) {
       charLines.push('Keep the outfit from Image 1 unchanged; change only the expression and pose as specified below.');
     }
   } else if (state.useReference) {
-    var anchors = data.referenceAnchors || {};
+    var anchors = (state.compactMode && data.referenceAnchorsShort) ? data.referenceAnchorsShort : (data.referenceAnchors || {});
     charLines.push(ai === 'muse' && anchors.muse ? anchors.muse : (ai === 'gemini' && anchors.gemini ? anchors.gemini : (anchors.common || '')));
     if (outfitChanged) {
       charLines.push(anchors.outfitChange || 'Change only the outfit to the specified clothes below.');
@@ -63,14 +63,17 @@ function buildPrompt(data, state) {
 
   /* [Scene & Composition] : 距離→角度→表情→ポーズ→仕草→服装→背景→ぼかし→アスペクト比 */
   var scene = [];
+  var camCount = 0;
   ['distances', 'azimuths', 'elevations', 'poses', 'gestures'].forEach(function (cat) {
-    var t = free(cat) || pickText(sel(cat), ai);
-    if (t) scene.push(t);
+    var item = sel(cat);
+    if (state.compactMode && !free(cat) && item && (item.id === 'az_front' || item.id === 'el_eye')) return;
+    var t = free(cat) || pickText(item, ai);
+    if (t) { scene.push(t); if (cat === 'distances' || cat === 'azimuths' || cat === 'elevations') camCount++; }
   });
   var expText = free('expressions') || pickText(sel('expressions'), ai);
   if (expText) {
     var inten = findItem(data.intensity, state.intensity) || { prefix: '' };
-    scene.splice(3, 0, (inten.prefix || '') + expText);
+    scene.splice(camCount, 0, (inten.prefix || '') + expText);
   }
   if (outfit && !(comp && outfitUsed)) {
     if (!(state.useReference && !outfitChanged)) {
@@ -227,6 +230,7 @@ if (typeof document !== 'undefined') {
       free_backgrounds: v('free_backgrounds'),
       azimuths: v('azimuths'), elevations: v('elevations'), positions: v('positions'), distances: v('distances'), aspectRatios: v('aspectRatios'), backgrounds: v('backgrounds'),
       bokeh: c('bokeh'), noText: c('noText'), noSnow: c('noSnow'),
+      compactMode: c('compactMode'),
       direction: Array.prototype.map.call(document.querySelectorAll('input[name="direction"]:checked'), function (el) { return el.value; }),
       theme: v('theme'),
       compositeMode: c('compositeMode'),
@@ -236,9 +240,14 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  function updateCharCount() {
+    var el = $('charCount'); if (!el) return;
+    el.textContent = $('preview').value.length + '文字';
+  }
   function refresh() {
     if (!DATA || manualEdit) return;
     $('preview').value = buildPrompt(DATA, currentState());
+    updateCharCount();
   }
 
   function addSelect(cat, labelText, containerId) {
@@ -373,6 +382,7 @@ if (typeof document !== 'undefined') {
       $('theme').value = s.theme || ''; $('customAdd').value = s.customAdd || '';
       $('compositeMode').checked = !!s.compositeMode;
       document.querySelectorAll('input[name="direction"]').forEach(function (el) { el.checked = (s.direction || []).indexOf(el.value) >= 0; });
+      var cm = $('compactMode'); if (cm) cm.checked = !!s.compactMode;
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { setValLater(id, s[id]); });
       $('assetNote').value = s.assetNote || ''; $('textB').value = s.textB || ''; $('bgNote').value = s.bgNote || ''; $('outfitNote').value = s.outfitNote || '';
       if (window.__pbSyncComposite) window.__pbSyncComposite();
@@ -540,13 +550,13 @@ if (typeof document !== 'undefined') {
     if (d.ai) { var r = document.querySelector('input[name="ai"][value="' + d.ai + '"]'); if (r) r.checked = true; }
     var ch0 = cs ? findItem(data.characters, cs.value) : defChar; if (ch0 && ch0.note) $('charNote').textContent = ch0.note;
 
-    ['useReference','bokeh','noText','noSnow'].forEach(function (id) { $(id).addEventListener('change', function () { manualEdit = false; refresh(); }); });
+    ['useReference','bokeh','noText','noSnow','compactMode'].forEach(function (id) { $(id).addEventListener('change', function () { manualEdit = false; refresh(); }); });
     $('cornerIconToggle').addEventListener('change', function () {
       $('cornerIcon').hidden = !$('cornerIconToggle').checked;
     });
     document.querySelectorAll('input[name="ai"]').forEach(function (r) { r.addEventListener('change', function () { manualEdit = false; refresh(); }); });
     $('theme').addEventListener('input', function () { manualEdit = false; refresh(); });
-    $('preview').addEventListener('input', function () { manualEdit = true; });
+    $('preview').addEventListener('input', function () { manualEdit = true; updateCharCount(); });
 
     $('copyBtn').addEventListener('click', function () {
       var text = $('preview').value;
@@ -572,6 +582,7 @@ if (typeof document !== 'undefined') {
       $('customAdd').value = ''; $('intensity').value = 'normal';
       $('compositeMode').checked = false;
       document.querySelectorAll('input[name="direction"]').forEach(function (el) { el.checked = false; });
+      var cm2 = $('compactMode'); if (cm2) cm2.checked = false;
       ['charPosition','outfitRole','bgRole','bgStyle','assetALayout','textPosition'].forEach(function (id) { var el = $(id); if (el && el.options.length) el.selectedIndex = 0; });
       $('assetNote').value = ''; $('textB').value = ''; $('bgNote').value = ''; $('outfitNote').value = '';
       ['expressions','poses','gestures','outfits','azimuths','elevations','positions','distances','backgrounds'].forEach(function (cat) { var el = $('free_' + cat); if (el) el.value = ''; });
