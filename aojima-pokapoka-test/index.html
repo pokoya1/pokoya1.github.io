@@ -1666,16 +1666,10 @@ function propertyRate(prop, baseRet, jackpotDraw){
   }
   return Math.max(-0.38, rate);
 }
-/* Soft ceiling on a single week's gain: past +28% of operating funds,
-   only 25% of the excess is paid out. The island can only absorb so
-   much money in one week, so the score distribution is thick through
-   the comfortable 60-75th percentile range and each step past the 80th
-   is deliberately harder than the last. */
-var GAIN_SOFT_CAP_RATE = 0.28, GAIN_SOFT_CAP_KEEP = 0.25;
-function applyGainCap(gain, fundsBefore){
-  var cap = fundsBefore * GAIN_SOFT_CAP_RATE;
-  return gain <= cap ? gain : cap + (gain - cap) * GAIN_SOFT_CAP_KEEP;
-}
+/* No ceiling on a single week's gain: the full distribution is paid
+   out however large the week was. The payout swing on strong combos
+   (comboVolatility) is the only brake left, so a well-built week can
+   run as far as the market takes it. */
 function propType(prop){ return PROP_TYPES[prop.type] || PROP_TYPES.stable; }
 function assetGrowthRate(prop, rate){
   var sec = sectorById(prop.sector);
@@ -3018,9 +3012,7 @@ function invest(){
     ? comboVolatility(game, turnIdx, strength) : 1;
   var comboBonusPaid = comboBonus * vol;
   var groupAmountPaid = groupAmount * vol;
-  var rawGain = netProfit + comboBonusPaid + groupAmountPaid;
-  var gain = applyGainCap(rawGain, funds);
-  var cappedAmount = rawGain - gain;
+  var gain = netProfit + comboBonusPaid + groupAmountPaid;
   var payout = Math.max(10, funds + gain);
   funds = payout;
 
@@ -3086,7 +3078,7 @@ function invest(){
       comboType: combo ? combo.type : null,
       comboId: combo ? combo.id : null, saturationNote: saturationNote,
       reserveChips: reserveChips, carryOut: carryOut,
-      operatedRegion: operatedRegion, cappedAmount: cappedAmount });
+      operatedRegion: operatedRegion });
   playCoinSound(netProfit + comboBonusPaid + groupAmountPaid > 0, vol >= 1.5);
   /* Independence may have removed a selected property, leaving the
      selection indices pointing past the end of owned. The turn is
@@ -3197,9 +3189,6 @@ function showResult(turn, rows, comboNote, comboBonus, gb, groupAmount, payout, 
     var vLabel = volatilityLabel(volInfo.vol, volInfo.strength);
     if (vLabel) extra.push(vLabel);
   }
-  if (volInfo && volInfo.cappedAmount > 0.5)
-    extra.push("島が一度に吸収できる資金には限りがあり、超過分の一部（" +
-      fmt(volInfo.cappedAmount) + "万円）は配布されなかった。");
   if (volInfo && volInfo.saturationNote) extra.push(volInfo.saturationNote);
   if (volInfo && volInfo.reserveChips > 0){
     extra.push("予備チップ" + volInfo.reserveChips + "枚を残した" +
