@@ -1108,7 +1108,7 @@
       <ul class="start-notes">
         <li><b>コンボ：</b>同じ仕事・同じ地域でそろえると×1.5、物の流れ（農業→工業・運輸→観光・小売）でそろえると×2.5。観光＋運輸＋小売、同じ個性3件、個性が全部ちがう組み合わせなど、表のコンボはほかにもある。コンボの効き具合は、3件の中でいちばん少ないチップの数で決まる（いちばん少ない物件に3枚以上で100%）。</li>
         <li><b>集めるほど降る：</b>同じ仕事・同じ地域の物件を多く持つほど、もうかった週にもらえるお金がぐんと増える。ただし同じ地域ばかり続けると飽きられて、倍率は下がる。</li>
-        <li><b>お疲れ：</b>使い続けた物件は黒→青→黄→赤と疲れていき、赤いまま使うと勝手に出ていって失うことがある。休ませれば元気に戻る。</li>
+        <li><b>お疲れ：</b>使い続けた物件は黒→青→黄→赤と疲れていき、赤いまま使うと勝手に出ていって失うことがある。休ませれば元気に戻る。円熟型（円）は疲れにくく、ほかの型より1回長く使える。</li>
       </ul>
       <p class="start-manual-note">チップを次の週に取っておくこと、成長型・円熟型・連携型という物件の個性、流行の勢い、物件を売ることなど、詳しいルールは「遊び方」マニュアルにまとめてあるよ。</p>
       <section class="records-box" aria-label="この端末の記録">
@@ -1310,7 +1310,7 @@
           <div class="manual-card"><b class="card-head">5つの仕事</b>
             観光（晴れ・祭りに強い）／農業（安定、雨に弱い）／工業（交易・景気に強い）／運輸（交易・祭りに強い、荒天に弱い）／小売（雨に強い守り）。物の流れでは農業＝原料、工業・運輸＝製造・流通、観光・小売＝販売・接客。</div>
           <div class="manual-card"><b class="card-head">物件の個性</b>
-            カードの印で見分ける。<b>成</b>＝成長型（跳ねるが振れも大きい）、<b>円</b>＝円熟型（安定して少しお得）、<b>連</b>＝連携型（つながりのボーナスを強くする）。</div>
+            カードの印で見分ける。<b>成</b>＝成長型（跳ねるが振れも大きい）、<b>円</b>＝円熟型（安定して少しお得で、疲れにくい）、<b>連</b>＝連携型（つながりのボーナスを強くする）。</div>
           <div class="manual-card"><b class="card-head">つながりのボーナス</b>
             コンボとは別に、同じ仕事・同じ地域の仲間が多いほど、もうかった週に追加のお金が降る。連携型を選ぶと1件につきつながりの強さが+2される。</div>
         </div>
@@ -1366,14 +1366,14 @@
 
       <section class="manual-sec" id="manual-sec4">
         <h3><span class="sec-no">4</span>お疲れと独立</h3>
-        <p>使った物件は疲れが1段階進み、選ばなかった物件は1段階元気に戻る。</p>
+        <p>使った物件は疲れが1段階進み、選ばなかった物件は1段階元気に戻る。通常は3回使うと赤くなるが、<b>円熟型だけ粘り強く、4回使って赤になる</b>（疲弊ドットも円熟型は4つ、ほかの型は3つ）。円熟型は3回使っても黄色止まりで、独立の危険はない。</p>
         <div class="fatigue-flow">
           <div class="fatigue-stage"><div class="f-dot" style="background:var(--ink)"></div><b>黒</b>元気</div>
           <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat1)"></div><b>青</b>少しお疲れ</div>
           <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat2)"></div><b>黄</b>かなりお疲れ</div>
           <div class="fatigue-stage"><div class="f-dot" style="background:var(--fat3)"></div><b>赤</b>独立の危険！</div>
         </div>
-        <div class="manual-note warn"><b>赤い物件を使うと、約35%の確率で勝手に出ていって失う。</b>その週のもうけは入るが、物件とその値段は消える。黄色のうちに休ませるのが安全だよ。</div>
+        <div class="manual-note warn"><b>赤い物件を使うと、約35%の確率で勝手に出ていって失う。</b>その週のもうけは入るが、物件とその値段は消える。黄色のうちに休ませるのが安全だよ。円熟型は4回目まで安全に使えて、5回目が危険になる。</div>
       </section>
 
       <section class="manual-sec" id="manual-sec5">
@@ -1474,7 +1474,7 @@
           <div class="manual-card"><b class="card-head">成長型（成）</b>
             振れが大きく、たまに大きく跳ねる週がある。もうかった週は物件の値段も大きく育つ。値段は高め（+5%）に出やすいので、跳ねを狙う攻めの席に置こう。沈む週も深いので、チップを寄せすぎないこと。</div>
           <div class="manual-card"><b class="card-head">円熟型（円）</b>
-            動きが小さく、安定して少しお得にもうけが積み上がる。値段は少し安め（−2%）に出やすい。攻めの物件に添える支え役や、島内完結・物の流れで「3件とももうかる」を守る席に向く。</div>
+            動きが小さく、安定して少しお得にもうけが積み上がる。値段は少し安め（−2%）に出やすい。疲れにくく、ほかの型より1回多く使ってから赤になるので、主力として回し続けやすい。攻めの物件に添える支え役や、島内完結・物の流れで「3件とももうかる」を守る席に向く。</div>
           <div class="manual-card"><b class="card-head">連携型（連）</b>
             もうけ自体は並みだが、選ぶとつながりの強さが1件につき+2。仲間がまだ少ない早いうちほど効く。値段は高め（+6%）に出やすい。</div>
           <div class="manual-card"><b class="card-head">大きさのクセ</b>
@@ -1506,7 +1506,7 @@
           <div class="manual-card"><b class="card-head">地域を散らす・回す</b>
             地域を散らせば地域全体の出来事の影響が薄まる。同地域で攻める週と、散らして守る週を切り替えよう。</div>
           <div class="manual-card"><b class="card-head">お疲れを回す</b>
-            主力を黄色のうちに休ませ、交代要員を回す。出ていかれて物件を失うのが一番痛い。赤い主力を大勝負に使うのは、約35%の独立と引き換えの判断。最後の週なら割り切りやすい。</div>
+            主力を黄色のうちに休ませ、交代要員を回す。円熟型は1回長く回せるので、交代の要に置くと回転が楽になる。出ていかれて物件を失うのが一番痛い。赤い主力を大勝負に使うのは、約35%の独立と引き換えの判断。最後の週なら割り切りやすい。</div>
           <div class="manual-card"><b class="card-head">予備チップと買いすぎ注意</b>
             損をしそうな週はチップを最大3枚残して使う額を減らす。お金を物件に変えすぎると元手が細るので、後の週の高い物件はつながりへの貢献と見比べて買おう。</div>
         </div>
@@ -1617,9 +1617,9 @@ var STAGES = {raw:"原料", mid:"製造・流通", sale:"販売・接客"};
    linkage feeds the group-funding network. Stronger types trade at a
    small market premium. */
 var PROP_TYPES = {
-  growth:  {id:"growth",  name:"成長型", kanji:"成", color:"#5da33c", priceFactor:1.05},
-  stable:  {id:"stable",  name:"円熟型", kanji:"円", color:"#4a5fc1", priceFactor:0.98},
-  linkage: {id:"linkage", name:"連携型", kanji:"連", color:"#e4572e", priceFactor:1.06}
+  growth:  {id:"growth",  name:"成長型", kanji:"成", color:"#5da33c", priceFactor:1.05, fatigueLimit:3},
+  stable:  {id:"stable",  name:"円熟型", kanji:"円", color:"#4a5fc1", priceFactor:0.98, fatigueLimit:4},
+  linkage: {id:"linkage", name:"連携型", kanji:"連", color:"#e4572e", priceFactor:1.06, fatigueLimit:3}
 };
 var PROP_TYPE_IDS = ["growth", "stable", "linkage"];
 var LINKAGE_POWER_BONUS = 2;      /* network power per selected linkage property */
@@ -1696,6 +1696,19 @@ var NEWS_TEXT = {
 };
 var FATIGUE_LABELS = ["元気", "青・少し疲弊", "黄・かなり疲弊", "赤・独立の危険！"];
 var FATIGUE_SHORT = ["黒", "青", "黄", "赤"];
+/* Fatigue counts uses. A property turns red (independence risk on the
+   next use) once the count reaches its type's fatigueLimit: 3 uses for
+   growth/linkage, 4 for stable (value), which endures one extra week.
+   The display stage is the colour: stable sits at yellow on its third
+   use instead of turning red, and its dots show count out of 4. */
+function fatigueLimit(prop){ return propType(prop).fatigueLimit || 3; }
+function fatigueStage(prop, count){
+  var f = (count == null ? prop.fatigue : count);
+  if (f >= fatigueLimit(prop)) return 3;
+  return Math.min(2, f);
+}
+function fatigueShort(prop, count){ return FATIGUE_SHORT[fatigueStage(prop, count)]; }
+function isFatigueDanger(prop){ return prop.fatigue >= fatigueLimit(prop); }
 var TURNS = 8, INITIAL_FUNDS = 1000, INITIAL_ASSET = 150, CHIPS = 10;
 /* Reserve chips: unspent chips carry to next week (capped), so a thin
    week can be played small and the saved chips deployed leveraged on a
@@ -2388,11 +2401,12 @@ function cardFaceHTML(card){
 }
 
 function fatigueHTML(p){
-  var dots = "";
-  for (var i=0;i<3;i++) dots += '<span class="' + (i < p.fatigue ? "on" : "") + '"></span>';
-  return '<span class="fatigue" title="疲弊：' + FATIGUE_LABELS[p.fatigue] + '">' +
+  var limit = fatigueLimit(p), stage = fatigueStage(p), dots = "";
+  for (var i=0;i<limit;i++) dots += '<span class="' + (i < p.fatigue ? "on" : "") + '"></span>';
+  return '<span class="fatigue" title="疲弊：' + FATIGUE_LABELS[stage] +
+    '（' + p.fatigue + '/' + limit + '）">' +
     '<span class="dots" aria-hidden="true">' + dots + '</span>' +
-    FATIGUE_SHORT[p.fatigue] + '</span>';
+    FATIGUE_SHORT[stage] + '</span>';
 }
 
 /* ---------- island map (display only; reads existing state) ---------- */
@@ -2448,7 +2462,7 @@ function renderMap(){
     var icons = list.slice(0, 5).map(function(p){
       return '<span class="map-icon" title="' + p.title + '">' +
         spriteHTML(SECTOR_SPRITES[p.sector].obj, "") +
-        '<span class="fat-dot fat-dot-' + p.fatigue + '"></span></span>';
+        '<span class="fat-dot fat-dot-' + fatigueStage(p) + '"></span></span>';
     }).join("");
     if (list.length > 5) icons += '<span class="node-more">+' + (list.length - 5) + '</span>';
     if (!list.length) icons = '<span class="node-empty">所有なし</span>';
@@ -2505,8 +2519,8 @@ function renderMapDetail(){
       spriteHTML(SECTOR_SPRITES[p.sector].obj, "row-sprite") +
       '<span class="row-main"><span class="row-title">' + p.title + '</span><br>' +
       '<span class="row-sub">' + s.name + '・' + STAGES[p.stage] + '・' +
-      propType(p).name + ' <span class="fat-chip fat-' + p.fatigue + '">疲弊：' +
-      FATIGUE_SHORT[p.fatigue] + '</span></span></span>' +
+      propType(p).name + ' <span class="fat-chip fat-' + fatigueStage(p) + '">疲弊：' +
+      fatigueShort(p) + '（' + p.fatigue + '/' + fatigueLimit(p) + '）</span></span></span>' +
       '<span class="row-asset">' + fmt(p.asset) + '万円</span></div>';
   }).join("");
   box.innerHTML =
@@ -2633,7 +2647,7 @@ function renderOwned(){
     var isBottleneck = bottleneckChips !== null && isSel &&
       (alloc[idx] || 0) === bottleneckChips;
     var el = document.createElement("div");
-    el.className = "card fat-" + p.fatigue +
+    el.className = "card fat-" + fatigueStage(p) +
       (phase === "operate" ? " selectable" : " compact") +
       (isSel ? " selected" : "") +
       (isBottleneck ? " bottleneck" : "") +
@@ -2652,7 +2666,7 @@ function renderOwned(){
       main.className = "card-main";
       main.setAttribute("aria-pressed", isSel ? "true" : "false");
       main.setAttribute("aria-label", p.title + "（" + s.name + "、" + r.name + "、" + STAGES[p.stage] +
-        "、" + propType(p).name + "、資産" + fmt(p.asset) + "万円、疲弊" + FATIGUE_SHORT[p.fatigue] + "）");
+        "、" + propType(p).name + "、資産" + fmt(p.asset) + "万円、疲弊" + fatigueShort(p) + "（" + p.fatigue + "/" + fatigueLimit(p) + "））");
       main.innerHTML = '<span class="check" aria-hidden="true">✓</span>' +
         (isBottleneck ? '<span class="bottleneck-badge">ボトルネック</span>' : '') + face;
       main.addEventListener("click", function(){ toggleSelect(idx); });
@@ -2680,8 +2694,8 @@ function renderOwned(){
       var revealed = sellRevealIdx === idx || sellConfirmIdx === idx;
       mainBtn.setAttribute("aria-expanded", revealed ? "true" : "false");
       mainBtn.setAttribute("aria-label", p.title + "（" + s.name + "、" + r.name + "、" + STAGES[p.stage] +
-        "、" + propType(p).name + "、資産" + fmt(p.asset) + "万円、疲弊" + FATIGUE_SHORT[p.fatigue] +
-        "）。タップで売却メニューを" + (revealed ? "閉じる" : "開く"));
+        "、" + propType(p).name + "、資産" + fmt(p.asset) + "万円、疲弊" + fatigueShort(p) +
+        "（" + p.fatigue + "/" + fatigueLimit(p) + "））。タップで売却メニューを" + (revealed ? "閉じる" : "開く"));
       mainBtn.innerHTML = face;
       mainBtn.addEventListener("click", function(){
         if (sellConfirmIdx === idx){ sellConfirmIdx = -1; sellRevealIdx = -1; }
@@ -2843,7 +2857,7 @@ function renderActionBar(){
      The region option already carries its saturated multiplier. */
   var combo = evaluateCombo(props, discoveredHidden, saturationInfo(),
     {momentum: currentTurn().momentum});
-  var redCount = props.filter(function(p){ return p.fatigue >= 3; }).length;
+  var redCount = props.filter(function(p){ return isFatigueDanger(p); }).length;
   nameEl.textContent = combo
     ? combo.name + (combo.mult > 1
         ? " 実効" + multText(effectiveMult(combo.mult, allocs))
@@ -3024,8 +3038,8 @@ function invest(){
       r.prop.asset = r.prop.asset * (1 + assetGrowthRate(r.prop, r.rate));
     }
     r.assetAfter = r.prop.asset;
-    if (r.fatigueBefore >= 3 && Math.random() < INDEPENDENCE_CHANCE) r.lost = true;
-    r.prop.fatigue = Math.min(3, r.prop.fatigue + 1);
+    if (r.fatigueBefore >= fatigueLimit(r.prop) && Math.random() < INDEPENDENCE_CHANCE) r.lost = true;
+    r.prop.fatigue = Math.min(fatigueLimit(r.prop), r.prop.fatigue + 1);
     r.fatigueAfter = r.prop.fatigue;
   });
   owned.forEach(function(p){
@@ -3203,7 +3217,8 @@ function showResult(turn, rows, comboNote, comboBonus, gb, groupAmount, payout, 
     var sub = s.name + '・' + regionById(r.prop.region).name.charAt(0) + '・' +
       propType(r.prop).kanji +
       '／' + r.chips + 'チップ' +
-      '／疲弊 ' + FATIGUE_SHORT[r.fatigueBefore] + '→' + FATIGUE_SHORT[r.fatigueAfter] +
+      '／疲弊 ' + fatigueShort(r.prop, r.fatigueBefore) + '（' + r.fatigueBefore + '/' + fatigueLimit(r.prop) + '）→' +
+      fatigueShort(r.prop, r.fatigueAfter) + '（' + r.fatigueAfter + '/' + fatigueLimit(r.prop) + '）' +
       (r.lost ? '<br><span class="neg">独立してしまった…この物件を失った！</span>' : '');
     return '<div class="result-row' + (r.lost ? " lost" : "") + '">' +
       medallionHTML(s, "chibi") +
@@ -3640,7 +3655,7 @@ function showFinal(){
       medallionHTML(s, "chibi") +
       '<span class="r-main"><span class="r-title">' + p.title + '</span><br>' +
       '<span class="r-sub">' + s.name + '・' + regionById(p.region).name + '・' + STAGES[p.stage] +
-      '・' + propType(p).name + '／疲弊 ' + FATIGUE_SHORT[p.fatigue] + '</span></span>' +
+      '・' + propType(p).name + '／疲弊 ' + fatigueShort(p) + '（' + p.fatigue + '/' + fatigueLimit(p) + '）</span></span>' +
       '<span class="r-amount">' + fmt(p.asset) + '万円</span></div>';
   }).join("") : '<div class="result-row"><span class="r-main">所有物件は残らなかった…</span></div>';
   var points = [initialTotal].concat(playHistory.map(function(h){ return h.after; }));
