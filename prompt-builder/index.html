@@ -134,7 +134,8 @@
   </section>
 
   <section class="card">
-    <h2>生成プロンプト（直接編集もできます）</h2>
+    <h2>生成プロンプト（直接編集もできます）<span id="charCount" class="char-count"></span></h2>
+    <label class="switch"><input type="checkbox" id="compactMode"><span>簡潔モード（アンカー短縮＋既定の正面・目線を省略）</span></label>
     <textarea id="preview" rows="14" aria-label="生成プロンプト"></textarea>
     <div class="actions">
       <button id="copyBtn" type="button" class="primary">📋 コピーする</button>
