@@ -33,42 +33,42 @@
   "azimuths": {
    "items": [
     {
-     "common": "seen from the front",
+     "common": "front view, facing the camera",
      "id": "az_front",
      "label": "正面"
     },
     {
-     "common": "seen from the front-left at a 45-degree angle",
+     "common": "three-quarter view seen from her left side",
      "id": "az_front_left",
      "label": "斜め前・左（45度）"
     },
     {
-     "common": "seen from the left side, side profile view",
+     "common": "side profile view seen from her left side",
      "id": "az_left",
      "label": "左真横（90度）"
     },
     {
-     "common": "seen from the back-left at a 135-degree angle, three-quarter back view",
+     "common": "three-quarter back view seen from behind her left side",
      "id": "az_back_left",
      "label": "斜め後・左（135度）"
     },
     {
-     "common": "seen directly from behind, back view, face not visible",
+     "common": "back view seen directly from behind, face not visible",
      "id": "az_back",
      "label": "真後ろ（180度）"
     },
     {
-     "common": "seen from the back-right, three-quarter back view",
+     "common": "three-quarter back view seen from behind her right side",
      "id": "az_back_right",
      "label": "斜め後・右（225度）"
     },
     {
-     "common": "seen from the right side, side profile view",
+     "common": "side profile view seen from her right side",
      "id": "az_right",
      "label": "右真横（270度）"
     },
     {
-     "common": "seen from the front-right at a 45-degree angle",
+     "common": "three-quarter view seen from her right side",
      "id": "az_front_right",
      "label": "斜め前・右（315度）"
     }
@@ -138,22 +138,22 @@
   "distances": {
    "items": [
     {
-     "common": "close-up portrait, face focus",
+     "common": "close-up shot, face fills the frame",
      "id": "dist_closeup",
      "label": "顔のアップ"
     },
     {
-     "common": "bust-up shot, chest up",
+     "common": "bust-up shot, framed from the chest up",
      "id": "dist_bust",
      "label": "バストアップ（胸上）"
     },
     {
-     "common": "waist-up shot, medium shot",
+     "common": "medium shot, framed from the waist up",
      "id": "dist_waist",
      "label": "ウエストアップ（腰上）"
     },
     {
-     "common": "cowboy shot, knees up",
+     "common": "cowboy shot, framed from the knees up",
      "id": "dist_knee",
      "label": "膝上"
     },
@@ -178,37 +178,37 @@
   "elevations": {
    "items": [
     {
-     "common": "top-down view, directly overhead",
+     "common": "top-down shot, camera directly overhead pointing straight down, the ground fills the background",
      "id": "el_top",
      "label": "真上から"
     },
     {
-     "common": "high angle shot, looking down from well above",
+     "common": "dramatic high-angle shot, camera high above pointing down, strong downward perspective, ground visible around the character",
      "id": "el_high2",
      "label": "強い俯瞰（上から2段）"
     },
     {
-     "common": "slightly high angle shot, looking slightly down",
+     "common": "high-angle shot, camera above head height pointing slightly down",
      "id": "el_high1",
      "label": "俯瞰（上から1段）"
     },
     {
-     "common": "eye-level angle",
+     "common": "eye-level shot, camera at eye height",
      "id": "el_eye",
      "label": "目線"
     },
     {
-     "common": "slightly low angle shot, looking slightly up",
+     "common": "low-angle shot, camera below waist height pointing slightly up",
      "id": "el_low1",
      "label": "煽り（下から1段）"
     },
     {
-     "common": "low angle shot, looking up from well below",
+     "common": "dramatic low-angle shot, camera positioned low at knee height pointing upward, strong upward perspective, foreshortening",
      "id": "el_low2",
      "label": "強い煽り（下から2段）"
     },
     {
-     "common": "extreme low angle from ground level, looking straight up",
+     "common": "extreme low-angle shot, camera at ground level pointing straight up, sky fills the background, no ground visible",
      "id": "el_bottom",
      "label": "足元から見上げ"
     }
@@ -549,7 +549,7 @@
      "label": "やや左"
     },
     {
-     "common": "character positioned on the left side of the frame, not centered, with open space on the right",
+     "common": "character positioned on the left third of the frame, open space on the right",
      "id": "pos_left",
      "label": "左寄り"
     },
@@ -559,7 +559,7 @@
      "label": "やや右"
     },
     {
-     "common": "character positioned on the right side of the frame, not centered, with open space on the left",
+     "common": "character positioned on the right third of the frame, open space on the left",
      "id": "pos_right",
      "label": "右寄り"
     }
@@ -879,5 +879,5 @@
   "gemini": "Use the attached reference image as the exact character design. Do not redesign or modify the character; keep the identical face, hairstyle, colors, ornaments, proportions and art style. Only expression, pose, outfit, background and framing below may change.",
   "muse": "same subject, exact same character from the attached reference image (anime style); change only expression, pose and outfit below."
  },
- "version": "3.1.0"
+ "version": "3.2.0"
 }
