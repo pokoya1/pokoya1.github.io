@@ -647,6 +647,30 @@
   .start-notes b{color:var(--teal-deep)}
   .start-manual-note{margin:10px 2px 0; font-size:.85rem; color:var(--sub); font-weight:700; line-height:1.55}
 
+  /* agent mode (test): mode selector in the start sheet foot, the
+     agent's weekly report on the result sheet, and the planned
+     allocation badge on owned cards while the agent is in charge */
+  .mode-row{display:flex; gap:8px; margin:0 0 8px}
+  .mode-btn{
+    flex:1; min-width:0; border:2px solid var(--line); background:var(--surface2);
+    color:var(--ink); border-radius:13px; padding:8px 4px; font-weight:900;
+    font-size:.92rem; line-height:1.35; font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;
+  }
+  .mode-btn small{display:block; font-size:.7rem; color:var(--sub); font-weight:700;
+    font-family:"Noto Sans JP",sans-serif}
+  .mode-btn[aria-pressed="true"]{border-color:var(--coral); background:var(--gold-soft)}
+  .mode-desc{margin:0 0 10px; font-size:.82rem; color:var(--sub); font-weight:700; line-height:1.55}
+  .agent-report{
+    margin:10px 0 0; padding:10px 12px; border-radius:14px; text-align:left;
+    border:1px dashed var(--teal); background:var(--surface2);
+    font-weight:700; font-size:.9rem; line-height:1.65; overflow-wrap:anywhere;
+  }
+  .agent-report b{color:var(--teal-deep)}
+  .plan-badge{
+    display:inline-block; margin-top:8px; padding:2px 10px; border-radius:999px;
+    background:var(--teal); color:#fff; font-size:.75rem; font-weight:900;
+  }
+
   /* purchase confirmation, mirroring the sell confirmation */
   .buy-confirm{margin-top:11px; border:2px solid var(--coral); border-radius:14px; padding:10px;
     background:var(--gold-soft); font-size:.9rem; font-weight:900; line-height:1.55}
@@ -1032,7 +1056,7 @@
       <span class="fold-chevron" aria-hidden="true">▾</span>
     </summary>
     <div class="market-body">
-      <p class="instruction">最大1件まで購入できる<span class="sub">（買うと今週の運用資金は減る。売却は下の所有カードをタップ・評価額の85%）</span></p>
+      <p class="instruction" id="marketInstruction">最大1件まで購入できる<span class="sub">（買うと今週の運用資金は減る。売却は下の所有カードをタップ・評価額の85%）</span></p>
       <div class="cards market" id="marketCards"></div>
     </div>
   </details>
@@ -1119,6 +1143,12 @@
     </div>
     <div class="sheet-foot">
       <p class="start-warn" id="startWarn" role="alert"></p>
+      <div class="mode-row" role="group" aria-label="遊び方を選ぶ（代理人はテスト中）">
+        <button class="mode-btn" type="button" data-mode="manual" aria-pressed="true">手動<small>自分で判断</small></button>
+        <button class="mode-btn" type="button" data-mode="jackpot" aria-pressed="false">一発狙いのゴロー<small>代理人・テスト</small></button>
+        <button class="mode-btn" type="button" data-mode="balanced" aria-pressed="false">強弱兼備のサキ<small>代理人・テスト</small></button>
+      </div>
+      <p class="mode-desc" id="modeDesc"></p>
       <div class="seed-row">
         <label for="seedInput">シード</label>
         <input id="seedInput" type="text" maxlength="12" autocomplete="off" inputmode="text" />
@@ -1145,6 +1175,7 @@
       <div class="p-delta" id="payoutDelta"></div>
     </div>
     <div class="combo-banner" id="comboBanner"></div>
+    <div class="agent-report" id="agentReport" hidden></div>
     <div class="result-rows" id="resultRows"></div>
     <details class="result-details" id="resultDetails">
       <summary>今週の詳しい内訳</summary>
@@ -1396,6 +1427,7 @@
           <li>画面の上のシード表示からシードを入れて始め直せる。「↺ リセット」では同じシード／新しい島を選べる。</li>
         </ul>
         <div class="manual-note">ここまでがルール。ここから先は、勝ちにいくための読み物だよ。</div>
+        <div class="manual-note"><b>代理人モード（テスト中）：</b>スタート画面で「一発狙いのゴロー」か「強弱兼備のサキ」を選ぶと、購入・売却・3件選択・チップ配分を代理人が自動で行い、あなたは結果を見て進めるだけになる。ゴローは成長型と噂と強いコンボに寄せ、サキは新聞と地方紙を読んで分散と疲弊管理をする。記録には代理人の名前が添えられる。手動モードはいつも通りだよ。</div>
       </section>
 
       <div class="hints-divider" id="manual-hints">
@@ -2296,6 +2328,10 @@ var regionHistory = {};      // region id -> [region shocks...]
 var discoveredHidden = {};   // hidden combo id -> true, once flashed this game
 var regionStreakRegion = null, regionStreak = 0; // consecutive same-region weeks
 var mapFocusRegion = null;   // region tapped on the island map (display only)
+var agentMode = null;        // null = manual, "jackpot" | "balanced" = agent (test)
+var pendingMode = null;      // mode chosen on the start sheet, applied on start
+var agentPlanCache = null;   // this week's agent plan, computed at renderTurn
+var agentWeekReport = null;  // what the agent did this week, for the result sheet
 function saturationInfo(){ return {region: regionStreakRegion, streak: regionStreak}; }
 var $ = function(id){ return document.getElementById(id); };
 
@@ -2318,7 +2354,11 @@ function cloneProperty(p){
            fatigue:0 };
 }
 
-function startGame(seedStr){
+function startGame(seedStr, mode){
+  /* mode is only passed from the start sheet; reset / retry omit it
+     and keep whatever mode the current game is running in */
+  if (mode !== undefined) agentMode = mode;
+  agentPlanCache = null; agentWeekReport = null;
   seedStr = (seedStr || "").trim() || randomSeed();
   game = generateGame(seedStr);
   turnIdx = 0; funds = INITIAL_FUNDS; playHistory = [];
@@ -2355,6 +2395,8 @@ function renderTurn(){
   $("newspaperText").textContent = turn.newspaper;
   $("rumorText").textContent = turn.rumor;
   $("localText").textContent = turn.local;
+  agentWeekReport = null;
+  agentPlanCache = agentMode ? agentPlanWeek() : null;
   renderAll();
 }
 
@@ -2366,6 +2408,17 @@ function renderAll(){
   $("phaseOperate").className = "phase-step" + (phase === "operate" ? " now" : "");
   $("marketSection").hidden = phase !== "market";
   $("operateInstruction").hidden = phase !== "operate";
+  if (agentMode){
+    var agent = currentAgent();
+    $("phaseMarket").innerHTML = spriteHTML(SPRITES.hotel, "") + "① " + agent.name + "の市場";
+    $("phaseOperate").innerHTML = spriteHTML(SPRITES.chip, "") + "② " + agent.name + "の運用";
+    $("marketInstruction").innerHTML = "代理人" + agent.name + "（" + agent.typeLabel +
+      "・テスト）が購入・売却を判断する<span class=\"sub\">（下のボタンで今週を任せられる）</span>";
+  } else {
+    $("phaseMarket").innerHTML = spriteHTML(SPRITES.hotel, "") + "① 市場：物件を買う";
+    $("phaseOperate").innerHTML = spriteHTML(SPRITES.chip, "") + "② 運用：3件で投資";
+    $("marketInstruction").innerHTML = "最大1件まで購入できる<span class=\"sub\">（買うと今週の運用資金は減る。売却は下の所有カードをタップ・評価額の85%）</span>";
+  }
   if (phase === "operate"){
     $("operateSub").textContent =
       "チップ1枚＝" + fmt(funds/CHIPS) + "万円・全" + totalChips() + "枚" +
@@ -2575,6 +2628,16 @@ function renderMarket(){
             ? '<span class="price-badge high" title="資産価値 ' + fmt(card.asset) + '万円より高い">割高</span>'
             : '') +
       '</div>';
+    if (agentMode){
+      /* agent mode: candidates are for watching, not tapping */
+      if (agentPlanCache && agentPlanCache.buy && agentPlanCache.buy.idx === idx){
+        var planTag = document.createElement("div");
+        planTag.innerHTML = '<span class="plan-badge">代理人が購入予定</span>';
+        el.appendChild(planTag);
+      }
+      box.appendChild(el);
+      return;
+    }
     if (buyConfirmIdx === idx && affordable){
       /* One line with the price, the funds left after buying, and the
          gap to asset value, so a mistap never spends the week. */
@@ -2622,9 +2685,11 @@ function renderOwned(){
   $("ownedTitle").textContent = "所有物件（" + owned.length + "件）";
   $("ownedNote").textContent = "資産合計" + fmt(assetsTotal()) + "万円（" +
     regionDistributionText() + "）" +
-    (phase === "operate"
-      ? (owned.length ? "／運用する" + selectTarget() + "件を選んでね" : "／市場で買い戻そう")
-      : (owned.length ? "／カードをタップで売却" : ""));
+    (agentMode
+      ? "／代理人が運用を判断する"
+      : phase === "operate"
+        ? (owned.length ? "／運用する" + selectTarget() + "件を選んでね" : "／市場で買い戻そう")
+        : (owned.length ? "／カードをタップで売却" : ""));
   var box = $("ownedCards");
   box.innerHTML = owned.length ? "" :
     '<p style="margin:4px 2px;color:var(--sub);font-weight:700">所有物件はまだない。下の購入候補から買ってみよう。</p>';
@@ -2657,9 +2722,27 @@ function renderOwned(){
     var face = cardFaceHTML(p) +
       '<span class="price-line"><span>' + fmt(p.asset) + '<small> 万円</small></span>' +
         fatigueHTML(p) +
-        (phase === "market" && sellRevealIdx !== idx && sellConfirmIdx !== idx
+        (!agentMode && phase === "market" && sellRevealIdx !== idx && sellConfirmIdx !== idx
           ? '<span class="sell-hint" aria-hidden="true">売る ▾</span>' : '') +
       '</span>';
+    if (agentMode){
+      /* agent mode: owned cards are for watching; the planned trio
+         and its chip allocation are badged so the plan is readable */
+      var plannedChips = null, plannedSell = false;
+      if (agentPlanCache){
+        agentPlanCache.operate.props.forEach(function(pp, i){
+          if (pp.id === p.id) plannedChips = agentPlanCache.operate.allocs[i];
+        });
+        plannedSell = agentPlanCache.sells.indexOf(p) >= 0;
+      }
+      if (plannedChips !== null) el.className += " selected";
+      el.innerHTML = face +
+        (plannedSell ? '<span class="plan-badge">代理人が売却予定</span>'
+          : plannedChips !== null
+            ? '<span class="plan-badge">運用予定・' + plannedChips + 'チップ</span>' : '');
+      box.appendChild(el);
+      return;
+    }
     if (phase === "operate"){
       var main = document.createElement("button");
       main.type = "button";
@@ -2809,6 +2892,20 @@ function renderActionBar(){
   var nameEl = $("comboName"), noteEl = $("comboNote"), pool = $("poolDots"), btn = $("actionBtn");
   pool.innerHTML = "";
   noteEl.innerHTML = "";
+  nameEl.style.whiteSpace = "";
+  noteEl.style.whiteSpace = "";
+  if (agentMode){
+    var agent = currentAgent();
+    nameEl.textContent = "代理人" + agent.name + "（" + agent.typeLabel + "）";
+    nameEl.style.whiteSpace = "normal";
+    noteEl.style.whiteSpace = "normal";
+    noteEl.textContent = phase === "market" && agentPlanCache
+      ? agentPlanSummary(agentPlanCache)
+      : "資金 " + fmt(funds) + "万円";
+    btn.textContent = "任せて進める";
+    btn.disabled = phase !== "market";
+    return;
+  }
   if (phase === "market"){
     nameEl.textContent = "市場フェーズ";
     var marketNote = "資金 " + fmt(funds) + "万円";
@@ -2952,6 +3049,355 @@ function changeAlloc(idx, delta){
   alloc[idx] = next;
   renderOwned();
   renderActionBar();
+}
+
+/* ================= agent mode (test) =================
+   Two stand-in investors for test play. They decide only from what
+   the player can see: the newspaper / rumor / local paper text, the
+   momentum marks in the memo (thresholded, never the raw value),
+   prices and bargain badges, efficiency, fatigue, and the combo
+   preview exactly as the operate screen shows it (evaluateCombo
+   with discoveredHidden, so an undiscovered hidden combo is never
+   aimed at by name). Settlement itself is the untouched manual
+   path: sells, buy, selection and allocation are fed into the same
+   sellProperty / buyProperty / invest functions a human uses.
+   The knobs in AGENTS are the tuning surface for test play. */
+var AGENTS = {
+  jackpot: { id:"jackpot", name:"ゴロー", typeLabel:"一発狙い",
+    label:"一発狙いのゴロー",
+    desc:"成長型と噂が大好き。強いコンボにチップを集中し、予備チップは勝負週に一気に使う。赤い物件も平気で使うことがある。",
+    newsW:0.020, rumorW:0.110, momW:0.040, localW:0.008,
+    typeAdj:{growth:0.018, linkage:0.005, stable:-0.020},
+    varCoef:0.03, redAversion:0.65, yellowPen:0,
+    reserveRate:0.05, buyThreshold:10,
+    ownRate:{growth:0.013, linkage:0.010, stable:0.007} },
+  balanced: { id:"balanced", name:"サキ", typeLabel:"強弱兼備",
+    label:"強弱兼備のサキ",
+    desc:"円熟型と成長型を混ぜ、新聞と地方紙を読んで分散する。疲弊を管理して休ませ、予備チップは計画的に使う。",
+    newsW:0.055, rumorW:0.022, momW:0.026, localW:0.040,
+    typeAdj:{growth:0.008, linkage:0.012, stable:0.018},
+    varCoef:-0.30, redAversion:1.6, yellowPen:0.014,
+    reserveRate:0.045, buyThreshold:25,
+    ownRate:{growth:0.010, linkage:0.012, stable:0.011} }
+};
+function currentAgent(){ return agentMode ? AGENTS[agentMode] : null; }
+
+/* Sector leanings the hint texts themselves state (newspaper
+   wording plus the manual's tendencies), nothing from the model. */
+var AGENT_NEWS_MAP = {
+  weather:{ pos:{tourism:1, transport:0.7, agriculture:0.4, service:-1},
+            neg:{service:1, tourism:-1, transport:-0.7, agriculture:-0.6} },
+  trade:{   pos:{industry:1, transport:1},
+            neg:{industry:-1, transport:-1} },
+  festival:{pos:{tourism:1, transport:0.7},
+            neg:{tourism:-1, transport:-0.4} }
+};
+function agentSignals(agent){
+  var turn = currentTurn();
+  var sector = {}, region = {};
+  SECTORS.forEach(function(s){ sector[s.id] = 0; });
+  REGIONS.forEach(function(r){ region[r.id] = 0; });
+  var strong = turn.newspaper.indexOf("【速報】") === 0;
+  FACTORS.forEach(function(f){
+    var dir = null;
+    if (turn.newspaper.indexOf(NEWS_TEXT[f.id].pos) >= 0) dir = "pos";
+    else if (turn.newspaper.indexOf(NEWS_TEXT[f.id].neg) >= 0) dir = "neg";
+    if (!dir) return;
+    var m = AGENT_NEWS_MAP[f.id][dir];
+    Object.keys(m).forEach(function(sid){
+      sector[sid] += m[sid] * agent.newsW * (strong ? 1.5 : 1);
+    });
+  });
+  var rumorSector = null;
+  SECTORS.forEach(function(s){
+    if (turn.rumor.indexOf(s.name + "が跳ねるかも") >= 0) rumorSector = s.id;
+  });
+  if (rumorSector) sector[rumorSector] += agent.rumorW;
+  SECTORS.forEach(function(s){
+    var mom = (turn.momentum || {})[s.id] || 0;
+    if (mom >= MOMENTUM_THRESHOLD) sector[s.id] += agent.momW;
+    else if (mom <= -MOMENTUM_THRESHOLD) sector[s.id] -= agent.momW;
+  });
+  var local = localPaperSignal();
+  if (local) region[local.region] += (local.good ? 1 : -1) * agent.localW;
+  return { sector:sector, region:region, rumorSector:rumorSector };
+}
+/* Believed weekly return and swing, from visible traits only:
+   efficiency is printed on the card, type character and sector
+   character are described in the manual. */
+var AGENT_SECTOR_VOL = {tourism:0.26, agriculture:0.16, industry:0.18,
+                        transport:0.20, service:0.10};
+var AGENT_TYPE_VOL = {growth:1.5, stable:0.55, linkage:0.95};
+function agentBeliefRate(agent, signals, p){
+  return 0.045 + (p.efficiency - 1) * 0.5 +
+    signals.sector[p.sector] + signals.region[p.region] +
+    agent.typeAdj[p.type];
+}
+function agentBeliefVol(p){
+  return AGENT_SECTOR_VOL[p.sector] * AGENT_TYPE_VOL[p.type];
+}
+function agentCombinations(n, k){
+  var out = [];
+  (function rec(start, cur){
+    if (cur.length === k){ out.push(cur.slice()); return; }
+    for (var i = start; i < n; i++){ cur.push(i); rec(i + 1, cur); cur.pop(); }
+  })(0, []);
+  return out;
+}
+function agentAllocations(n, use, maxPer){
+  var out = [];
+  (function rec(pos, rest, cur){
+    if (pos === n - 1){
+      if (rest >= 1 && rest <= maxPer) out.push(cur.concat([rest]));
+      return;
+    }
+    for (var a = 1; a <= maxPer && a <= rest - (n - pos - 1); a++){
+      cur.push(a); rec(pos + 1, rest - a, cur); cur.pop();
+    }
+  })(0, use, []);
+  return out;
+}
+/* Best trio + allocation for a hypothetical owned list and funds.
+   Value = believed profit + combo bonus (discounted by the chance
+   the week is actually in profit, and for the all-profit combos by
+   the chance all three are) + a linkage-network belief from the
+   visible neighbour counts, plus or minus a swing term: the
+   jackpot agent pays for variance, the balanced agent charges for
+   it. Reserve chips are priced against using them now, which is
+   what makes both agents save chips on thin weeks and spend them
+   on strong ones. */
+function agentOperatePlan(agent, signals, ownedList, fundsAvail){
+  var total = totalChips();
+  if (!ownedList.length)
+    return { props:[], allocs:[], reserve:0, ev:0, combo:null };
+  var n = Math.min(3, ownedList.length);
+  var maxPer = (n >= 3 ? 6 : (n === 2 ? 7 : 10)) + carryChips;
+  var cv = fundsAvail / CHIPS;
+  var reserveRate = turnIdx + 1 >= TURNS ? 0 : agent.reserveRate;
+  var best = null;
+  agentCombinations(ownedList.length, n).forEach(function(idxs){
+    var props = idxs.map(function(i){ return ownedList[i]; });
+    var rates = props.map(function(p){ return agentBeliefRate(agent, signals, p); });
+    var vols = props.map(agentBeliefVol);
+    var combo = n === 3
+      ? evaluateCombo(props, discoveredHidden, saturationInfo(),
+          {momentum: currentTurn().momentum})
+      : null;
+    var power = 0, assetSum = 0, fatiguePen = 0;
+    props.forEach(function(p){
+      ownedList.forEach(function(o){
+        if (o !== p && o.sector === p.sector) power++;
+        if (o !== p && o.region === p.region) power++;
+      });
+      if (p.type === "linkage") power += LINKAGE_POWER_BONUS;
+      assetSum += p.asset;
+      if (isFatigueDanger(p)) fatiguePen += INDEPENDENCE_CHANCE * p.asset * agent.redAversion;
+      else if (fatigueStage(p) === 2) fatiguePen += p.asset * agent.yellowPen;
+    });
+    var samePairs = 0;
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++){
+      if (props[i].sector === props[j].sector) samePairs += 0.18;
+      if (props[i].region === props[j].region) samePairs += 0.12;
+    }
+    var minUse = Math.max(n, total - RESERVE_CAP);
+    var maxUse = Math.min(total, n * maxPer);
+    for (var use = minUse; use <= maxUse; use++){
+      agentAllocations(n, use, maxPer).forEach(function(allocs){
+        var net = 0, varSum = 0;
+        for (var k = 0; k < n; k++){
+          net += allocs[k] * cv * rates[k];
+          var sdK = allocs[k] * cv * vols[k];
+          varSum += sdK * sdK;
+        }
+        var sd = Math.sqrt(varSum) * (1 + samePairs);
+        var pPos = sd > 0 ? clamp(0.5 + net / (2 * sd), 0.15, 0.95)
+                          : (net > 0 ? 0.9 : 0.1);
+        var bonus = 0;
+        if (combo && combo.mult > 1 && net > 0){
+          var effMult = effectiveMult(combo.mult, allocs);
+          var pFire = pPos;
+          if (combo.requiresAllProfit){
+            pFire = 1;
+            for (var m = 0; m < n; m++)
+              pFire *= clamp(0.5 + rates[m] / (2 * vols[m]), 0.1, 0.92);
+          }
+          bonus = net * (effMult - 1) * pFire;
+        }
+        var linkageEV = power > 0
+          ? assetSum * 0.010 * Math.sqrt(power) * pPos : 0;
+        var ev = net + bonus + linkageEV + agent.varCoef * sd - fatiguePen +
+          (total - use) * cv * reserveRate;
+        if (!best || ev > best.ev)
+          best = { props:props, allocs:allocs, reserve:total - use,
+                   ev:ev, combo:combo };
+      });
+    }
+  });
+  return best;
+}
+/* Best affordable purchase against the no-buy baseline: immediate
+   asset-vs-price, this week's operating value change (buying
+   shrinks the chip value), a per-week holding value for the weeks
+   left, and a drag for tying funds up. */
+function agentEvalBestBuy(agent, signals, ownedList, fundsAvail, basePlan){
+  var remainingAfter = TURNS - turnIdx - 1;
+  var best = null;
+  currentTurn().market.forEach(function(card, idx){
+    var price = marketPrice(card, ownedList);
+    if (price >= fundsAvail) return;
+    var clone = cloneProperty(card);
+    clone.price = price;
+    clone.buyRatio = price / card.asset;
+    var simOwned = ownedList.concat([clone]);
+    var plan = agentOperatePlan(agent, signals, simOwned, fundsAvail - price);
+    var neighbours = 0;
+    ownedList.forEach(function(o){
+      if (o.sector === card.sector) neighbours++;
+      if (o.region === card.region) neighbours++;
+    });
+    var future = card.asset * agent.ownRate[card.type] * remainingAfter *
+      (1 + 0.12 * neighbours);
+    var drag = price * 0.004 * remainingAfter;
+    var gain = (card.asset - price) + (plan.ev - basePlan.ev) + future - drag;
+    if (agent.id === "jackpot" && card.type === "growth" &&
+        signals.rumorSector === card.sector)
+      gain += card.asset * 0.03;
+    if (!best || gain > best.gain)
+      best = { idx:idx, card:card, price:price, gain:gain, plan:plan };
+  });
+  return best;
+}
+function agentPlanSells(agent, signals){
+  var sells = [];
+  if (turnIdx + 1 >= TURNS) return sells; /* final week: assets count in full */
+  var remaining = owned.slice();
+  var sorted = owned.slice().sort(function(a, b){
+    return (fatigueStage(b) - fatigueStage(a)) || (b.asset - a.asset);
+  });
+  sorted.forEach(function(p){
+    if (remaining.indexOf(p) < 0) return;
+    var sell = false;
+    if (isFatigueDanger(p)){
+      /* balanced cashes a red property out while the bench covers;
+         jackpot only cashes a big one and gambles the small ones */
+      if (agent.id === "balanced" && remaining.length >= 4 &&
+          (p.asset >= 200 || remaining.length >= 5)) sell = true;
+      if (agent.id === "jackpot" && remaining.length >= 5 && p.asset >= 420)
+        sell = true;
+    } else if (agent.id === "jackpot" && remaining.length >= 6 &&
+               fatigueStage(p) >= 2 &&
+               agentBeliefRate(agent, signals, p) < 0.02){
+      sell = true; /* rotate out of a tired, cold property early */
+    }
+    if (sell){
+      sells.push(p);
+      remaining.splice(remaining.indexOf(p), 1);
+    }
+  });
+  return sells;
+}
+function agentPlanWeek(){
+  var agent = currentAgent();
+  if (!agent) return null;
+  var signals = agentSignals(agent);
+  var sells = agentPlanSells(agent, signals);
+  var ownedAfter = owned.filter(function(p){ return sells.indexOf(p) < 0; });
+  var fundsAfter = funds + sells.reduce(function(a, p){
+    return a + sellValue(p);
+  }, 0);
+  var basePlan = agentOperatePlan(agent, signals, ownedAfter, fundsAfter);
+  var buy = null;
+  if (ownedAfter.length < 9){
+    var best = agentEvalBestBuy(agent, signals, ownedAfter, fundsAfter, basePlan);
+    if (best && best.gain > agent.buyThreshold) buy = best;
+  }
+  if (!buy && turnIdx + 1 < TURNS && ownedAfter.length >= 3){
+    /* fund-raising: sell the weakest holding to afford a standout
+       card; the balanced agent only parts with a tired one */
+    var cand = ownedAfter.slice().sort(function(a, b){
+      return (fatigueStage(b) - fatigueStage(a)) ||
+        (agentBeliefRate(agent, signals, a) -
+         agentBeliefRate(agent, signals, b));
+    })[0];
+    if (cand && (agent.id === "jackpot" || fatigueStage(cand) >= 2)){
+      var owned2 = ownedAfter.filter(function(p){ return p !== cand; });
+      var funds2 = fundsAfter + sellValue(cand);
+      var best2 = agentEvalBestBuy(agent, signals, owned2, funds2, basePlan);
+      if (best2){
+        var remainingAfter = TURNS - turnIdx - 1;
+        var sellCost = (cand.asset - sellValue(cand)) +
+          cand.asset * agent.ownRate[cand.type] * remainingAfter;
+        if (best2.gain - sellCost > (agent.id === "jackpot" ? 40 : 100)){
+          sells = sells.concat([cand]);
+          buy = best2;
+        }
+      }
+    }
+  }
+  return { agent:agent, signals:signals, sells:sells, buy:buy,
+           operate: buy ? buy.plan : basePlan };
+}
+function agentPlanSummary(plan){
+  var parts = [];
+  if (plan.sells.length) parts.push("売却" + plan.sells.length + "件");
+  parts.push(plan.buy ? "購入：" + plan.buy.card.title : "購入見送り");
+  var op = plan.operate;
+  if (op.props.length)
+    parts.push((op.combo ? op.combo.name : "運用" + op.props.length + "件") +
+      " " + op.allocs.join("・") +
+      (op.reserve > 0 ? "／予備" + op.reserve + "枚" : ""));
+  else parts.push("今週は休業");
+  return parts.join("／");
+}
+function agentPlanReport(plan){
+  var parts = [];
+  plan.sells.forEach(function(p){
+    parts.push("「" + p.title + "」を" + fmt(sellValue(p)) + "万円で売却した");
+  });
+  if (plan.buy)
+    parts.push("「" + plan.buy.card.title + "」（" +
+      propType(plan.buy.card).name + "）を" + fmt(plan.buy.price) +
+      "万円で購入した");
+  else parts.push("購入は見送った");
+  var op = plan.operate;
+  if (op.props.length){
+    parts.push((op.combo ? op.combo.name : "運用" + op.props.length + "件") +
+      "狙いで" + op.props.map(function(p){ return p.title; }).join("・") +
+      "に" + op.allocs.join("・") + "チップを配分した" +
+      (op.reserve > 0 ? "（予備" + op.reserve + "枚は次週へ温存）"
+                      : "（予備は使い切り）"));
+  } else parts.push("所有物件がないため今週は休業した");
+  return parts.join("。") + "。";
+}
+function agentRunWeek(){
+  if (!agentMode || phase !== "market") return;
+  var plan = agentPlanCache || agentPlanWeek();
+  agentWeekReport = agentPlanReport(plan);
+  plan.sells.forEach(function(p){
+    var idx = owned.indexOf(p);
+    if (idx >= 0) sellProperty(idx);
+  });
+  if (plan.buy) buyProperty(plan.buy.idx);
+  if (phase === "market") skipMarket();
+  selected = []; alloc = {};
+  plan.operate.props.forEach(function(p, i){
+    for (var j = 0; j < owned.length; j++){
+      if (owned[j].id === p.id){
+        selected.push(j); alloc[j] = plan.operate.allocs[i]; break;
+      }
+    }
+  });
+  if (selected.length !== selectTarget()){
+    var agent = currentAgent();
+    var op = agentOperatePlan(agent, agentSignals(agent), owned, funds);
+    selected = []; alloc = {};
+    op.props.forEach(function(p, i){
+      var idx = owned.indexOf(p);
+      if (idx >= 0){ selected.push(idx); alloc[idx] = op.allocs[i]; }
+    });
+  }
+  renderAll();
+  invest();
 }
 
 /* ================= invest & result ================= */
@@ -3180,6 +3626,15 @@ function showResult(turn, rows, comboNote, comboBonus, gb, groupAmount, payout, 
   if (groupAmount > 0) bonusLine.push("資金力 +" + fmt(groupAmount) + "万円");
   if (bonusLine.length) banner += "<br>" + bonusLine.join("／");
   $("comboBanner").innerHTML = banner;
+  var reportEl = $("agentReport");
+  if (agentMode && agentWeekReport){
+    reportEl.hidden = false;
+    reportEl.innerHTML = "<b>代理人" + currentAgent().name + "（" +
+      currentAgent().typeLabel + "）の作戦</b><br>" + escHTML(agentWeekReport);
+  } else {
+    reportEl.hidden = true;
+    reportEl.innerHTML = "";
+  }
   var extra = ["運用資金 " + fmt(fundsBefore) + "万円"];
   if (boughtThisTurn)
     extra.push("今週購入：" + boughtThisTurn.title + " " + fmt(boughtThisTurn.price) + "万円");
@@ -3369,7 +3824,9 @@ function saveFinalRecord(score, rankInfo){
     title: rankInfo.title,
     seed: game.seed,
     date: new Date().toISOString(),
-    style: playStyleText()
+    style: playStyleText(),
+    agent: agentMode || null,
+    agentName: agentMode ? currentAgent().label : null
   };
   var list = before.concat([record]).sort(function(a,b){
     return (b.score - a.score) || (a.date < b.date ? -1 : 1);
@@ -3391,7 +3848,9 @@ function recordsHTML(list, currentId){
       '<span class="record-main"><span class="record-score">' + fmt(r.score) + '万円</span> ' +
       '<span class="record-title">' + escHTML(r.grade || "") + (r.title ? "・" + escHTML(r.title) : "") + '</span>' +
       (isCurrent ? '<span class="record-new">今回</span>' : "") +
-      '<span class="record-sub">' + escHTML(r.style || "") +
+      '<span class="record-sub">' +
+      (r.agentName ? "代理人：" + escHTML(r.agentName) + "／" : "") +
+      escHTML(r.style || "") +
       (r.style ? "／" : "") + "シード " + escHTML(r.seed || "----") +
       (r.date ? "／" + recordDateText(r.date) : "") + '</span></span></div>';
   }).join("");
@@ -3452,7 +3911,9 @@ function drawRecordCardPNG(){
   var res = finalRecordResult;
   var score = res ? res.record.score : Math.round(totalScore());
   var r = rankFor(score);
-  var style = res ? res.record.style : playStyleText();
+  var style = (res && res.record.agentName
+    ? "代理人：" + res.record.agentName + "／" : "") +
+    (res ? res.record.style : playStyleText());
   var seed = res ? res.record.seed : game.seed;
   var date = res ? recordDateText(res.record.date) : recordDateText(new Date().toISOString());
   var badgeText = "";
@@ -3625,7 +4086,8 @@ function showFinal(){
   $("rankBadge").textContent = r.rank;
   $("rankComment").textContent = r.comment;
   var res = saveFinalRecord(score, r);
-  $("recordStyle").textContent = res.record.style;
+  $("recordStyle").textContent = (res.record.agentName
+    ? "代理人：" + res.record.agentName + "／" : "") + res.record.style;
   $("recordSeed").textContent = res.record.seed;
   $("recordDate").textContent = recordDateText(res.record.date);
   var badge = $("recordBadge");
@@ -3777,6 +4239,7 @@ document.querySelectorAll(".manual-toc button").forEach(function(btn){
 });
 
 $("actionBtn").addEventListener("click", function(){
+  if (agentMode){ agentRunWeek(); return; }
   if (phase === "market") skipMarket(); else invest();
 });
 $("nextBtn").addEventListener("click", function(){
@@ -3786,7 +4249,35 @@ $("nextBtn").addEventListener("click", function(){
   renderTurn();
   window.scrollTo(0,0);
 });
-$("startBtn").addEventListener("click", function(){ startGame($("seedInput").value); });
+/* mode selector on the start sheet: manual, or one of the two test
+   agents. The choice is pending until the start button applies it,
+   so opening the sheet mid-game never changes the running game. */
+function renderModeSelector(){
+  document.querySelectorAll("[data-mode]").forEach(function(btn){
+    btn.setAttribute("aria-pressed",
+      (pendingMode || "manual") === btn.getAttribute("data-mode")
+        ? "true" : "false");
+  });
+  $("modeDesc").textContent = pendingMode
+    ? AGENTS[pendingMode].desc +
+      "購入・売却・3件選択・チップ配分は自動で、あなたは結果を見て進めるだけ。"
+    : "自分で読んで、買って、組むいつもの遊び方。";
+  $("startBtn").textContent = startSheetFromSeed
+    ? "最初から始める"
+    : pendingMode
+      ? AGENTS[pendingMode].name + "に任せてはじめる"
+      : "この島ではじめる";
+}
+document.querySelectorAll("[data-mode]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var m = btn.getAttribute("data-mode");
+    pendingMode = m === "manual" ? null : m;
+    renderModeSelector();
+  });
+});
+$("startBtn").addEventListener("click", function(){
+  startGame($("seedInput").value, pendingMode);
+});
 $("randomSeedBtn").addEventListener("click", function(){ $("seedInput").value = randomSeed(); });
 
 /* The start sheet doubles as the seed editor. Opened from the seed
@@ -3796,6 +4287,7 @@ $("randomSeedBtn").addEventListener("click", function(){ $("seedInput").value = 
 var startSheetFromSeed = false;
 function openStartSheet(fromSeed){
   startSheetFromSeed = !!fromSeed && gameStarted;
+  pendingMode = agentMode;
   $("startCloseBtn").hidden = !startSheetFromSeed;
   $("startBackBtn").hidden = !startSheetFromSeed;
   var warn = $("startWarn");
@@ -3809,6 +4301,7 @@ function openStartSheet(fromSeed){
     warn.classList.remove("show");
     $("startBtn").textContent = "この島ではじめる";
   }
+  renderModeSelector();
   openOverlay("startOverlay");
   if (startSheetFromSeed) $("startCloseBtn").focus();
 }
@@ -3843,7 +4336,7 @@ renderSoundBtn();
 $("retrySameBtn").addEventListener("click", function(){ startGame($("finalSeedInput").value || game.seed); });
 $("retryNewBtn").addEventListener("click", function(){ startGame(randomSeed()); });
 $("seedInput").addEventListener("keydown", function(ev){
-  if (ev.key === "Enter") startGame($("seedInput").value);
+  if (ev.key === "Enter") startGame($("seedInput").value, pendingMode);
 });
 
 /* boot: prepare a game behind the start sheet */
