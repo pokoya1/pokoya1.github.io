@@ -183,7 +183,7 @@
      "label": "真上から"
     },
     {
-     "common": "dramatic high-angle shot, camera high above pointing down, strong downward perspective, ground visible around the character",
+     "common": "dramatic high-angle shot, camera high above pointing down, strong downward perspective, background seen from above, ground visible around the character",
      "id": "el_high2",
      "label": "強い俯瞰（上から2段）"
     },
@@ -203,7 +203,7 @@
      "label": "煽り（下から1段）"
     },
     {
-     "common": "dramatic low-angle shot, camera positioned low at knee height pointing upward, strong upward perspective, foreshortening",
+     "common": "dramatic low-angle shot, camera positioned low at knee height pointing upward, strong upward perspective, foreshortening, background seen from below",
      "id": "el_low2",
      "label": "強い煽り（下から2段）"
     },
