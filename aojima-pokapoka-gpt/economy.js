@@ -59,11 +59,11 @@ var STAGES = {raw:"原料", mid:"製造・流通", sale:"販売・接客"};
    small market premium. */
 var PROP_TYPES = {
   growth:  {id:"growth",  name:"成長型", kanji:"成", color:"#5da33c",
-            desc:"跳ねるが振れも大きい", priceFactor:1.05},
+            desc:"値動きが大きく、特別収益のチャンスあり", priceFactor:1.05},
   stable:  {id:"stable",  name:"円熟型", kanji:"円", color:"#4a5fc1",
-            desc:"安定して少し有利", priceFactor:0.98},
+            desc:"相場の上げ下げを抑え、守りに強い", priceFactor:0.98},
   linkage: {id:"linkage", name:"連携型", kanji:"連", color:"#e4572e",
-            desc:"グループ資金力が強い", priceFactor:1.06}
+            desc:"運用すると連携力＋2。合計黒字で加算", priceFactor:1.06}
 };
 var PROP_TYPE_IDS = ["growth", "stable", "linkage"];
 var LINKAGE_POWER_BONUS = 2;      /* network power per selected linkage property */
@@ -95,10 +95,10 @@ function sizeLoading(asset){
   var x = clamp((Math.log(Math.max(40, asset)) - Math.log(300)) / Math.log(4), -1, 1);
   return {premium:-0.006 * x, vol:1 - 0.18 * x};
 }
-function propertyRate(prop, baseRet, jackpotDraw){
+function propertyRate(prop, baseRet, jackpotDraw, swingOverride){
   var tl = TYPE_LOADING[prop.type] || TYPE_LOADING.stable;
   var sl = sizeLoading(prop.asset);
-  var ret = baseRet * tl.vol * sl.vol + tl.premium + sl.premium;
+  var ret = baseRet * (swingOverride ?? tl.vol) * sl.vol + tl.premium + sl.premium;
   if (prop.type === "growth" && jackpotDraw < GROWTH_JACKPOT_P)
     ret += 0.20 + (jackpotDraw / GROWTH_JACKPOT_P) * 0.28;
   var rate = (1 + ret) * prop.efficiency - 1;
@@ -484,6 +484,8 @@ var REGION_SPECIALTIES = [
   {region:"north", pair:["transport","industry"], name:"潮見港の港湾コンビナート"},
   {region:"west",  pair:["industry","service"], name:"鉄錆山の鉱山商店街"}
 ];
+var VALUE_MAX = 0.98;
+function isBargain(ratio){ return Number.isFinite(ratio) && ratio <= VALUE_MAX; }
 var SIZE_SMALL_MAX = 200, SIZE_LARGE_MIN = 450;
 var MOMENTUM_COMBO_MIN = 0.03; /* same threshold as the 勢い↗/↘ memo marks */
 function countWhere(cards, fn){
@@ -544,7 +546,7 @@ function detectHiddenCombos(cards, context){
      included), remembered on the property when it was bought. */
   var stableCount = countWhere(cards, function(c){ return c.type === "stable"; });
   var bargainCount = countWhere(cards, function(c){
-    return (c.buyRatio != null ? c.buyRatio : 1) <= 0.98; });
+    return isBargain(c.buyRatio); });
   if (stableCount >= 2 && bargainCount >= 2)
     found.push(hiddenOption("value", "バリュー投資", 1.45,
       "円熟型2件以上＋資産価値の98%以下で買えた物件2件以上"));

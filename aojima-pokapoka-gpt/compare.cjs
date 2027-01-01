@@ -65,7 +65,7 @@ function run(seed,mode){
   }
   return {total:s.history.at(-1).total,stamps:s.stamps};
 }
-module.exports={run,model};
+module.exports={run,model,signal};
 if(require.main===module){
 const strategies=["order","news","mixed","spread","read","reverse"];
 const results=strategies.map(k=>Array.from({length:n},(_,i)=>run(String(first+i),k)));

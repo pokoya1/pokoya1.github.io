@@ -6,7 +6,7 @@ const worth = (list,cash) => cash + sum(list.map(p=>p.asset));
 const tired = [0,0,.04,.12];
 const stages = ["小さな船着き場","朝市オープン","風車が完成","定期船が就航","港まつり開催"];
 // Display releases can change independently of saved rule sets and score tables.
-const appVersion="1.3", currentRules="1.2", currentEconomyRev=2;
+const appVersion="1.4", currentRules="1.2", currentEconomyRev=2;
 const economyRev=x=>x.economyRev??(["1.1","1.2"].includes(x.rules)?2:1);
 const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.1"?"1.1":"1.0")+"ルール）");
 const cThreshold=s=>s.rules===currentRules?1600:1700;
@@ -109,16 +109,41 @@ function allocation(s,g) {
   const count=sum(team.map((x,i)=>x?.sector===s.order.target?s.chips[i]:0));
   return {...p,team,reserve,required,max,valid,count};
 }
+// Explain only effects that survived the rate caps. Hold efficiency, size,
+// fatigue, regional conditions and noise fixed for the comparison.
+function typeEffect(p,base,draw,sectorRate,rate){
+  if(p.type==="growth"&&draw<GROWTH_JACKPOT_P){
+    const without=propertyRate(p,base,1)-tired[p.fatigue];
+    if(rate>without)return {kind:"windfall",without};
+  }
+  if(p.type==="stable"&&sectorRate<0&&base<0&&rate>=-.05){
+    const without=propertyRate(p,base,draw,1)-tired[p.fatigue];
+    if(rate-without>=.02)return {kind:"shield",without};
+  }
+  return null;
+}
+// Non-scoring observations. Never add to the hidden combo collection.
+function teamNotes(team,rows){
+  if(team.length!==3)return [];
+  const notes=[];
+  if(team.every(p=>p.efficiency>=1.05))notes.push("quality");
+  const has=(...ids)=>team.some(p=>ids.includes(p.sector));
+  if(has("tourism","agriculture")&&has("service")&&has("industry","transport")
+     &&rows.every(r=>r.rate>0))notes.push("weather");
+  return notes;
+}
 function closeWeek(s,g){
   const {list,cash,team,reserve,valid,count,sold}=allocation(s,g);
   if(!valid) throw Error("配分を確認してください");
   const w=s.week,t=g.turns[w];
   const rows=team.map((p,i)=>{
-    const base=t.sectorReturns[p.sector]+t.regionMods[p.region]+g.noise[p.id][w];
-    const rate=propertyRate(p,clamp(base,-.6,1.2),g.growthDraw[p.id][w])-tired[p.fatigue];
+    const sectorRate=t.sectorReturns[p.sector],draw=g.growthDraw[p.id][w];
+    const base=clamp(sectorRate+t.regionMods[p.region]+g.noise[p.id][w],-.6,1.2);
+    const rate=propertyRate(p,base,draw)-tired[p.fatigue];
+    const effect=typeEffect(p,base,draw,sectorRate,rate);
     const profit=s.chips[i]*cash/CHIPS*rate;
     const growth=rate>0?p.asset*assetGrowthRate(p,rate):0;
-    return {id:p.id,title:p.title,sector:p.sector,chips:s.chips[i],rate,profit,growth};
+    return {id:p.id,title:p.title,sector:p.sector,type:p.type,chips:s.chips[i],rate,profit,growth,effect};
   });
   const net=sum(rows.map(r=>r.profit));
   const combo=comboFor(s,g,team,false);
@@ -150,6 +175,8 @@ function closeWeek(s,g){
   const carry=w<TURNS-1?reserve:0;
   const record={rows,net,mult,combo,failed,extra,gain,reward,before,total,carry,found,
     baseReward,profitBonus,portBonus,targetNet,target:s.order.target,
+    notes:teamNotes(team,rows),linkCount:bonus.linkageCount,linkPower:bonus.power,
+    linkBase:bonus.amount,
     payoutNote:extra>0?volatilityLabel(vol,strength):"",
     extraBase:net>0?net*(mult-1)+bonus.amount:0,
     trades:worth(list,cash)-before, growth:sum(rows.map(r=>r.growth)),

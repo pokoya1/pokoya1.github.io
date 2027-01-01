@@ -5,8 +5,25 @@ const vm=require("node:vm");
 const {join}=require("node:path");
 const src=file=>readFileSync(join(__dirname,file),"utf8");
 const core=["economy.js","game.js"].map(src).join("\n");
-const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev}")();
+const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev,teamNotes,typeEffect,propertyRate,isBargain,groupBonus}")();
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
+// Price after region demand, rate caps and team effects.
+assert(model.isBargain(.98)&&!model.isBargain(.98001)&&!model.isBargain(undefined));
+const lot={asset:200,price:190,sector:"tourism",region:"north",efficiency:1,fatigue:0,type:"growth"};
+assert(model.isBargain(marketPrice(lot,[])/lot.asset));
+assert(!model.isBargain(marketPrice(lot,[lot,lot])/lot.asset));
+const effect=(p,b,d,t)=>model.typeEffect(p,b,d,t,model.propertyRate(p,b,d));
+assert.equal(effect(lot,0,.05,0).kind,"windfall");
+assert.equal(effect(lot,0,.07,0),null);
+assert.equal(effect(lot,.8,.05,0),null); // capped either way
+const defensive={...lot,type:"stable",asset:300};
+assert.equal(effect(defensive,-.1,.8,-.2).kind,"shield");
+assert.equal(effect(defensive,-.1,.8,.2),null);
+assert.equal(effect(defensive,-.5,.8,-.2),null);
+const trio=["agriculture","service","industry"].map(sector=>({sector,efficiency:1.05}));
+assert.deepEqual(model.teamNotes(trio,trio.map(()=>({rate:.01}))),["quality","weather"]);
+assert.deepEqual(model.teamNotes(trio,[{rate:1},{rate:1},{rate:0}]),["quality"]);
+assert.deepEqual(model.teamNotes(trio.slice(1),[]),[]);
 assert.equal(model.applyGainCap(400,1000),310);
 assert.equal(model.comboEffectiveness([3,3,4]),1);
 // Order allocation uses the total of all matching properties, in every slot.
@@ -155,6 +172,13 @@ function run(seed,strategy){
     assert.equal(next.stamps,s.stamps+Number(done));
     if(h.extra===0)assert.equal(h.payoutNote,"");
     assert.equal(h.before,worth(s.owned,s.cash));
+    assert.equal(h.linkBase,model.groupBonus(q.list,q.team).amount);
+    for(const r of h.rows){
+      if(!r.effect)continue;
+      assert(r.rate>r.effect.without);
+      if(r.effect.kind==="shield")assert(r.type==="stable"&&r.rate>=-.05&&h.sectors[r.sector]<0);
+      else assert(r.type==="growth"&&g.growthDraw[r.id][w]<.07);
+    }
     assert(next.cash>=10&&next.owned.every(p=>p.fatigue>=0&&p.fatigue<=3));
     assert.equal(next.carry,w===7?0:q.reserve);
     s=next;
@@ -180,6 +204,17 @@ const play=x=>vm.runInContext(x,env);
 const click=x=>play('action('+JSON.stringify(x.split(":"))+')');
 assert(els.app.innerHTML.includes("3件とも黒字が条件"));
 assert(els.app.innerHTML.includes("勢い →")&&els.app.innerHTML.includes("運輸に期待"));
+click("compare");
+assert.equal(els.modal.innerHTML.split('data-do="inspect:').length,5);
+click("inspect:4");
+assert(els.modal.innerHTML.includes("割安　95.0%")&&els.modal.innerHTML.includes("比較に戻る"));
+click("compare");click("inspect:3");click("buy:3");click("closeWeek");
+assert(els.app.innerHTML.includes("特別収益なしなら +3.9%")&&els.app.innerHTML.includes("連携型1件"));
+click("retry");click("restart");
+click("news");assert(els.modal.innerHTML.includes("5業種の相性"));click("close");
+const failed=play('failedCombo({failed:true,net:1,rows:[{title:"甲",rate:-.0001},{title:"乙",rate:0},{title:"丙",rate:.1}]})');
+assert(failed.includes("甲")&&failed.includes("微損")&&failed.includes("乙")&&!failed.includes("丙"));
+assert(play('effectLine({effect:{kind:"shield",without:-.1},rate:-.02})').includes("円熟型の守り"));
 click("buy:2");
 click("hold:3");
 assert(els.app.innerHTML.includes("今週7枚 → 来週13枚"));

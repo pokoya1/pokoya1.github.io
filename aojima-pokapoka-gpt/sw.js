@@ -1,6 +1,6 @@
 "use strict";
 const prefix="aojima-pokapoka-gpt-";
-const release="1.3.0";
+const release="1.4.0";
 const version=prefix+release;
 const files=["./","./index.html","./style.css","./app.js","./economy.js","./art.js","./game.js","./sun.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
 // Use a fresh URL for every release, including the HTML. The fetch

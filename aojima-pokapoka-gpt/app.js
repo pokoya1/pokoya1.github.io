@@ -137,6 +137,7 @@ function market(p){
   return `<section>
    <div class="row section"><h2>${icon("shop")}物件市場 <span class="sub">週1件まで</span></h2>${btn("skip","購入を見送る "+icon("arrow"),"mini")}</div>
    <div class="market">${g.turns[s.week].market.map(x=>card(x,p)).join("")}</div>
+   ${btn("compare","市場の4件を見比べる　›","compare-open")}
    <div class="lower"><div class="box">
     <div class="row"><h2>${icon("bag")}保有物件　${s.owned.length}件</h2>${btn("holdings","売却・管理 ›","flat")}</div>
     <div class="chunk">${s.owned.map(x=>s.sell.includes(x.id)
@@ -146,19 +147,45 @@ function market(p){
    </div>${order()}</div>
   </section>`;
 }
-function propDetails(p){
+const sizeLabel=p=>p.asset<=SIZE_SMALL_MAX?"小型":p.asset>=SIZE_LARGE_MIN?"大型":"中型";
+const ratioLabel=r=>r>VALUE_MAX&&r<VALUE_MAX+.0005?"98%超":(r*100).toFixed(1)+"%";
+const efficiencyLabel=p=>p.efficiency<1.05&&p.efficiency>=1.0495?"105%未満":(p.efficiency*100).toFixed(1)+"%";
+function valuation(p,price){
+  const r=price==null?p.buyRatio:price/p.asset;
+  if(!Number.isFinite(r))return "";
+  const cheap=isBargain(r);
+  return lineItem(price==null?"取得時の資産比":"購入額 ÷ 資産価値",
+    (cheap?"割安　":"")+ratioLabel(r),cheap?"pos":"");
+}
+function compareMarket(){
+  const book=portfolio(s,g);
+  pop("市場の4件を見比べる",`<small>資産比は購入額を資産価値で割った値。98%以下なら割安。地域の保有数による値上がりも含みます。</small>
+    <div class="quotes">
+      <div class="quote"><span>物件・型</span><span>購入額<br>万円</span><span>資産比</span><span>運営効率</span></div>
+      ${g.turns[s.week].market.map(p=>{
+        const price=marketPrice(p,book.list),r=price/p.asset;
+        return btn("inspect:"+p.id,`<span>${nameOf(p)}<small>${sizeLabel(p)}・${propType(p).name}</small></span>
+          <span>${fmt(price)}${price>=book.cash?"<small>不足</small>":""}</span>
+          <span class="${isBargain(r)?"pos":""}">${ratioLabel(r)}${isBargain(r)?"<small>割安</small>":""}</span>
+          <span>${efficiencyLabel(p)}</span>`,"quote");
+      }).join("")}
+    </div><small>物件を押すと購入前の詳細へ。割安でも黒字になるとは限りません。</small>
+    ${btn("close","市場に戻る","teal")}`)
+}
+function propDetails(p,price){
   const m=g.turns[s.week].momentum[p.sector];
   return `${scene(p)}<p>${place(p)} ・ ${sector(p)} ・ ${propType(p).name}</p>
   <div class="details">
-    ${lineItem("資産価値",money(p.asset))}
-    ${lineItem("運営効率",Math.round(p.efficiency*100)+"%")}
+    ${lineItem("資産価値 ・ "+sizeLabel(p),money(p.asset))}
+    ${valuation(p,price)}
+    ${lineItem("運営効率",efficiencyLabel(p))}
     ${lineItem("業種の勢い",m>=.03?"上向き ↗":m<=-.03?"下向き ↘":"横ばい")}
   </div><p>${sectorById(p.sector).tendency}。${propType(p).desc}。</p>`
 }
-function detail(p){
+function detail(p,fromQuotes=false){
   const book=portfolio(s,g);
   const {price,team,combo}=forecast(p,book.list);
-  pop(nameOf(p),`${propDetails(p)}
+  pop(nameOf(p),`${propDetails(p,price)}
     <div class="details">
       <b>${combo?.name||"コンボなし"} ${combo?.mult>1?multText(combo.mult):""}</b>
       <p>${team.map(nameOf).join(" ＋ ")}</p><small>${combo?.note||""}</small>
@@ -166,6 +193,7 @@ function detail(p){
     ${p.sector===s.order.target?"<b class='pos'>★ 今週の依頼対象</b>":""}
     ${lineItem("購入後の現金",price>=book.cash?"資金不足":money(book.cash-price))}
     ${btn("buy:"+p.id,money(price)+"で購入して配分へ","primary",book.cash<=price)}
+    ${fromQuotes?btn("compare","‹ 比較に戻る","mini"):""}
     <small>決算までは売買をやり直せます。現金は少し残してください。</small>`);
 }
 function holding(p){
@@ -253,12 +281,42 @@ function review(h,open=false){
     </div><small>差は表示した総資産の差額。翌週以降への影響は含みません。</small>
   </details>`;
 }
+function returnText(rate){
+  if(!rate)return "0%";
+  if(Math.abs(rate)<.001)return rate<0?"微損（0.1%未満）":"微益（0.1%未満）";
+  return (rate>0?"+":"")+(rate*100).toFixed(1)+"%";
+}
+function failedCombo(h){
+  if(!h.failed)return "";
+  const missed=h.rows.filter(r=>r.rate<=0);
+  return `<div class="missed"><b>全件黒字に届かず、倍率なし</b>
+    ${missed.map(r=>lineItem(esc(r.title),returnText(r.rate),"neg")).join("")}
+    ${h.net>0&&h.linkBase>0?"<small>合計は黒字なので、連携分は受け取れます。</small>":""}</div>`;
+}
+function effectLine(r){
+  if(!r.effect)return "";
+  const shielding=r.effect.kind==="shield";
+  const label=shielding?"円熟型の守り":r.rate>=.25?"成長型が急伸！":"成長型の特別収益";
+  const reason=shielding?"相場の振れを抑える効果":"特別収益";
+  return `<small class="impact"><b>${label}</b>　${reason}なしなら ${returnText(r.effect.without)}</small>`;
+}
+function reportNotes(h){
+  const notes=[];
+  if(h.linkCount){
+    notes.push(`連携力${h.linkPower}のうち、${h.linkCount*LINKAGE_POWER_BONUS}は連携型${h.linkCount}件の分。${h.net>0?"連携分の基準は"+money(h.linkBase)+"。":"合計黒字に届かず、連携加算はお休み。"}`);
+  }
+  if(h.notes?.includes("quality"))notes.push("クオリティ投資　運営効率105%以上の3件をそろえました。");
+  if(h.notes?.includes("weather"))notes.push("全天候型　晴れに強い店、雨に強い小売、交易の担い手がそろって黒字！");
+  return notes.map(t=>`<small class="impact">${t}</small>`).join("");
+}
 function breakdown(h,includeReview=true){
   return `<div class="details">
+   ${includeReview?failedCombo(h):""}
    ${h.bought?`<small>購入　${h.bought}</small>`:""}${h.sold.length?`<p>売却　${h.sold.join("、")}</p>`:""}
-   ${h.rows.map(r=>delta(nameOf(r)+"・"+r.chips+"枚 ("+pct(r.rate)+")",r.profit)).join("")}
+   ${h.rows.map(r=>delta(nameOf(r)+"・"+r.chips+"枚 ("+returnText(r.rate)+")",r.profit)+effectLine(r)).join("")}
    ${delta("売買による評価差額",h.trades)}
    ${delta("コンボ・連携加算",h.extra)}
+   ${reportNotes(h)}
    ${h.extraBase>0?`<small class="payout">今週の変動で基準 ${money(h.extraBase)} → ${money(h.extra)}<br>${h.payoutNote||"加算額は毎週変わります。"}</small>`:""}
    ${Math.abs(h.gain-h.net-h.extra)>.01?delta("利益上限・現金下限の調整",h.gain-h.net-h.extra):""}
    ${delta("物件の成長",h.growth)}
@@ -283,7 +341,7 @@ function report(){
     <h2>第${s.week+1}週の決算</h2>
     <div class="big ${color(diff)}">${signed(diff)}</div>
     <div class="center">${h.combo?.type!=="none"&&h.combo?h.combo.name:"分散投資"}　${multText(h.mult)}</div>
-    ${h.failed?"<p>全件黒字の条件を満たせず、倍率はつきませんでした。</p>":h.net<=0?"<p>運用益が出なかったため、コンボと連携の加算はありません。</p>":""}
+    ${h.failed?failedCombo(h):h.net<=0?"<p>運用益が出なかったため、コンボと連携の加算はありません。</p>":""}
     ${h.reward?`<p class="order box">★ 依頼達成！ ＋${money(h.reward)} ${s.stamps%2===0?"｜ "+stages[level]+"！":""}</p>`:""}
     ${h.baseReward&&!h.profitBonus&&s.rules?"<small>依頼業種の合計運用益が黒字に届かず、黒字加算はありません。</small>":""}
     ${h.found.map(c=>`<p class="pos">新発見！ ${c.name}　${multText(c.mult)}<br><small>${c.desc}</small></p>`).join("")}
@@ -310,10 +368,21 @@ function render(){
     `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 ${versionLabel(s)}　／　架空の投資ゲームです<br>金額は項目ごとに四捨五入するため、合計に差が出ることがあります。</div>`;
   paint()
 }
+// Use only the base sensitivities, never this island's random factors.
+function factorGuide(){
+  const mark=v=>v>=.4?"◎":v>=.1?"○":v<=-.1?"逆":"–";
+  return `<details class="details outlook"><summary>晴れ・交易・祭りと5業種の相性</summary>
+    <table><thead><tr><th>業種</th><th>晴れ</th><th>交易活発</th><th>祭り</th></tr></thead>
+    <tbody>${SECTORS.map(x=>`<tr><th>${x.name}</th>${x.sens.map(v=>`<td>${mark(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <small>◎ 強い追い風　○ 追い風　– 影響小　逆 逆風</small>
+    <p>雨なら天候の向きが逆転。観光が苦戦する週に、小売が支えになることも。島や物件ごとに効き方は変わります。</p>
+  </details>`;
+}
 function paper(){
   const t=g.turns[s.week],prev=s.history.at(-1);
   pop("第"+(s.week+1)+"週の島だより",`<h3>蒼島新聞</h3><p>${t.newspaper}</p><h3>地方紙</h3><p>${t.local}</p><h3>酒場の噂</h3><p>${t.rumor}</p>
    <small>どの情報も外れることがあります。新聞は最も大きい要因の方向を約7割の確率で報じます。</small>
+   ${factorGuide()}
    <div class="details"><b>業種の勢い ${prev?"／ 前週の業種騰落率":""}</b>
    ${SECTORS.map(x=>lineItem(x.name+" "+trend(x.id),prev?pct(prev.sectors[x.id]):"開始時")).join("")}</div>
    <div class="details"><b>地域別の保有状況</b>${REGIONS.map(x=>lineItem(x.place+" ・ "+portfolio(s,g).list.filter(p=>p.region===x.id).length+"件","地域 "+multText(effectiveRegionMult(x.id,s)))).join("")}</div>
@@ -325,6 +394,12 @@ function guide(){
    <b>② 物件を最大3件選んで配分</b><p>業種の勢い（↗・→・↘）や新聞、噂がヒントです。黄色の「−」で1枚戻し、別の物件の「＋」で移せます。対象業種の黒字は保証されません。1枚で手元の現金の10%を運用。毎週10枚に持ち越し分を足します。依頼達成で基本報酬。${s.rules?"対象業種の運用益が合計で黒字なら追加報酬。★2つごとに港が発展し、10万円のお祝いも受け取れます。":"今回は旧版の定額報酬です。"}</p>
    <b>今週使う？　来週に残す？</b><p>例えば今週7枚に抑えると、来週は13枚で運用できます。来週の相場はまだ分かりません。持ち越しの各ボタンには今週の予想倍率を表示。依頼の達成予定を守りながら枚数の多い物件から順に戻します。手動の「−」なら依頼を見送ることもできます。最終週の残りは失効します。</p>
    <b>③ 決算して翌週へ</b><p>好調な物件は価値も上昇。続けて使うと疲れが1段階ずつたまり、2で収益率−4ポイント、3で−12ポイント。休むと2段階回復します。</p></div>
+   ${factorGuide()}
+   <details class="details"><summary>型・規模・割安の見方</summary>
+    <p>成長型は振れ幅が大きく、特別収益のチャンスも。円熟型は相場の影響を抑えます。連携型は1件で連携力が2増え、全体が黒字なら加算に貢献します。</p>
+    <p>資産価値200万円以下が小型、450万円以上が大型。小さい物件ほど収益率にわずかな上乗せがあり、値動きも大きくなります。規模は物件の成長で変わります。</p>
+    <p>割安の印は購入額が取得時の資産価値の98%以下。安く買えた分は総資産に反映されます。毎週の収益率には直接加算されません。</p>
+   </details>
    <details open><summary>コンボと連携</summary>
    <p>3件の中で最大の倍率だけを黒字の運用益に適用。最低配分が1・2・3枚以上の順に上乗せ分が60・80・100%になります。</p>
    <p>農業＋工業＋小売で×2.65。農業＋（工業か運輸）＋（観光か小売）で×2.5。いずれも3件黒字が必要です。</p>
@@ -332,6 +407,14 @@ function guide(){
    <p>同じ地域・業種の保有数や連携型に応じて黒字時に加算。上乗せ額は週ごとに変動し、現金の28%を超える利益は超過分の25%だけ受け取れます。</p></details>
    ${btn("album","隠しコンボ図鑑　"+Object.keys(album).length+"/14")}${btn("close","ゲームに戻る","primary")}`)
 }
+const albumHints={
+  value:"町の値札より、店が持つものに目を向けよう。",
+  momentum:"潮の流れに乗れば、船足も軽い。",
+  contrarian:"客足が遠のいた店にも、次の朝が来る。",
+  "size-small":"小さな店ほど、一つの注文が大きく響く。",
+  "size-large":"大きな船は、少しの波では揺れにくい。",
+  esg:"畑から食卓まで、島の暮らしを長く支える。"
+};
 function recordView(){
   pop("商会の記録",`<h3>今回の総資産</h3>${s.history.length?graph():"<p>決算すると推移が表示されます。</p>"}
    ${s.history.map((h,i)=>`<details><summary>第${i+1}週　${signed(h.total-h.before)}</summary>${breakdown(h)}</details>`).join("")}
@@ -386,7 +469,7 @@ function action([act,arg]){
     case "records":return recordView();
     case "menu":return menu();
     case "port":return pop("港の発展",`<p>依頼を達成して ★ を集めると、港の景色が変わります。${s.rules?"発展するたびに10万円を現金で受け取れます。":""}</p>${stages.map((v,i)=>lineItem("★ "+i*2+"　"+v,s.stamps>=i*2?"達成":"未達成",s.stamps>=i*2?"pos":"muted")).join("")}${btn("close","戻る","primary")}`);
-    case "album":return pop("隠しコンボ図鑑",`<p>通算 ${Object.keys(album).length}/14　今回 ${Object.keys(s.discoveries).length}/14</p><small>このブラウザに保存。市場と配分での予告は、今回発見したコンボだけに表示します。</small>${Object.values(album).map(c=>`<div class="details">${s.discoveries[c.id]?"<b class='pos'>今回発見 ・ </b>":""}${esc(c.name)}　${multText(c.mult)}<p>${esc(c.desc)}</p></div>`).join("")}<small>同じ仕事を2件と別の仕事を1件、あるいは資産規模の似た3件を試してみよう。</small>${btn("close","戻る")}`);
+    case "album":return pop("隠しコンボ図鑑",`<p>通算 ${Object.keys(album).length}/14　今回 ${Object.keys(s.discoveries).length}/14</p><small>このブラウザに保存。市場と配分での予告は、今回発見したコンボだけに表示します。</small>${Object.values(album).map(c=>`<div class="details">${s.discoveries[c.id]?"<b class='pos'>今回発見 ・ </b>":""}${esc(c.name)}　${multText(c.mult)}<p>${esc(c.desc)}</p>${Object.hasOwn(albumHints,c.id)?`<small>${albumHints[c.id]}</small>`:""}</div>`).join("")}<small>同じ仕事を2件と別の仕事を1件、あるいは資産規模の似た3件を試してみよう。</small>${btn("close","戻る")}`);
     case "news":return paper();
     case "share":return share();
     case "picture":return resultCard();
@@ -396,7 +479,8 @@ function action([act,arg]){
     case "random":return askStart(String(Math.floor(Math.random()*900000+100000)));
     case "custom":return askStart($("seed").value.trim());
     case "restart":return restart();
-    case "detail":return detail(t.market.find(x=>x.id===id));
+    case "compare":return compareMarket();
+    case "inspect":case "detail":return detail(t.market.find(x=>x.id===id),act==="inspect");
     case "holdings":return holdings();
     case "owned":return holding(s.owned.find(x=>x.id===id));
     case "sell":
