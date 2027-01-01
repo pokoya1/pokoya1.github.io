@@ -357,7 +357,7 @@ if(seedOK(query)){
   if(query!==s.seed)askStart(query);
   history.replaceState(null,"",location.pathname);
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if(window.origin!=="null"&&"serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
 var audioCtx = null;
 function playCoinSound(profit, jackpot){
   if (!soundOn) return;
