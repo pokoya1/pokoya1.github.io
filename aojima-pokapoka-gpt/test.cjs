@@ -9,6 +9,27 @@ const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,s
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
 assert.equal(model.applyGainCap(400,1000),310);
 assert.equal(model.comboEffectiveness([3,3,4]),1);
+// Order allocation uses the total of all matching properties, in every slot.
+for(let carry=0;carry<=3;carry++)for(const n of [4,5,6]){
+  for(const mask of [0,1,2,3,4,5,6,7]){
+    const team=[0,1,2].map(id=>({id,sector:mask&(1<<id)?"agriculture":"tourism"}));
+    const state={carry,order:{n,target:"agriculture"}};
+    const initial=balanced(state,team).chips;
+    const result=balanced(state,team,"order").chips;
+    const count=a=>a.reduce((v,x,i)=>v+((1<<i)&mask?x:0),0);
+    if(!mask||count(initial)>=n)assert.deepEqual(result,initial);
+    else assert.equal(count(result),n);
+    assert.equal(result.reduce((v,x)=>v+x,0),10+carry);
+    assert(result.every(x=>x>=1&&x<=6+carry));
+  }
+}
+const legacy=start("20270101");
+delete legacy.rules;
+const legacyGame=generateGame(legacy.seed);
+const oldPlan=plan({...legacy,week:1,stamps:1},legacyGame);
+assert.deepEqual(oldPlan.order,{target:oldPlan.order.target,n:oldPlan.order.n,reward:10*oldPlan.order.n+3});
+const oldReport=closeWeek(operate(oldPlan,legacyGame,null),legacyGame).history.at(-1);
+assert.equal(oldReport.portBonus+oldReport.profitBonus,0);
 function run(seed,strategy){
   const g=generateGame(seed);
   let s=start(seed);
@@ -35,6 +56,14 @@ function run(seed,strategy){
     if(strategy==="order")assert.equal(next.stamps,w+1);
     const h=next.history.at(-1);
     assert(Math.abs(h.total-h.before-h.trades-h.growth-h.gain-h.reward)<1e-7);
+    const done=q.count>=s.order.n;
+    const targetProfit=h.rows.filter(r=>r.sector===target).reduce((x,r)=>x+r.profit,0);
+    assert.equal(h.baseReward,done?3*s.order.n+w:0);
+    assert.equal(h.profitBonus,done&&targetProfit>0?6*s.order.n+2*w:0);
+    assert.equal(h.portBonus,done&&s.stamps%2===1?10:0);
+    assert.equal(h.reward,h.baseReward+h.profitBonus+h.portBonus);
+    assert.equal(next.stamps,s.stamps+Number(done));
+    if(h.extra===0)assert.equal(h.payoutNote,"");
     assert.equal(h.before,worth(s.owned,s.cash));
     assert(next.cash>=10&&next.owned.every(p=>p.fatigue>=0&&p.fatigue<=3));
     assert.equal(next.carry,w===7?0:q.reserve);
@@ -59,19 +88,32 @@ const env=vm.createContext({
 for(const f of ["economy.js","game.js","art.js","app.js"])vm.runInContext(src(f),env,{filename:f});
 const play=x=>vm.runInContext(x,env);
 const click=x=>play('action('+JSON.stringify(x.split(":"))+')');
+assert(els.app.innerHTML.includes("3件とも黒字が条件"));
 for(const act of ["guide","album","menu","records","port","news","holdings","owned:0","close","detail:2","buy:2","back","skip","back"])click(act);
 for(let w=0;w<8;w++){
   if(w)click("next");
-  if(w===1){click("sell:0");click("undo")}
+  if(w===1){click("sell:0");assert(els.app.innerHTML.includes("unsell:0"));click("unsell:0");
+    assert(play("s.sell.length===0"));click("sell:0");click("undo")}
   const card=play('g.turns[s.week].market.find(p=>marketPrice(p,s.owned)<s.cash)');click(card?'buy:'+card.id:'skip');
   click("auto:combo");click("auto:rest");click("auto:order");
   click("even");click("minus:0");click("plus:1");
+  if(w===1){
+    const ids=play("s.ids.join()");
+    play('action(["select",s.ids[0]])');click("cancelSwap");
+    assert(play("swap===null"));assert.equal(play("s.ids.join()"),ids);
+  }
   if(w===1)play('action(["select",s.ids[0]]);action(["select",s.owned.find(p=>!s.ids.includes(p.id))?.id??s.ids[0]])');
   assert(play("JSON.stringify(s)===JSON.stringify(restore())"));
   click("closeWeek");click("records");click("close");
   assert(!els.app.innerHTML.includes("NaN"));
 }
 assert(play('s.phase==="final"&&records.length===1'));
+assert(els.app.innerHTML.includes(play("rankFor(Math.round(s.history.at(-1).total)).comment")));
+const collected=play("Object.keys(album).length");
+assert(collected>0);
 click("retry");
+assert.equal(play("Object.keys(restore().discoveries).length"),0);
+assert.equal(play("Object.keys(album).length"),collected);
+click("album");assert(els.modal.innerHTML.includes("通算 "+collected+"/14"));click("close");
 assert(play('s.phase==="market"&&s.week===0&&records.length===1'));
 console.log("OK");

@@ -1,8 +1,8 @@
 "use strict";
 // A tiny integer-pixel landscape renderer. Every shape snaps to the same grid.
-function landscape(canvas,kind,level=0){
-  const port=kind==="port", box=canvas.getBoundingClientRect();
-  const H=canvas.height=port?100:55, W=canvas.width=Math.max(60,Math.round(H*box.width/box.height));
+function landscape(canvas,kind,level=0,box=canvas.getBoundingClientRect()){
+  const port=kind==="port";
+  const H=canvas.height=port?100:55, W=canvas.width=Math.max(60,Math.ceil(H*box.width/box.height));
   const ctx=canvas.getContext("2d");
   const {round:r,sin,cos,abs}=Math;
   const rng=mulberry32(9801);

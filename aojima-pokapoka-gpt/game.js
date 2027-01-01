@@ -8,7 +8,7 @@ const stages = ["小さな船着き場","朝市オープン","風車が完成","
 function start(seed) {
   const island = generateGame(seed);
   return plan({
-    seed, cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
+    seed, rules:"1.1", cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
     week:0, history:[], carry:0, streak:0, region:null, discoveries:{}, stamps:0
   }, island);
 }
@@ -19,7 +19,10 @@ function plan(s,g){
   const random = makeRng(s.seed+"/order/"+s.week);
   const target = random.pick(sectors);
   const n = random.pick([4,5,6]);
-  const order = {target,n, reward: 10*n + 3*s.week};
+  // A game already in progress keeps its original payouts until the next start.
+  const order = s.rules==="1.1"
+    ? {target,n,reward:3*n+s.week,profitBonus:6*n+2*s.week,portBonus:s.stamps%2?10:0}
+    : {target,n,reward:10*n+3*s.week};
   return {...s, phase:"market", order, sell:[], buy:null, ids:[], chips:[]};
 }
 function portfolio(s,g) {
@@ -61,11 +64,14 @@ function balanced(s,team,goal="combo"){
   const total=CHIPS+s.carry;
   const chips=team.map((_,i)=>Math.floor(total/team.length)+Number(i<total%team.length));
   if(goal==="order"){
-    const k=team.findIndex(p=>p.sector===s.order.target);
-    if(k>=0) while(chips[k]<s.order.n){
-      const top=Math.max(...chips.map((n,i)=>i===k?0:n));
-      const j=chips.findIndex((n,i)=>i!==k&&n===top);
-      chips[j]--; chips[k]++;
+    const isTarget=team.map(p=>p.sector===s.order.target);
+    const k=isTarget.indexOf(true);
+    let count=sum(chips.map((n,i)=>isTarget[i]?n:0));
+    // Two targets already have at least six chips. Move only the shortfall.
+    while(k>=0 && count<s.order.n){
+      const top=Math.max(...chips.map((n,i)=>isTarget[i]?0:n));
+      const j=chips.findIndex((n,i)=>!isTarget[i]&&n===top);
+      chips[j]--; chips[k]++; count++;
     }
   }
   return {...s,ids,chips};
@@ -106,10 +112,16 @@ function closeWeek(s,g){
   const failed=!!combo?.requiresAllProfit&&rows.some(r=>r.rate<=0);
   const mult=net>0&&!failed&&combo?effectiveMult(combo.mult,s.chips):1;
   const bonus=groupBonus(list,team);
-  const vol=comboVolatility(g,w,comboStrength(mult,bonus));
+  const strength=comboStrength(mult,bonus);
+  const vol=comboVolatility(g,w,strength);
   const extra=net>0?(net*(mult-1)+bonus.amount)*vol:0;
   const gain=Math.max(10-cash,applyGainCap(net+extra,cash));
-  const reward=count>=s.order.n?s.order.reward:0;
+  const fulfilled=count>=s.order.n;
+  const targetNet=sum(rows.filter(r=>r.sector===s.order.target).map(r=>r.profit));
+  const baseReward=fulfilled?s.order.reward:0;
+  const profitBonus=fulfilled&&targetNet>0?(s.order.profitBonus||0):0;
+  const portBonus=fulfilled?(s.order.portBonus||0):0;
+  const reward=baseReward+profitBonus+portBonus;
   const newCash=cash+gain+reward;
   const owned=list.map(p=>{
     const r=rows.find(r=>r.id===p.id);
@@ -124,9 +136,12 @@ function closeWeek(s,g){
   const total=worth(owned,newCash);
   const carry=w<TURNS-1?reserve:0;
   const record={rows,net,mult,combo,failed,extra,gain,reward,before,total,carry,found,
+    baseReward,profitBonus,portBonus,targetNet,target:s.order.target,
+    payoutNote:extra>0?volatilityLabel(vol,strength):"",
+    extraBase:net>0?net*(mult-1)+bonus.amount:0,
     trades:worth(list,cash)-before, growth:sum(rows.map(r=>r.growth)),
     bought:list.find(p=>p.id===s.buy)?.title??null, sold:sold.map(p=>p.title),
     sectors:t.sectorReturns,regions:t.regionMods};
-  return {...s,cash:newCash,owned,region,streak,discoveries,carry,stamps:s.stamps+Number(!!reward),
+  return {...s,cash:newCash,owned,region,streak,discoveries,carry,stamps:s.stamps+Number(fulfilled),
     history:[...s.history,record],phase:w===TURNS-1?"final":"report",buy:null,sell:[],ids:[],chips:[]};
 }
