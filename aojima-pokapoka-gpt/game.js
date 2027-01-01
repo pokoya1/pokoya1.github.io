@@ -6,10 +6,11 @@ const worth = (list,cash) => cash + sum(list.map(p=>p.asset));
 const tired = [0,0,.04,.12];
 const stages = ["小さな船着き場","朝市オープン","風車が完成","定期船が就航","港まつり開催"];
 // Display releases can change independently of saved rule sets and score tables.
-const appVersion="1.4", currentRules="1.2", currentEconomyRev=2;
-const economyRev=x=>x.economyRev??(["1.1","1.2"].includes(x.rules)?2:1);
-const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.1"?"1.1":"1.0")+"ルール）");
-const cThreshold=s=>s.rules===currentRules?1600:1700;
+const appVersion="1.5", currentRules="1.5", currentEconomyRev=3;
+const economyRev=x=>x.economyRev??(x.rules===currentRules?3:["1.1","1.2"].includes(x.rules)?2:1);
+const modern=s=>s.rules==="1.2"||s.rules===currentRules;
+const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.2"?"1.2〜1.4":x.rules==="1.1"?"1.1":"1.0")+"ルール）");
+const cThreshold=s=>modern(s)?1600:1700;
 const gradeFor=(s,total)=>rankFor(Math.round(total),cThreshold(s));
 function start(seed) {
   const island = generateGame(seed);
@@ -26,7 +27,7 @@ function plan(s,g){
   const target = random.pick(sectors);
   const n = random.pick([4,5,6]);
   // A game already in progress keeps its original payouts until the next start.
-  const order = s.rules==="1.1"||s.rules===currentRules
+  const order = s.rules==="1.1"||modern(s)
     ? {target,n,reward:3*n+s.week,profitBonus:6*n+2*s.week,portBonus:s.stamps%2?10:0}
     : {target,n,reward:10*n+3*s.week};
   return {...s, phase:"market", order, sell:[], buy:null, ids:[], chips:[]};
@@ -52,7 +53,7 @@ function groups(list) {
   return out;
 }
 function comboFor(s,g,team,preview=true) {
-  return evaluateCombo(team,preview?s.discoveries:null,s,g.turns[s.week]);
+  return evaluateCombo(team,preview?s.discoveries:null,s,g.turns[s.week],s.rules===currentRules);
 }
 function suggest(s,g,list,must,goal="combo"){
   const options=groups(list).filter(team=>must==null||team.some(p=>p.id===must));
@@ -62,7 +63,7 @@ function suggest(s,g,list,must,goal="combo"){
   for(const team of options){
     const meets=team.some(p=>p.sector===s.order.target);
     let mult=comboFor(s,g,team)?.mult||1;
-    if(goal==="order"&&meets&&s.rules===currentRules){
+    if(goal==="order"&&meets&&modern(s)){
       mult=effectiveMult(mult,balanced(s,team,"order").chips);
     }
     const wear=sum(team.map(p=>tired[p.fatigue]));
@@ -122,7 +123,7 @@ function typeEffect(p,base,draw,sectorRate,rate){
   }
   return null;
 }
-// Non-scoring observations. Never add to the hidden combo collection.
+// Legacy report notes also feed the new all-weather stamp.
 function teamNotes(team,rows){
   if(team.length!==3)return [];
   const notes=[];
@@ -166,7 +167,11 @@ function closeWeek(s,g){
     return {...p,asset:p.asset+(r?.growth||0),fatigue:clamp(p.fatigue+(r?1:-2),0,3)};
   });
   const discoveries={...s.discoveries};
-  const found=detectHiddenCombos(team,t).filter(c=>!discoveries[c.id]);
+  const expanded=s.rules===currentRules;
+  const notes=teamNotes(team,rows);
+  const matches=detectHiddenCombos(team,t,expanded);
+  if(expanded)matches.push(...collectStamps(s,g,team,list,rows,net,notes));
+  const found=matches.filter(c=>!discoveries[c.id]);
   found.forEach(c=>discoveries[c.id]=c);
   const region=team.length===3&&team.every(p=>p.region===team[0].region)?team[0].region:null;
   const streak=region?(s.region===region?s.streak+1:1):0;
@@ -175,7 +180,7 @@ function closeWeek(s,g){
   const carry=w<TURNS-1?reserve:0;
   const record={rows,net,mult,combo,failed,extra,gain,reward,before,total,carry,found,
     baseReward,profitBonus,portBonus,targetNet,target:s.order.target,
-    notes:teamNotes(team,rows),linkCount:bonus.linkageCount,linkPower:bonus.power,
+    notes,matched:matches.map(c=>c.id),linkCount:bonus.linkageCount,linkPower:bonus.power,
     linkBase:bonus.amount,
     payoutNote:extra>0?volatilityLabel(vol,strength):"",
     extraBase:net>0?net*(mult-1)+bonus.amount:0,

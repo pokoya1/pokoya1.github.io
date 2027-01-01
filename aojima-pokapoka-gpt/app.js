@@ -38,7 +38,7 @@ function restore(){
     soundOn=data?.sound===true;
     if(data&&Array.isArray(data.records))records=data.records;
     const old=data?.state;
-    album={...data?.album,...old?.discoveries};
+    album=readAlbum(data);
     if(seedOK(old?.seed)&&old.week>=0&&old.week<TURNS&&old.owned.length>=2&&Array.isArray(old.history))return old;
   }catch{}
   return start(seedOK(query)?query:today());
@@ -58,7 +58,6 @@ function pop(title,body){
 }
 function change(state,top=true,prior=null){
   priorChips=prior;
-  Object.assign(album,state.discoveries);
   $("modal").close();s=state;swap=null;save();render();
   if(top)window.scrollTo(0,0);
 }
@@ -305,8 +304,8 @@ function reportNotes(h){
   if(h.linkCount){
     notes.push(`連携力${h.linkPower}のうち、${h.linkCount*LINKAGE_POWER_BONUS}は連携型${h.linkCount}件の分。${h.net>0?"連携分の基準は"+money(h.linkBase)+"。":"合計黒字に届かず、連携加算はお休み。"}`);
   }
-  if(h.notes?.includes("quality"))notes.push("クオリティ投資　運営効率105%以上の3件をそろえました。");
-  if(h.notes?.includes("weather"))notes.push("全天候型　晴れに強い店、雨に強い小売、交易の担い手がそろって黒字！");
+  if(!h.matched?.includes("quality")&&h.notes?.includes("quality"))notes.push("クオリティ投資　運営効率105%以上の3件をそろえました。");
+  if(!h.matched?.includes("weather")&&h.notes?.includes("weather"))notes.push("全天候型　晴れに強い店、雨に強い小売、交易の担い手がそろって黒字！");
   return notes.map(t=>`<small class="impact">${t}</small>`).join("");
 }
 function breakdown(h,includeReview=true){
@@ -344,7 +343,7 @@ function report(){
     ${h.failed?failedCombo(h):h.net<=0?"<p>運用益が出なかったため、コンボと連携の加算はありません。</p>":""}
     ${h.reward?`<p class="order box">★ 依頼達成！ ＋${money(h.reward)} ${s.stamps%2===0?"｜ "+stages[level]+"！":""}</p>`:""}
     ${h.baseReward&&!h.profitBonus&&s.rules?"<small>依頼業種の合計運用益が黒字に届かず、黒字加算はありません。</small>":""}
-    ${h.found.map(c=>`<p class="pos">新発見！ ${c.name}　${multText(c.mult)}<br><small>${c.desc}</small></p>`).join("")}
+    ${discoveryPanel(h)}
     ${review(h,true)}
     ${!final?btn("next",`第${s.week+2}週へ進む ${icon("arrow")}`,"primary"):""}
     ${breakdown(h,false)}
@@ -362,7 +361,7 @@ function report(){
   </section>`
 }
 function render(){
-  $("nav").innerHTML=[["guide","book","遊び方"],["records","cup","記録"],["menu","menu","メニュー"]].map(([a,k,n])=>`<button data-do="${a}" aria-label="${n}">${icon(k)}<span>${n}</span></button>`).join("");
+  $("nav").innerHTML=[["album","star","図鑑"],["guide","book","遊び方"],["records","cup","記録"],["menu","menu","メニュー"]].map(([a,k,n])=>`<button data-do="${a}" aria-label="${n}">${icon(k)}<span>${n}</span></button>`).join("");
   const p=portfolio(s,g),active=["operate","market"].includes(s.phase);
   $("app").innerHTML=hero(p)+(active?ticker()+(s.phase==="market"?market(p):operation()):report())+
     `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 ${versionLabel(s)}　／　架空の投資ゲームです<br>金額は項目ごとに四捨五入するため、合計に差が出ることがあります。</div>`;
@@ -401,13 +400,22 @@ function guide(){
     <p>割安の印は購入額が取得時の資産価値の98%以下。安く買えた分は総資産に反映されます。毎週の収益率には直接加算されません。</p>
    </details>
    <details open><summary>コンボと連携</summary>
+   <p>星印の図鑑に隠しコンボを収集。条件を満たせば同時に複数を発見できます。収益20種と、倍率のない記念10種があります。収益コンボは赤字でも登録され、利益倍率には別途黒字条件があります。</p>
    <p>3件の中で最大の倍率だけを黒字の運用益に適用。最低配分が1・2・3枚以上の順に上乗せ分が60・80・100%になります。</p>
    <p>農業＋工業＋小売で×2.65。農業＋（工業か運輸）＋（観光か小売）で×2.5。いずれも3件黒字が必要です。</p>
    <p>同業種か同地域で×1.5。同地域は連続で×1.35、×1.2に低下。ほかに同じ型や3種類の型などもあります。</p>
    <p>同じ地域・業種の保有数や連携型に応じて黒字時に加算。上乗せ額は週ごとに変動し、現金の28%を超える利益は超過分の25%だけ受け取れます。</p></details>
-   ${btn("album","隠しコンボ図鑑　"+Object.keys(album).length+"/14")}${btn("close","ゲームに戻る","primary")}`)
+   ${btn("album","隠しコンボ図鑑　"+collectionSize()+"/"+catalog.length)}${btn("close","ゲームに戻る","primary")}`)
 }
 const albumHints={
+  seafood:"朝の水揚げが、夕方には島じゅうの食卓へ。",
+  shipyard:"山で掘り出した鉄が、島の海を渡る船に。",
+  garp:"育ち盛りの店にも、買い時がある。",
+  quality:"同じ追い風でも、帆の張り方で差がつく。",
+  weather:"雨具と旅の支度、どちらもお忘れなく。",
+  "all-in":"待った一週間が、今日の追い風になる。",
+  founders:"最初の仕入れを覚えている仲間と、最後の決算を。",
+  trio:"三つの看板、変わらぬ顔ぶれ。",
   value:"町の値札より、店が持つものに目を向けよう。",
   momentum:"潮の流れに乗れば、船足も軽い。",
   contrarian:"客足が遠のいた店にも、次の朝が来る。",
@@ -415,10 +423,96 @@ const albumHints={
   "size-large":"大きな船は、少しの波では揺れにくい。",
   esg:"畑から食卓まで、島の暮らしを長く支える。"
 };
+// Keep the device collection separate from the current game's preview data.
+// A legacy stamp has no timestamp or count. Never infer a first visit.
+function readAlbum(data){
+  const merged={...data?.state?.discoveries,...data?.album};
+  const result={};
+  for(const c of catalog){
+    const item=merged[c.id];
+    if(item)result[c.id]=Number.isInteger(item.count)?item:{legacy:true,count:0};
+  }
+  return result;
+}
+function registerWeek(book,state){
+  const h=state.history.at(-1);
+  const diff=h.total-h.before;
+  h.newStamps=[];
+  for(const id of new Set(h.matched)){
+    const stat=book[id];
+    if(!stat)h.newStamps.push(id);
+    const item=stat||{seed:state.seed,week:state.week+1,count:0};
+    book[id]={...item,count:item.count+1,best:Math.max(item.best??-Infinity,diff)};
+  }
+}
+const collectionSize=()=>Object.keys(album).length;
+const completion=()=>Math.floor(100*collectionSize()/catalog.length);
+const numberFor=c=>String(c.no).padStart(2,"0");
+const rewardFor=c=>c.mult==null?"記念":multText(c.mult);
+const ordinary=[
+  ["島内完結","×2.65","農業・工業・小売。全件黒字が条件。"],
+  ["供給網","×2.5","農業＋工業か運輸＋観光か小売。全件黒字が条件。"],
+  ["同業種","×1.5","同じ業種で3件。"],
+  ["同地域","×1.5","同じ地域で3件。連続運用で×1.35、さらに×1.2へ。"],
+  ["観光満喫","×1.4","観光・運輸・小売。"],
+  ["成長型そろい","×1.4","成長型で3件。"],
+  ["円熟型そろい","×1.3","円熟型で3件。"],
+  ["連携型そろい","×1.3","連携型で3件。"],
+  ["バランス型","×1.25","成長型・円熟型・連携型を1件ずつ。"]
+];
+function stampCard(c,opened){
+  const stat=album[c.id],here=s.discoveries[c.id];
+  const number=numberFor(c);
+  if(!stat)return `<details class="stamp locked"><summary><span class="num">${number}</span><span>？？？</span><small>ヒントを見る</small></summary><p>${c.hint}</p></details>`;
+  return `<details class="stamp ${here?"here":""}" ${opened?"open":""}>
+    <summary><span class="num">${number}</span><span>${c.name}${here?'<small>今回発見</small>':""}</span><b>${rewardFor(c)}</b></summary>
+    <div class="stamp-body"><p>${c.desc}</p>
+      ${albumHints[c.id]?`<p class="saying">${albumHints[c.id]}</p>`:""}
+      <small>${stat.legacy?"旧版で発見済み ・ 初発見の記録なし":"初発見　島 "+esc(stat.seed)+" ・ 第"+stat.week+"週"}</small>
+      <small>${stat.legacy?"更新後の":""}成立 ${stat.count}回${stat.count?"　最高週間増減 "+signed(stat.best):""}</small>
+    </div></details>`;
+}
+function showAlbum(tab="all"){
+  const filters=[["all","すべて"],["found","発見済み"],["unknown","未発見"],["normal","通常"]];
+  const selected=byComboId[tab];
+  if(selected)tab="found";
+  const visible=c=>tab==="all"||(tab==="found"?!!album[c.id]:!album[c.id]);
+  const groups=[invest,industry,locality,manage].map(category=>{
+    const all=catalog.filter(c=>c.category===category);
+    const list=all.filter(visible);
+    if(!list.length)return "";
+    if(selected)list.sort((a,b)=>Number(b===selected)-Number(a===selected));
+    return {first:list.includes(selected),html:`<section class="stamp-section"><h3>${category}<small>${all.filter(c=>album[c.id]).length} / ${all.length}</small></h3>
+      ${list.map(c=>stampCard(c,c===selected)).join("")}</section>`};
+  }).filter(Boolean).sort((a,b)=>Number(b.first)-Number(a.first));
+  const general=ordinary.map(([name,mult,desc])=>`<div class="details"><div class="row"><b>${name}</b><b class="pos">${mult}</b></div><small>${desc}</small></div>`).join("");
+  const total=collectionSize();
+  pop("コンボ図鑑",`<div class="stamp-overview"><div class="row"><b>通算 ${total}/${catalog.length}</b><span>収集率 ${completion()}%</span></div>
+    <div class="gauge"><i style="width:${100*total/catalog.length}%"></i></div>
+    <small>今回 ${Object.keys(s.discoveries).length}種　${total===catalog.length?"全種達成！":saved?"このブラウザに保存":"この画面のみ"}</small></div>
+    <div class="album-tabs">${filters.map(([id,title])=>`<button class="mini" data-do="album:${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</div>
+    ${tab==="normal"?"<small>通常コンボは収集率の対象外。黒字の運用益に最高倍率の1種類だけを適用します。</small>"+general:
+      `<small>番号を押すと条件や記録、未発見ならヒントが開きます。「記念」は倍率なし。予告は今回発見した収益コンボだけです。</small>
+      ${s.rules===currentRules?"":'<small class="neg">旧ルールで進行中。追加16種は新しいゲームから発見できます。</small>'}
+      ${groups.map(x=>x.html).join("")||(tab==="unknown"?"全30種を集めました！":"まだ発見がありません。まずは3件で決算してみましょう。")}
+      <small>同時成立も1種ずつ記録。最高週間増減は成立した週の総資産の増減です。倍率が付かなかった週も含みます。</small>`}
+    ${btn("close","ゲームに戻る","teal")}`);
+}
+function discoveryPanel(h){
+  if(!h.found?.length)return "";
+  return `<section class="discoveries">${h.found.map(x=>{
+    const c=byComboId[x.id];
+    if(!c)return "";
+    const fresh=h.newStamps?.includes(c.id);
+    const result=c.mult==null?"記念":h.combo?.id===c.id&&h.mult>1?"適用 "+multText(h.mult):"成立 "+multText(c.mult)+"・適用なし";
+    return btn("album:"+c.id,`<span class="seal">${icon("star")}${numberFor(c)}</span><span><small>${fresh?"図鑑に初登録":"今回発見"}　${result}</small>${c.name}</span>${icon("right")}`,"discovery"+(fresh?" fresh":""));
+  }).join("")}</section>`;
+}
+
 function recordView(){
   pop("商会の記録",`<h3>今回の総資産</h3>${s.history.length?graph():"<p>決算すると推移が表示されます。</p>"}
    ${s.history.map((h,i)=>`<details><summary>第${i+1}週　${signed(h.total-h.before)}</summary>${breakdown(h)}</details>`).join("")}
-   <h3>歴代ベスト10</h3>
+   <h3>歴代ベスト10</h3><small>旧版は参考記録。同じ島の自己ベストは同じ資産計算版で比較します。</small>
    ${records.length?records.slice(0,10).map((r,i)=>lineItem((i+1)+"位　島 "+esc(r.seed)+(economyRev(r)===currentEconomyRev?"":"（旧）"),money(r.score))).join(""):"<p>8週間遊ぶと記録が残ります。</p>"}
    ${btn("album","隠しコンボ図鑑")}${btn("close","戻る","primary")}`)
 }
@@ -469,7 +563,7 @@ function action([act,arg]){
     case "records":return recordView();
     case "menu":return menu();
     case "port":return pop("港の発展",`<p>依頼を達成して ★ を集めると、港の景色が変わります。${s.rules?"発展するたびに10万円を現金で受け取れます。":""}</p>${stages.map((v,i)=>lineItem("★ "+i*2+"　"+v,s.stamps>=i*2?"達成":"未達成",s.stamps>=i*2?"pos":"muted")).join("")}${btn("close","戻る","primary")}`);
-    case "album":return pop("隠しコンボ図鑑",`<p>通算 ${Object.keys(album).length}/14　今回 ${Object.keys(s.discoveries).length}/14</p><small>このブラウザに保存。市場と配分での予告は、今回発見したコンボだけに表示します。</small>${Object.values(album).map(c=>`<div class="details">${s.discoveries[c.id]?"<b class='pos'>今回発見 ・ </b>":""}${esc(c.name)}　${multText(c.mult)}<p>${esc(c.desc)}</p>${Object.hasOwn(albumHints,c.id)?`<small>${albumHints[c.id]}</small>`:""}</div>`).join("")}<small>同じ仕事を2件と別の仕事を1件、あるいは資産規模の似た3件を試してみよう。</small>${btn("close","戻る")}`);
+    case "album":return showAlbum(arg);
     case "news":return paper();
     case "share":return share();
     case "picture":return resultCard();
@@ -511,6 +605,7 @@ function action([act,arg]){
     }
     case "closeWeek":{
       const next=settleWithReview(s,g);
+      registerWeek(album,next);
       const last=next.history.at(-1);
       playCoinSound(last.total>last.before,last.total-last.before>350);
       if(next.phase==="final"){
@@ -573,7 +668,7 @@ function resultCard(){
   label("蒼島ぽかぽか商会  GPT版 "+versionLabel(s),55,305,43,"#007769");
   label(gradeFor(s,h.total).rank,55,383,46);
   label(money(h.total),55,489,90);
-  label("依頼達成 "+s.stamps+"/8回　隠しコンボ　今回 "+Object.keys(s.discoveries).length+"種（通算 "+Object.keys(album).length+"/14）",55,546,29);
+  label("依頼達成 "+s.stamps+"/8回　隠しコンボ　今回 "+Object.keys(s.discoveries).length+"種（通算 "+collectionSize()+"/"+catalog.length+"・"+completion()+"%）",55,546,29);
   const values=[1300,...s.history.map(x=>x.total)];
   const min=Math.min(...values),max=Math.max(...values);
   ctx.strokeStyle="#007769";ctx.lineWidth=8;ctx.beginPath();

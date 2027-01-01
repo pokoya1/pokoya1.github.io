@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const {join}=require("node:path");
 const src=file=>readFileSync(join(__dirname,file),"utf8");
 const core=["economy.js","game.js"].map(src).join("\n");
-const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev,teamNotes,typeEffect,propertyRate,isBargain,groupBonus}")();
+const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev,teamNotes,typeEffect,propertyRate,isBargain,groupBonus,catalog,detectHiddenCombos,evaluateCombo}")();
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
 // Price after region demand, rate caps and team effects.
 assert(model.isBargain(.98)&&!model.isBargain(.98001)&&!model.isBargain(undefined));
@@ -44,7 +44,7 @@ const legacy=start("20270101");
 delete legacy.rules;
 delete legacy.economyRev;
 assert.equal(model.economyRev(legacy),1);
-for(const rules of ["1.1","1.2"])assert.equal(model.economyRev({rules}),model.economyRev(start("0")));
+for(const rules of ["1.1","1.2"])assert.equal(model.economyRev({rules}),2);
 assert.equal(model.economyRev({rules:"1.2",economyRev:3}),3);
 const example={chips:[4,3,3],order:{target:"a",n:4},week:0};
 const allocationExample={team:["a","b","c"].map(sector=>({sector})),max:6,count:4,reserve:0};
@@ -74,7 +74,8 @@ function checkTeams(){
   let eligible=0,changed=0,better=0;
   for(let i=0;i<1000;i++){
     const seed=String(i),g=generateGame(seed);
-    let s=start(seed);
+    // Isolate the team-selection change using the same original 14 combos.
+    let s={...start(seed),rules:"1.2",economyRev:2};
     for(let week=0;week<8;week++){
       if(week)s=plan({...s,week},g);
       const buy=g.turns[week].market.slice(1).find(p=>marketPrice(p,s.owned)<s.cash);
@@ -190,6 +191,49 @@ for(const k of ["skip","trade","order","first"]){
   const scores=Array.from({length:1000},(_,i)=>run(String(i),k)).sort((a,b)=>a-b);
   console.log(k,"median",Math.round((scores[499]+scores[500])/2),"S",scores.filter(x=>Math.round(x)>=4100).length);
 }
+// Replay saved examples against real islands. A stamp must be attainable
+// without editing a property, the week's return, the available chips or cash.
+const {catalog,detectHiddenCombos,evaluateCombo}=model;
+assert.equal(catalog.length,30);
+assert.equal(catalog.filter(c=>c.mult!=null).length,20);
+const examples=JSON.parse(src("combo-examples.json"));
+for(const c of catalog){
+  const {seed,actions}=examples[c.id];
+  const g=generateGame(seed);
+  let s=start(seed);
+  for(const [week,[sell,buy,ids,chips]] of actions.entries()){
+    if(week)s=plan({...s,week},g);
+    assert(s.owned.length-sell.length>=2&&sell.every(id=>s.owned.some(p=>id===p.id)));
+    const op=operate({...s,sell},g,buy);
+    const b={...op,ids,chips};
+    const a=allocation(b,g);
+    assert.equal(b.buy,buy);
+    assert(a.valid&&a.cash>0);
+    const before=JSON.stringify(b);
+    const next=model.settleWithReview(b,g);
+    assert.equal(JSON.stringify(b),before);
+    const h=next.history.at(-1);
+    assert.deepEqual(h.found.map(x=>x.id),h.matched.filter(id=>!s.discoveries[id]));
+    assert(!h.combo?.id||catalog.find(x=>x.id===h.combo.id).mult>1);
+    assert.equal(new Set(h.matched).size,h.matched.length);
+    if(h.failed)assert.equal(h.mult,1);
+    if(h.combo?.hidden&&!s.discoveries[h.combo.id])
+      assert.notEqual(model.comboFor(b,g,a.team)?.id,h.combo.id);
+    s=next;
+  }
+  assert(s.history.at(-1).found.some(x=>x.id===c.id),c.id);
+}
+const fishTeam=["漁船団（2号店）","缶詰工場","生活雑貨店"].map((x,i)=>({
+  ...lot,type:"stable",title:"珊瑚浜・"+x,sector:["agriculture","industry","service"][i],
+  stage:["raw","mid","sale"][i],buyRatio:.99
+}));
+assert.equal(evaluateCombo(fishTeam,{},null,{}).mult,2.65);
+assert.equal(evaluateCombo(fishTeam,null,null,{},false).mult,2.65);
+assert.equal(evaluateCombo(fishTeam,{seafood:{}},null,{}).mult,2.85);
+assert(evaluateCombo(fishTeam,null,null,{}).requiresAllProfit);
+assert.equal(detectHiddenCombos(fishTeam,{},false).some(c=>c.id==="seafood"),false);
+console.log("30 discovery examples OK");
+
 // Minimal DOM double for event wiring, rendering and reloading. No browser required.
 const data=new Map(),els={};
 const env=vm.createContext({
@@ -254,11 +298,29 @@ assert(collected>0);
 click("retry");
 assert.equal(play("Object.keys(restore().discoveries).length"),0);
 assert.equal(play("Object.keys(album).length"),collected);
-click("album");assert(els.modal.innerHTML.includes("通算 "+collected+"/14"));click("close");
+click("album");assert(els.modal.innerHTML.includes("通算 "+collected+"/30"));click("close");
 assert(play('s.phase==="market"&&s.week===0&&records.length===1'));
 play('records=[{rules:"1.1",seed:s.seed,score:5555},{seed:s.seed,score:6666}]');
 click("records");
-assert.equal(els.modal.innerHTML.split("（旧）").length,2);
+assert.equal(els.modal.innerHTML.split("（旧）").length,3);
 click("close");click("buy:2");click("hold:3");click("closeWeek");click("next");click("skip");
 assert.equal(play("sum(s.chips)"),13);
+// Legacy album data, multiple matches, repeat, reload, spoiler protection.
+const oldBook=play('readAlbum({album:{value:{name:"バリュー投資"}},state:{discoveries:{esg:{}}}})');
+assert(oldBook.value.legacy&&oldBook.esg.legacy&&!oldBook.value.count);
+play('album=readAlbum({album:{value:{}}});registerWeek(album,{seed:"17",week:2,history:[{matched:["value","quality","quality"],before:1500,total:1480}]});save()');
+
+play('restore()');
+assert.equal(play('album.quality.count'),1);
+assert.equal(play('album.quality.best'),-20);
+assert.equal(play('album.quality.week'),3);
+assert.equal(play('album.value.seed'),undefined);
+play('registerWeek(album,{seed:"18",week:1,history:[{matched:["quality"],before:1100,total:1300}]})');
+assert(play('album.quality.count===2&&album.quality.seed==="17"&&album.quality.best===200'));
+click("album:found");
+assert(els.modal.innerHTML.includes("初発見　島 17")&&els.modal.innerHTML.includes("旧版で発見済み"));
+click("album:unknown");
+assert(!els.modal.innerHTML.includes("造船王国")&&els.modal.innerHTML.includes("ヒントを見る"));
+click("album:normal");
+assert(els.modal.innerHTML.includes("観光満喫"));
 console.log("OK");

@@ -506,67 +506,82 @@ function hiddenOption(id, name, mult, desc){
   return {type:"hidden", id:id, name:name, mult:mult, hidden:true,
     desc:desc, note:desc + "。利益×" + mult, priority:30};
 }
-/* Every hidden combo the three cards currently satisfy. Momentum
-   conditions need the week's sector momentum in context; without it
-   they simply do not trigger. Discovery is handled by the caller:
-   any of these coming together flashes, even when a stronger public
-   combo takes the multiplier or the week is in the red. */
-function detectHiddenCombos(cards, context){
-  if (cards.length !== 3) return [];
-  var found = [];
-  var counts = sectorCounts(cards);
-  LINK_COMBOS.forEach(function(link){
-    var a = counts[link.pair[0]] || 0, b = counts[link.pair[1]] || 0;
-    if (a >= 1 && b >= 1 && a + b === 3)
-      found.push(hiddenOption(link.id, link.name, link.mult,
-        sectorById(link.pair[0]).name + "×" + sectorById(link.pair[1]).name + "の連携"));
-  });
-  /* ESG: food and daily-life shops, all held the steady way. The
-     all-stable requirement keeps it a deliberate, maniac build rather
-     than something that flashes by accident in the first week. */
-  if ((counts.agriculture || 0) >= 1 && (counts.service || 0) >= 1 &&
-      cards.every(function(c){ return c.type === "stable"; }))
-    found.push(hiddenOption("esg", "ESG投資", 1.45,
-      "農業＋小売を含み、3件とも円熟型"));
-  var momentum = context && context.momentum;
-  if (momentum){
-    var up = countWhere(cards, function(c){
-      return (momentum[c.sector] || 0) >= MOMENTUM_COMBO_MIN; });
-    var down = countWhere(cards, function(c){
-      return (momentum[c.sector] || 0) <= -MOMENTUM_COMBO_MIN; });
-    if (up === 3)
-      found.push(hiddenOption("momentum", "モメンタム投資", 1.40,
-        "勢い↗の仕事3件"));
-    if (down === 3)
-      found.push(hiddenOption("contrarian", "逆張り投資", 1.50,
-        "勢い↘の仕事3件"));
-  }
-  /* Value: steady properties, bought cheap. buyRatio is the price
-     actually paid against asset value at purchase (demand premium
-     included), remembered on the property when it was bought. */
-  var stableCount = countWhere(cards, function(c){ return c.type === "stable"; });
-  var bargainCount = countWhere(cards, function(c){
-    return isBargain(c.buyRatio); });
-  if (stableCount >= 2 && bargainCount >= 2)
-    found.push(hiddenOption("value", "バリュー投資", 1.45,
-      "円熟型2件以上＋資産価値の98%以下で買えた物件2件以上"));
-  REGION_SPECIALTIES.forEach(function(spec){
-    var hasA = cards.some(function(c){
-      return c.sector === spec.pair[0] && c.region === spec.region; });
-    var hasB = cards.some(function(c){
-      return c.sector === spec.pair[1] && c.region === spec.region; });
-    if (hasA && hasB)
-      found.push(hiddenOption("region-specialty-" + spec.region, spec.name, 1.45,
-        regionById(spec.region).name + "の" + sectorById(spec.pair[0]).name +
-        "＋" + sectorById(spec.pair[1]).name));
-  });
-  if (cards.every(function(c){ return c.asset <= SIZE_SMALL_MAX; }))
-    found.push(hiddenOption("size-small", "小型株投資", 1.35,
-      "資産価値" + SIZE_SMALL_MAX + "万円以下の物件3件"));
-  if (cards.every(function(c){ return c.asset >= SIZE_LARGE_MIN; }))
-    found.push(hiddenOption("size-large", "大型株投資", 1.45,
-      "資産価値" + SIZE_LARGE_MIN + "万円以上の物件3件"));
-  return found;
+// The catalog order is also the permanent album numbering. Append, do not sort.
+// The first fourteen IDs and their conditions are shared with old saves.
+const catalog=[];
+function entry(id,category,name,mult,desc,hint,test,all=false){
+  catalog.push({id,category,name,mult,desc,hint,test,all,no:catalog.length+1});
+}
+const industry="産業",invest="投資",locality="地域",manage="経営";
+LINK_COMBOS.forEach((c,i)=>{
+  const [a,b]=c.pair;
+  entry(c.id,industry,c.name,c.mult,sectorById(a).name+"と"+sectorById(b).name+"だけで、両方を含む3件",
+    ["畑の風景も観光資源。","旅人を運ぶ仕事をそろえよう。","とれたてを地元の店先へ。","畑の収穫にひと手間加えて。"][i],
+    ({counts:n})=>n[a]>0&&n[b]>0&&n[a]+n[b]===3);
+});
+entry("esg",invest,"ESG投資",1.45,"農業と小売を含む円熟型3件","島の食卓を、堅実な店で支えよう。",
+  ({counts:n,stable})=>n.agriculture&&n.service&&stable===3);
+for(const direction of [1,-1]){
+  const up=direction===1;
+  entry(up?"momentum":"contrarian",invest,up?"モメンタム投資":"逆張り投資",up?1.4:1.5,
+    "業種の勢いがすべて"+(up?"↗":"↘"),up?"追い風の業種に乗ろう。":"向かい風の業種をあえて選ぼう。",
+    ({cards,momentum:m})=>m&&cards.every(p=>direction*m[p.sector]>=MOMENTUM_COMBO_MIN));
+}
+entry("value",invest,"バリュー投資",1.45,"円熟型2件以上＋取得時の資産比98%以下が2件以上",
+  "値札と資産価値を比べて、守りを固めよう。",({stable,cheap})=>stable>=2&&cheap>=2);
+REGION_SPECIALTIES.forEach(spec=>{
+  const [a,b]=spec.pair,region=regionById(spec.region);
+  entry("region-specialty-"+spec.region,locality,spec.name,1.45,region.place+"の"+sectorById(a).name+"と同地域の"+sectorById(b).name+"を含む3件",
+    region.place+"の名物になる2業種を探そう。",
+    ({cards})=>[a,b].every(id=>cards.some(p=>p.region===spec.region&&p.sector===id)));
+});
+entry("size-small",invest,"小型株投資",1.35,"資産価値200万円以下の3件","小さな店が多い序盤にチャンス。",({cards})=>cards.every(p=>p.asset<=SIZE_SMALL_MAX));
+entry("size-large",invest,"大型株投資",1.45,"資産価値450万円以上の3件","後半の市場で大きな物件を集めよう。",({cards})=>cards.every(p=>p.asset>=SIZE_LARGE_MIN));
+// Six new earnings combinations. Only these pre-settlement conditions can
+// affect recommendations, and only once discovered in this playthrough.
+entry("quality",invest,"クオリティ投資",1.5,"運営効率105%以上の3件","比較表の右端に注目。",({cards})=>cards.every(p=>p.efficiency>=1.05));
+entry("garp",invest,"GARP投資",1.6,"成長型2件以上＋取得時の資産比98%以下が2件以上","成長の芽を、手頃な値段で。",({growth,cheap})=>growth>=2&&cheap>=2);
+entry("small-growth",invest,"小型成長株",1.65,"資産価値200万円以下の成長型3件","小さな店に大きな夢を。",({growth,cards})=>growth===3&&cards.every(p=>p.asset<=SIZE_SMALL_MAX));
+entry("seafood",industry,"海の幸フルコース",2.85,"漁船団か漁港市場＋缶詰工場か食品工場＋小売。全件黒字が条件",
+  "港で仕入れた魚を加工して店先へ。",({has,counts:n})=>has("漁船団","漁港市場")&&has("缶詰工場","食品工場")&&n.service,true);
+entry("resort",industry,"南国リゾート計画",1.75,"リゾートホテルか温泉旅館を含む観光2件＋運輸1件",
+  "宿泊先と遊び場を結ぶ足が必要。",({has,counts:n})=>has("リゾートホテル","温泉旅館")&&n.tourism===2&&n.transport);
+entry("shipyard",industry,"造船王国",1.9,"造船所＋鉱山か精錬所＋運輸1件","船を造るには、金属と運び手も必要。",
+  ({has,counts:n})=>has("造船所")&&has("鉱山","精錬所")&&n.transport);
+// Ten collection-only stamps. These tests are never run for a preview.
+entry("weather",invest,"全天候型投資",null,"観光か農業＋小売＋工業か運輸で全件黒字","晴れの日、雨の日、交易の日。それぞれの得意分野を。",
+  ({notes})=>notes.includes("weather"));
+entry("deep-value",invest,"ディープバリュー",null,"取得時の資産比95%以下の3件","割安の印が付く店の中でも、特に安いものを。",({cards})=>cards.length===3&&cards.every(p=>p.buyRatio<=.95));
+entry("barbell",invest,"バーベル戦略",null,"円熟型2件と成長型1件。成長型に6枚以上配分","二つの守りを置いて、攻めの一手に厚く張ろう。",
+  ({stable,rows})=>stable===2&&rows.some(r=>r.type==="growth"&&r.chips>=6));
+entry("sizes",manage,"三匹のこぶた",null,"小型・中型・大型を1件ずつ運用","大きさの異なる三つの店。",({cards})=>new Set(cards.map(p=>p.asset<=SIZE_SMALL_MAX?0:p.asset>=SIZE_LARGE_MIN?2:1)).size===3);
+entry("island-group",manage,"島の財閥",null,"決算時に4地域すべての物件を保有","島の東西南北に支店を開こう。",({list})=>new Set(list.map(p=>p.region)).size===4);
+entry("all-in",manage,"勝負師",null,"13枚使い、運用全件が黒字","前の週に力をため、次の週で使い切ろう。",({rows})=>sum(rows.map(r=>r.chips))===13&&rows.every(r=>r.rate>0));
+entry("recovery",manage,"嵐の後の虹",null,"前週の合計運用益が赤字で、今週は全件黒字","沈んだ翌週はみんなで浮上。",({s,rows})=>s.history.at(-1)?.net<0&&rows.every(r=>r.rate>0));
+entry("rotation",manage,"選択と集中",null,"同じ週に売却と購入を行い、全件黒字","古い店と新しい店、入れ替えた週が勝負。",({s,rows})=>s.sell.length&&s.buy!=null&&rows.every(r=>r.rate>0));
+entry("founders",manage,"長期投資家",null,"初期の2件を最終週まで保有し、最終週に両方を運用","最後の週は創業時の仲間と。",({s,g,cards})=>s.week===TURNS-1&&g.initialOwned.every(p=>cards.some(x=>x.id===p.id)));
+entry("trio",manage,"不動の三銃士",null,"同じ3件で3週連続、毎週の合計運用益が黒字","顔ぶれを変えずに黒字を重ねよう。",({s,net,cards})=>cards.length===3&&s.week>=2&&net>0&&s.history.slice(-2).every(h=>h.net>0&&cards.every(p=>h.rows.some(r=>r.id===p.id))));
+const byComboId=Object.fromEntries(catalog.map(c=>[c.id,c]));
+function asCombo(c){
+  if(c.mult==null)return {id:c.id,name:c.name,desc:c.desc,type:"stamp",mult:null};
+  const option=hiddenOption(c.id,c.name,c.mult,c.desc);
+  if(c.all)option.requiresAllProfit=true;
+  return option;
+}
+function matchesFor(cards,context){
+  return {cards,counts:sectorCounts(cards),momentum:context?.momentum,
+    stable:countWhere(cards,p=>p.type==="stable"),growth:countWhere(cards,p=>p.type==="growth"),
+    cheap:countWhere(cards,p=>isBargain(p.buyRatio)),
+    has:(...names)=>cards.some(p=>names.includes(p.title?.split("・").at(-1).split("（")[0]))};
+}
+function detectHiddenCombos(cards,context,expanded=true){
+  if(cards.length!==3)return [];
+  const facts=matchesFor(cards,context);
+  return catalog.filter(c=>c.mult!=null&&(expanded||c.no<=14)&&c.test(facts)).map(asCombo);
+}
+function collectStamps(s,g,cards,list,rows,net,notes){
+  const facts={...matchesFor(cards),s,g,list,rows,net,notes};
+  return catalog.filter(c=>c.mult==null&&c.test(facts)).map(asCombo);
 }
 /* discovered: when given (operate preview), only hidden combos already
    discovered this game are offered, so an undiscovered one never leaks
@@ -574,7 +589,7 @@ function detectHiddenCombos(cards, context){
    hidden combo counts. saturation carries the same-region streak so
    the region option uses its effective (possibly worn-down)
    multiplier; a saturated region combo can lose to another combo. */
-function evaluateCombo(cards, discovered, saturation, context){
+function evaluateCombo(cards, discovered, saturation, context, expanded=true){
   if (cards.length !== 3) return null;
   var sectors = cards.map(function(c){ return c.sector; });
   var regions = cards.map(function(c){ return c.region; });
@@ -618,7 +633,7 @@ function evaluateCombo(cards, discovered, saturation, context){
   if (new Set(types).size === 3)
     options.push({type:"balanced-type", name:"バランス型コンボ", mult:1.25, priority:10,
       note:"成長型＋円熟型＋連携型。跳ねる役・堅い役・つなぐ役がそろう形。利益×1.25"});
-  detectHiddenCombos(cards, context).forEach(function(hidden){
+  detectHiddenCombos(cards,context,expanded).forEach(function(hidden){
     if (!discovered || discovered[hidden.id]) options.push(hidden);
   });
   if (!options.length)
