@@ -150,3 +150,27 @@ dialog canvas{width:100%;height:134px;border:var(--edge);border-radius:10px}
  .choose{min-width:0}
  .review-grid{font-size:12px}
 }
+.ticker .short-news{display:none}
+.ticker small{font-weight:800;white-space:nowrap;text-align:right;color:var(--sea);font-size:12px}
+.counter .receive{background:var(--sun);color:var(--ink)}
+.carry{border-block:1px solid var(--line);padding:9px 0;font-size:14px}
+.carry [role=status]{color:var(--sea);font-weight:900}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:7px 0 9px}
+.presets button{display:block;font-size:14px;padding:4px 0;line-height:1.35}
+.presets button[aria-pressed=true]{background:var(--sea);color:white}
+.presets small{display:block;font-size:11px;color:inherit}
+.carry .mini{font-size:12px;flex:none;padding:3px 8px}
+.review summary{color:var(--sea)}
+@media(max-width:720px){
+ .ticker .long-news{display:none}
+ .ticker .short-news{display:inline;padding:0}
+ .ticker .headlines{padding:5px 0}
+ .ticker .brief{margin-top:1px;gap:0 7px}
+ .ticker small{font-size:10px}
+}
+@media(max-width:380px){
+ .ticker{gap:4px;font-size:11px}
+ .ticker b{padding:4px}
+ .ticker .brief{font-size:10px;letter-spacing:-.03em}
+ .carry{font-size:13px}
+}

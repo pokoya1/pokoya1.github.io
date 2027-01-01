@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const {join}=require("node:path");
 const src=file=>readFileSync(join(__dirname,file),"utf8");
 const core=["economy.js","game.js"].map(src).join("\n");
-const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult}")();
+const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev}")();
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
 assert.equal(model.applyGainCap(400,1000),310);
 assert.equal(model.comboEffectiveness([3,3,4]),1);
@@ -25,6 +25,16 @@ for(let carry=0;carry<=3;carry++)for(const n of [4,5,6]){
 }
 const legacy=start("20270101");
 delete legacy.rules;
+delete legacy.economyRev;
+assert.equal(model.economyRev(legacy),1);
+for(const rules of ["1.1","1.2"])assert.equal(model.economyRev({rules}),model.economyRev(start("0")));
+assert.equal(model.economyRev({rules:"1.2",economyRev:3}),3);
+const example={chips:[4,3,3],order:{target:"a",n:4},week:0};
+const allocationExample={team:["a","b","c"].map(sector=>({sector})),max:6,count:4,reserve:0};
+assert.deepEqual(model.movableChips(example,allocationExample,{mult:1}),[false,true,true]);
+assert.deepEqual(model.movableChips(example,allocationExample,{mult:1.5}),[false,false,false]);
+assert.deepEqual(model.reservePlan(example,allocationExample,3),[4,1,2]);
+assert.equal(model.reservePlan({...example,chips:[6,2,2],order:{target:"a",n:6}},{...allocationExample,count:6},3),null);
 const legacyGame=generateGame(legacy.seed);
 const oldPlan=plan({...legacy,week:1,stamps:1},legacyGame);
 assert.deepEqual(oldPlan.order,{target:oldPlan.order.target,n:oldPlan.order.n,reward:10*oldPlan.order.n+3});
@@ -106,7 +116,21 @@ function run(seed,strategy){
         delete record.review;
       }
       assert.deepEqual(withReview,next);
-      model.movableChips(b,q).forEach((canMove,i)=>{
+      const preview=model.comboFor(b,g,q.team);
+      for(let n=0;n<=3;n++){
+        const chips=model.reservePlan(b,q,n);
+        if(w===7){assert.equal(chips,null);continue}
+        if(!chips){
+          assert(q.count>=s.order.n);
+          assert(10+s.carry-n<s.order.n+q.team.filter(p=>p.sector!==target).length);
+          continue;
+        }
+        const alt=allocation({...b,chips},g);
+        assert(alt.valid&&alt.reserve===n);
+        assert(q.count<s.order.n||alt.count>=s.order.n);
+        assert(chips.every((x,i)=>n>q.reserve?x<=b.chips[i]:x>=b.chips[i]));
+      }
+      model.movableChips(b,q,preview).forEach((canMove,i)=>{
         if(!canMove)return;
         for(let j=0;j<b.chips.length;j++){
           if(i===j||b.chips[j]>=q.max)continue;
@@ -114,7 +138,7 @@ function run(seed,strategy){
           const moved=allocation({...b,chips},g);
           assert(moved.valid);
           assert(q.count<s.order.n||moved.count>=s.order.n);
-          assert(model.comboEffectiveness(chips)>=model.comboEffectiveness(b.chips));
+          assert(model.effectiveMult(preview?.mult||1,chips)>=model.effectiveMult(preview?.mult||1,b.chips));
         }
       });
     }
@@ -156,7 +180,17 @@ const play=x=>vm.runInContext(x,env);
 const click=x=>play('action('+JSON.stringify(x.split(":"))+')');
 assert(els.app.innerHTML.includes("3件とも黒字が条件"));
 assert(els.app.innerHTML.includes("勢い →")&&els.app.innerHTML.includes("運輸に期待"));
-click("buy:2");click("minus:0");click("plus:1");click("closeWeek");
+click("buy:2");
+click("hold:3");
+assert(els.app.innerHTML.includes("今週7枚 → 来週13枚"));
+assert.equal(play('s.chips.join()'),"4,1,2");
+click("hold:1");click("revert");
+assert.equal(play('s.chips.join()'),"4,3,3");
+click("minus:0");
+assert(els.app.innerHTML.includes('class="receive"')&&!els.app.innerHTML.includes('class="movable"'));
+click("plus:1");click("closeWeek");
+assert.equal(els.app.innerHTML.split('class="details review" open').length,2);
+assert.equal(play('Math.round(s.history[0].total)-Math.round(s.history[0].review.total)'),-22);
 assert(els.app.innerHTML.includes("依頼優先と比べる"));
 click("retry");click("restart");
 for(const act of ["guide","album","menu","records","port","news","holdings","owned:0","close","detail:2","buy:2","back","skip","back"])click(act);
@@ -174,6 +208,7 @@ for(let w=0;w<8;w++){
   }
   if(w===1)play('action(["select",s.ids[0]]);action(["select",s.owned.find(p=>!s.ids.includes(p.id))?.id??s.ids[0]])');
   assert(play("JSON.stringify(s)===JSON.stringify(restore())"));
+  if(w===7)assert(!els.app.innerHTML.includes("hold:"));
   click("closeWeek");click("records");click("close");
   assert(!els.app.innerHTML.includes("NaN"));
 }
@@ -186,4 +221,9 @@ assert.equal(play("Object.keys(restore().discoveries).length"),0);
 assert.equal(play("Object.keys(album).length"),collected);
 click("album");assert(els.modal.innerHTML.includes("通算 "+collected+"/14"));click("close");
 assert(play('s.phase==="market"&&s.week===0&&records.length===1'));
+play('records=[{rules:"1.1",seed:s.seed,score:5555},{seed:s.seed,score:6666}]');
+click("records");
+assert.equal(els.modal.innerHTML.split("（旧）").length,2);
+click("close");click("buy:2");click("hold:3");click("closeWeek");click("next");click("skip");
+assert.equal(play("sum(s.chips)"),13);
 console.log("OK");

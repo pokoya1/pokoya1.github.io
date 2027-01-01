@@ -2,10 +2,10 @@
 // All strategies use the same buy rule and the same team selection rule.
 const {readFileSync}=require("node:fs");
 const {join}=require("node:path");
-const dir=process.argv[2]||__dirname,first=Number(process.argv[3]||0),n=Number(process.argv[4]||1000);
+const dir=require.main===module&&process.argv[2]||__dirname,first=Number(process.argv[3]||0),n=Number(process.argv[4]||1000);
 const core=["economy.js","game.js"].map(f=>readFileSync(join(dir,f),"utf8")).join("\n");
-const {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById}=
-  new Function(core+"\nreturn {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById}")();
+const model=new Function(core+"\nreturn {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById,reservePlan:typeof reservePlan==='function'?reservePlan:null,comboFor,effectiveMult}")();
+const {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById}=model;
 
 // Only public clues. One point for each positive signal, minus one per negative.
 // Direction from headlines, not the hidden factor or realized sector return.
@@ -32,7 +32,9 @@ function run(seed,mode){
     const t=g.turns[week],target=p=>p.sector===s.order.target;
     const buy=s.owned.some(target)?null:t.market.find(p=>target(p)&&marketPrice(p,s.owned)<s.cash);
     const b=operate(s,g,buy?.id??null,"order");
-    if(mode!=="order"){
+    if(typeof mode==="function"){
+      b.chips=mode(b,g,signal);
+    }else if(mode!=="order"){
       const {team,max}=allocation(b,g);
       const scores=team.map(p=>signal(p,t));
       const best=scores.indexOf(Math.max(...scores));
@@ -63,6 +65,8 @@ function run(seed,mode){
   }
   return {total:s.history.at(-1).total,stamps:s.stamps};
 }
+module.exports={run,model};
+if(require.main===module){
 const strategies=["order","news","mixed","spread","read","reverse"];
 const results=strategies.map(k=>Array.from({length:n},(_,i)=>run(String(first+i),k)));
 for(const [j,rows] of results.entries()){
@@ -73,4 +77,5 @@ for(const [j,rows] of results.entries()){
     stamps:(rows.reduce((v,r)=>v+r.stamps,0)/n).toFixed(2),
     vsOrder:["gt","eq","lt"].map((_,k)=>rows.filter((r,i)=>Math.sign(Math.round(r.total)-Math.round(results[0][i].total))===1-k).length)
   });
+}
 }

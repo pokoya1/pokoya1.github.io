@@ -5,13 +5,16 @@ const sum = a => a.reduce((x,y)=>x+y,0);
 const worth = (list,cash) => cash + sum(list.map(p=>p.asset));
 const tired = [0,0,.04,.12];
 const stages = ["小さな船着き場","朝市オープン","風車が完成","定期船が就航","港まつり開催"];
-const currentRules="1.2";
+// Display releases can change independently of saved rule sets and score tables.
+const appVersion="1.3", currentRules="1.2", currentEconomyRev=2;
+const economyRev=x=>x.economyRev??(["1.1","1.2"].includes(x.rules)?2:1);
+const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.1"?"1.1":"1.0")+"ルール）");
 const cThreshold=s=>s.rules===currentRules?1600:1700;
 const gradeFor=(s,total)=>rankFor(Math.round(total),cThreshold(s));
 function start(seed) {
   const island = generateGame(seed);
   return plan({
-    seed, rules:currentRules, cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
+    seed, rules:currentRules, economyRev:currentEconomyRev, cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
     week:0, history:[], carry:0, streak:0, region:null, discoveries:{}, stamps:0
   }, island);
 }
@@ -158,11 +161,35 @@ function closeWeek(s,g){
 
 // Only needs current allocations, never the week's result. A chip marked here
 // can be moved to any other slot that still has capacity.
-function movableChips(s,a){
-  const floor=a.team.length===3?Math.min(3,...s.chips):1;
+function movableChips(s,a,preview){
+  const floor=preview?.mult>1?Math.min(3,...s.chips):1;
   return a.team.map((p,i)=>s.chips[i]>floor &&
     (p.sector!==s.order.target||a.count>s.order.n) &&
     s.chips.some((n,j)=>j!==i&&n<a.max));
+}
+
+// Change only the number requested. Take from the largest allocation first,
+// keeping a fulfilled order intact. Never consult the hidden weekly returns.
+function reservePlan(s,a,n){
+  if(s.week>=TURNS-1||!Number.isInteger(n)||n<0||n>RESERVE_CAP)return null;
+  const chips=s.chips.slice();
+  let count=a.count;
+  const protect=count>=s.order.n;
+  const step=n>a.reserve?-1:1;
+  for(let k=a.reserve;k!==n;k-=step){
+    let best=-1;
+    for(let i=0;i<chips.length;i++){
+      if(step<0){
+        if(chips[i]<=1)continue;
+        if(protect&&count===s.order.n&&a.team[i].sector===s.order.target)continue;
+      }else if(chips[i]>=a.max)continue;
+      if(best<0||step*chips[i]<step*chips[best])best=i;
+    }
+    if(best<0)return null;
+    chips[best]+=step;
+    if(a.team[best].sector===s.order.target)count+=step;
+  }
+  return chips;
 }
 
 // An alternative settlement is calculated only after the player commits.
@@ -171,14 +198,19 @@ function settleWithReview(s,g){
   const next=closeWeek(s,g);
   const {team,reserve}=allocation(s,g);
   const used=sum(s.chips);
+  let reason=team.some(p=>p.sector===s.order.target)?"short":"absent";
   for(const goal of ["order","combo"]){
     const {chips}=balanced(s,team,goal,used);
-    if(chips.every((n,i)=>n===s.chips[i]))continue;
+
     const alt={...s,chips};
     const a=allocation(alt,g);
     if(!a.valid||a.reserve!==reserve||(goal==="order"&&a.count<s.order.n))continue;
+    if(chips.every((n,i)=>n===s.chips[i])){
+      reason="same";
+      continue;
+    }
     const reference=closeWeek(alt,g).history.at(-1);
-    next.history.at(-1).review={goal,chips,total:reference.total,
+    next.history.at(-1).review={goal,reason:goal==="combo"?reason:null,chips,total:reference.total,
       gain:reference.gain,reward:reference.reward};
     break;
   }
