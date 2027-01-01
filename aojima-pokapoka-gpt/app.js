@@ -14,7 +14,7 @@ const icons={
 };
 const icon=k=>k==="coin"?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#8d5723" stroke-width="2" fill="#ffcd37"/><circle cx="12" cy="12" r="7" fill="#ed9b18" stroke="#fff39b" stroke-width="2"/><path d="M12 7v10" stroke="#fff596" stroke-width="3"/></svg>':
  `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`;
-const btn=(act,label,cls="",off=false)=>`<button data-do="${act}" class="${cls}" ${off?"disabled":""}>${label}</button>`;
+const btn=(act,label,cls="",off=false,description="")=>`<button data-do="${act}" class="${cls}" ${description?'aria-label="'+description+'"':""} ${off?"disabled":""}>${label}</button>`;
 const esc=s=>String(s).replace(/[<>&"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const money=x=>fmt(x)+"万円";
 const signed=n=>(Math.round(n)>0?"+":"")+money(n);
@@ -154,7 +154,7 @@ function operation(){
       ${a.list.map(p=>{
         const i=s.ids.indexOf(p.id);
         return `<div class="pick ${i>=0?"active":""}">${btn("select:"+p.id,`<span class="check">${swap===p.id?"↔":i>=0?"✓":""}</span>${sprite(p)}<span>${nameOf(p)} ${p.sector===s.order.target?"★":""}<small>${sector(p)}・${place(p)}・${wear(p)}</small></span>`,"choose",a.list.length<=3)}
-        ${i<0?btn("select:"+p.id,swap!==null?"選択":"入替","mini"):`<div class="counter">${btn("minus:"+i,"−","",s.chips[i]<=1)}<b>${s.chips[i]}</b>${btn("plus:"+i,"＋","",s.chips[i]>=a.max||a.reserve===0)}</div>`}</div>`
+        ${i<0?btn("select:"+p.id,swap!==null?"選択":"入替","mini"):`<div class="counter">${btn("minus:"+i,"−","",s.chips[i]<=1,p.title+"を1枚減らす")}<b>${s.chips[i]}</b>${btn("plus:"+i,"＋","",s.chips[i]>=a.max||a.reserve===0,p.title+"を1枚増やす")}</div>`}</div>`
       }).join("")}
       <small>${a.list.length>3?"入れ替える2件を順にタップ。配分は引き継ぎます。":""}「−」でチップを戻し、別の物件の「＋」で移せます。</small>
     </div>
@@ -227,7 +227,7 @@ function render(){
   $("nav").innerHTML=[["guide","book","遊び方"],["records","cup","記録"],["menu","menu","メニュー"]].map(([a,k,n])=>`<button data-do="${a}" aria-label="${n}">${icon(k)}<span>${n}</span></button>`).join("");
   const p=portfolio(s,g),active=["operate","market"].includes(s.phase);
   $("app").innerHTML=hero(p)+(active?ticker()+(s.phase==="market"?market(p):operation()):report())+
-    `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 1.0　／　架空の投資ゲームです</div>`;
+    `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 1.0　／　架空の投資ゲームです<br>金額は項目ごとに四捨五入するため、合計に差が出ることがあります。</div>`;
   paint()
 }
 function paper(){

@@ -108,3 +108,7 @@ dialog canvas{width:100%;height:134px;border:var(--edge);border-radius:10px}
 .pick .choose:disabled{opacity:1}
 .details h3{margin-top:14px;font-size:15px}
 @media(max-width:720px){.target{font-size:10px;top:5px;right:5px;padding:2px 4px}}
+@media(max-width:380px){
+ .week{white-space:nowrap;font-size:10px}.weeks{gap:1px}.weeks i{width:4px}
+ .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

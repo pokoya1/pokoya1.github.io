@@ -1,6 +1,6 @@
 "use strict";
 const prefix="aojima-pokapoka-gpt-";
-const version=prefix+"1.0.1";
+const version=prefix+"1.0.2";
 const files=["./","./index.html","./style.css","./app.js","./economy.js","./art.js","./game.js","./sun.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files))));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
