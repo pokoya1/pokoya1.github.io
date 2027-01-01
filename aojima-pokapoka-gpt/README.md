@@ -54,7 +54,7 @@
 | `game.js` | 週初めの依頼、仮売買、配分提案、検証、決算 |
 | `art.js` | Canvasによる港と物件の描画 |
 | `app.js`、`style.css`、`index.html` | 操作、記録、PNG出力、画面表示 |
-| `manifest.webmanifest`、`sw.js` | ホーム画面起動と初回取得後のキャッシュ。更新時はキャッシュの版番号を変更する |
+| `manifest.webmanifest`、`sw.js` | ホーム画面起動と初回取得後のキャッシュ。更新時は sw.js の release と index.html の v を同じ版番号に変更する |
 | `test.cjs` | Node.jsのみで実行できる回帰試験 |
 | `compare.cjs` | 公開情報を使った戦略の比較 |
 

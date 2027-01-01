@@ -1,8 +1,16 @@
 "use strict";
 const prefix="aojima-pokapoka-gpt-";
-const version=prefix+"1.1.0";
+const release="1.1.1";
+const version=prefix+release;
 const files=["./","./index.html","./style.css","./app.js","./economy.js","./art.js","./game.js","./sun.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
+// Use a fresh URL for every release, including the HTML. The fetch
+// handler ignores search parameters so shared island links still work.
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+  const cache=await caches.open(version);
+  const requests=files.map(url=>new Request(url+"?v="+release,{cache:"reload"}));
+  await cache.addAll(requests);
+  await self.skipWaiting();
+})()));
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
   for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==version)await caches.delete(key);
   await self.clients.claim();
