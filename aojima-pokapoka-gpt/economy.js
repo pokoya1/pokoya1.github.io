@@ -479,11 +479,12 @@ var LINK_COMBOS = [
   {id:"food-processing", name:"食品加工連携",     pair:["agriculture","industry"], mult:1.25}
 ];
 var REGION_SPECIALTIES = [
-  {region:"south", pair:["tourism","transport"], name:"珊瑚浜クルーズ"},
-  {region:"east",  pair:["agriculture","industry"], name:"麦穂平野の食品コンビナート"},
-  {region:"north", pair:["transport","industry"], name:"潮見港の港湾コンビナート"},
-  {region:"west",  pair:["industry","service"], name:"鉄錆山の鉱山商店街"}
+  {region:"south", pair:["tourism","transport"], name:"珊瑚浜クルーズ",hint:"へ客を招き、運ぶ2業種を探そう。"},
+  {region:"east",  pair:["agriculture","industry"], name:"麦穂平野の食品コンビナート",hint:"の恵みを加工する2業種を探そう。"},
+  {region:"north", pair:["transport","industry"], name:"潮見港の港湾コンビナート",hint:"で造り、運ぶ2業種を探そう。"},
+  {region:"west",  pair:["industry","service"], name:"鉄錆山の鉱山商店街",hint:"で作り、街で売る2業種を探そう。"}
 ];
+const DEEP_MAX=.95, SMALL_GROWTH_MAX=220;
 var VALUE_MAX = 0.98;
 function isBargain(ratio){ return Number.isFinite(ratio) && ratio <= VALUE_MAX; }
 var SIZE_SMALL_MAX = 200, SIZE_LARGE_MIN = 450;
@@ -516,10 +517,10 @@ const industry="産業",invest="投資",locality="地域",manage="経営";
 LINK_COMBOS.forEach((c,i)=>{
   const [a,b]=c.pair;
   entry(c.id,industry,c.name,c.mult,sectorById(a).name+"と"+sectorById(b).name+"だけで、両方を含む3件",
-    ["畑の風景も観光資源。","旅人を運ぶ仕事をそろえよう。","とれたてを地元の店先へ。","畑の収穫にひと手間加えて。"][i],
+    ["畑の風景も観光資源。","旅先と、そこへ運ぶ足をそろえよう。","とれたてを地元の店先へ。","畑の収穫にひと手間加えて。"][i],
     ({counts:n})=>n[a]>0&&n[b]>0&&n[a]+n[b]===3);
 });
-entry("esg",invest,"ESG投資",1.45,"農業と小売を含む円熟型3件","島の食卓を、堅実な店で支えよう。",
+entry("esg",invest,"ESG投資",1.45,"農業と小売を含む円熟型3件","畑の恵みを店先へ。堅実な店だけで支えよう。",
   ({counts:n,stable})=>n.agriculture&&n.service&&stable===3);
 for(const direction of [1,-1]){
   const up=direction===1;
@@ -532,7 +533,7 @@ entry("value",invest,"バリュー投資",1.45,"円熟型2件以上＋取得時�
 REGION_SPECIALTIES.forEach(spec=>{
   const [a,b]=spec.pair,region=regionById(spec.region);
   entry("region-specialty-"+spec.region,locality,spec.name,1.45,region.place+"の"+sectorById(a).name+"と同地域の"+sectorById(b).name+"を含む3件",
-    region.place+"の名物になる2業種を探そう。",
+    region.place+spec.hint,
     ({cards})=>[a,b].every(id=>cards.some(p=>p.region===spec.region&&p.sector===id)));
 });
 entry("size-small",invest,"小型株投資",1.35,"資産価値200万円以下の3件","小さな店が多い序盤にチャンス。",({cards})=>cards.every(p=>p.asset<=SIZE_SMALL_MAX));
@@ -541,27 +542,35 @@ entry("size-large",invest,"大型株投資",1.45,"資産価値450万円以上の
 // affect recommendations, and only once discovered in this playthrough.
 entry("quality",invest,"クオリティ投資",1.5,"運営効率105%以上の3件","比較表の右端に注目。",({cards})=>cards.every(p=>p.efficiency>=1.05));
 entry("garp",invest,"GARP投資",1.6,"成長型2件以上＋取得時の資産比98%以下が2件以上","成長の芽を、手頃な値段で。",({growth,cheap})=>growth>=2&&cheap>=2);
-entry("small-growth",invest,"小型成長株",1.65,"資産価値200万円以下の成長型3件","小さな店に大きな夢を。",({growth,cards})=>growth===3&&cards.every(p=>p.asset<=SIZE_SMALL_MAX));
+entry("small-growth",invest,"小型成長株",1.65,"取得時の資産価値が"+SMALL_GROWTH_MAX+"万円以下の成長型3件","小さなうちに迎えた、伸び盛りの店をそろえよう。",({growth,cards})=>growth===3&&cards.every(p=>(p.acquiredAsset??p.asset)<=SMALL_GROWTH_MAX));
 entry("seafood",industry,"海の幸フルコース",2.85,"漁船団か漁港市場＋缶詰工場か食品工場＋小売。全件黒字が条件",
   "港で仕入れた魚を加工して店先へ。",({has,counts:n})=>has("漁船団","漁港市場")&&has("缶詰工場","食品工場")&&n.service,true);
 entry("resort",industry,"南国リゾート計画",1.75,"リゾートホテルか温泉旅館を含む観光2件＋運輸1件",
-  "宿泊先と遊び場を結ぶ足が必要。",({has,counts:n})=>has("リゾートホテル","温泉旅館")&&n.tourism===2&&n.transport);
+  "宿を含む二つの観光名所に、旅人を運ぶ足を。",({has,counts:n})=>has("リゾートホテル","温泉旅館")&&n.tourism===2&&n.transport);
 entry("shipyard",industry,"造船王国",1.9,"造船所＋鉱山か精錬所＋運輸1件","船を造るには、金属と運び手も必要。",
   ({has,counts:n})=>has("造船所")&&has("鉱山","精錬所")&&n.transport);
-// Ten collection-only stamps. These tests are never run for a preview.
-entry("weather",invest,"全天候型投資",null,"観光か農業＋小売＋工業か運輸で全件黒字","晴れの日、雨の日、交易の日。それぞれの得意分野を。",
+// Keep the original album numbers. Only entries with null multipliers are stamps.
+entry("weather",invest,"全天候型投資",null,"観光か農業＋小売＋工業か運輸で全件黒字","晴れ、雨、交易。それぞれの得意分野で全員黒字へ。",
   ({notes})=>notes.includes("weather"));
-entry("deep-value",invest,"ディープバリュー",null,"取得時の資産比95%以下の3件","割安の印が付く店の中でも、特に安いものを。",({cards})=>cards.length===3&&cards.every(p=>p.buyRatio<=.95));
+entry("deep-value",invest,"ディープバリュー",1.65,"取得時の資産比95%以下の3件","割安の印が付く店の中でも、特に安いものを。",({cards})=>cards.length===3&&cards.every(p=>p.buyRatio<=DEEP_MAX));
 entry("barbell",invest,"バーベル戦略",null,"円熟型2件と成長型1件。成長型に6枚以上配分","二つの守りを置いて、攻めの一手に厚く張ろう。",
   ({stable,rows})=>stable===2&&rows.some(r=>r.type==="growth"&&r.chips>=6));
 entry("sizes",manage,"三匹のこぶた",null,"小型・中型・大型を1件ずつ運用","大きさの異なる三つの店。",({cards})=>new Set(cards.map(p=>p.asset<=SIZE_SMALL_MAX?0:p.asset>=SIZE_LARGE_MIN?2:1)).size===3);
 entry("island-group",manage,"島の財閥",null,"決算時に4地域すべての物件を保有","島の東西南北に支店を開こう。",({list})=>new Set(list.map(p=>p.region)).size===4);
 entry("all-in",manage,"勝負師",null,"13枚使い、運用全件が黒字","前の週に力をため、次の週で使い切ろう。",({rows})=>sum(rows.map(r=>r.chips))===13&&rows.every(r=>r.rate>0));
 entry("recovery",manage,"嵐の後の虹",null,"前週の合計運用益が赤字で、今週は全件黒字","沈んだ翌週はみんなで浮上。",({s,rows})=>s.history.at(-1)?.net<0&&rows.every(r=>r.rate>0));
-entry("rotation",manage,"選択と集中",null,"同じ週に売却と購入を行い、全件黒字","古い店と新しい店、入れ替えた週が勝負。",({s,rows})=>s.sell.length&&s.buy!=null&&rows.every(r=>r.rate>0));
+entry("rotation",manage,"選択と集中",null,"同じ週に売却と購入を行い、全件黒字","店を入れ替えた週に、全員黒字で決めよう。",({s,rows})=>s.sell.length&&s.buy!=null&&rows.every(r=>r.rate>0));
 entry("founders",manage,"長期投資家",null,"初期の2件を最終週まで保有し、最終週に両方を運用","最後の週は創業時の仲間と。",({s,g,cards})=>s.week===TURNS-1&&g.initialOwned.every(p=>cards.some(x=>x.id===p.id)));
 entry("trio",manage,"不動の三銃士",null,"同じ3件で3週連続、毎週の合計運用益が黒字","顔ぶれを変えずに黒字を重ねよう。",({s,net,cards})=>cards.length===3&&s.week>=2&&net>0&&s.history.slice(-2).every(h=>h.net>0&&cards.every(p=>h.rows.some(r=>r.id===p.id))));
-const byComboId=Object.fromEntries(catalog.map(c=>[c.id,c]));
+// Old saves retain the original eligibility and payout, including in previews.
+const catalog15=catalog.map(c=>{
+  if(c.id==="deep-value")return {...c,mult:null};
+  if(c.id==="small-growth")return {...c,desc:"資産価値200万円以下の成長型3件",
+    hint:"小さくて伸び盛りの店をそろえよう。",test:({growth,cards})=>growth===3&&cards.every(p=>p.asset<=SIZE_SMALL_MAX)};
+  return c;
+});
+const catalog14=catalog15.slice(0,14);
+const catalogFor=s=>s.rules==="1.6"?catalog:s.rules==="1.5"?catalog15:catalog14;
 function asCombo(c){
   if(c.mult==null)return {id:c.id,name:c.name,desc:c.desc,type:"stamp",mult:null};
   const option=hiddenOption(c.id,c.name,c.mult,c.desc);
@@ -574,14 +583,14 @@ function matchesFor(cards,context){
     cheap:countWhere(cards,p=>isBargain(p.buyRatio)),
     has:(...names)=>cards.some(p=>names.includes(p.title?.split("・").at(-1).split("（")[0]))};
 }
-function detectHiddenCombos(cards,context,expanded=true){
+function detectHiddenCombos(cards,context,pool=catalog){
   if(cards.length!==3)return [];
   const facts=matchesFor(cards,context);
-  return catalog.filter(c=>c.mult!=null&&(expanded||c.no<=14)&&c.test(facts)).map(asCombo);
+  return pool.filter(c=>c.mult!=null&&c.test(facts)).map(asCombo);
 }
 function collectStamps(s,g,cards,list,rows,net,notes){
   const facts={...matchesFor(cards),s,g,list,rows,net,notes};
-  return catalog.filter(c=>c.mult==null&&c.test(facts)).map(asCombo);
+  return catalogFor(s).filter(c=>c.mult==null&&c.test(facts)).map(asCombo);
 }
 /* discovered: when given (operate preview), only hidden combos already
    discovered this game are offered, so an undiscovered one never leaks
@@ -589,7 +598,7 @@ function collectStamps(s,g,cards,list,rows,net,notes){
    hidden combo counts. saturation carries the same-region streak so
    the region option uses its effective (possibly worn-down)
    multiplier; a saturated region combo can lose to another combo. */
-function evaluateCombo(cards, discovered, saturation, context, expanded=true){
+function evaluateCombo(cards, discovered, saturation, context, pool=catalog){
   if (cards.length !== 3) return null;
   var sectors = cards.map(function(c){ return c.sector; });
   var regions = cards.map(function(c){ return c.region; });
@@ -633,7 +642,7 @@ function evaluateCombo(cards, discovered, saturation, context, expanded=true){
   if (new Set(types).size === 3)
     options.push({type:"balanced-type", name:"バランス型コンボ", mult:1.25, priority:10,
       note:"成長型＋円熟型＋連携型。跳ねる役・堅い役・つなぐ役がそろう形。利益×1.25"});
-  detectHiddenCombos(cards,context,expanded).forEach(function(hidden){
+  detectHiddenCombos(cards,context,pool).forEach(function(hidden){
     if (!discovered || discovered[hidden.id]) options.push(hidden);
   });
   if (!options.length)
@@ -713,6 +722,7 @@ function groupBonus(owned, selectedProps){
 function cloneProperty(p){
   return { id:p.id, sector:p.sector, region:p.region, stage:p.stage, title:p.title,
            type:p.type, efficiency:p.efficiency, asset:p.asset, price:p.price,
+           acquiredAsset:p.acquiredAsset??p.asset,
            buyRatio: p.buyRatio != null ? p.buyRatio
              : (p.asset ? p.price / p.asset : 1),
            fatigue:0 };

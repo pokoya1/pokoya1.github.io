@@ -10,7 +10,7 @@ assert.equal(new Set(catalog.map(c=>c.id)).size,30);
 const stats=catalog.map(c=>({id:c.id,order:0,rotate:0,tour:0,applied:0}));
 const examples=new Map();
 function play(g,init,mode,old){
- let s=old?{...init,rules:"1.2",economyRev:2}:init;
+ let s=old?{...init,rules:"1.5",economyRev:3}:init;
  const rng=makeRng("tour/"+g.seed),actions=[];
  for(let w=0;w<8;w++){
    if(w)s=plan({...s,week:w},g);
@@ -34,7 +34,7 @@ function play(g,init,mode,old){
    s=closeWeek(b,g);
    const h=s.history.at(-1);
    assert.equal(h.matched.length,new Set(h.matched).size);
-   if(old){assert(h.matched.every(id=>catalog.find(c=>c.id===id).no<=14));continue}
+   if(old){assert(h.combo?.id!=="deep-value");continue}
    if(h.mult>1&&h.combo?.hidden)stats.find(r=>r.id===h.combo.id).applied++;
    for(const c of h.found){
      stats.find(r=>r.id===c.id)[mode]++;
@@ -58,7 +58,7 @@ for(const [k,[old,now]] of scores.entries()){
 }
 scores.forEach((pair,k)=>pair.forEach((a,j)=>{
  a.sort((x,y)=>x-y);
- console.log(modes[k],j?"1.5":"1.4",Math.round((a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2),
+ console.log(modes[k],j?"1.6":"1.5",Math.round((a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2),
    a.filter(x=>Math.round(x)>=4100).length,a.filter(x=>Math.round(x)<1600).length);
 }));
 console.log("id order rotate tour applied-weeks first-example");

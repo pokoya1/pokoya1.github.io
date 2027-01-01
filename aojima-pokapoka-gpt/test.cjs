@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const {join}=require("node:path");
 const src=file=>readFileSync(join(__dirname,file),"utf8");
 const core=["economy.js","game.js"].map(src).join("\n");
-const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev,teamNotes,typeEffect,propertyRate,isBargain,groupBonus,catalog,detectHiddenCombos,evaluateCombo}")();
+const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult,reservePlan,economyRev,teamNotes,typeEffect,propertyRate,isBargain,groupBonus,catalog,catalog14,catalog15,cloneProperty,detectHiddenCombos,evaluateCombo}")();
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
 // Price after region demand, rate caps and team effects.
 assert(model.isBargain(.98)&&!model.isBargain(.98001)&&!model.isBargain(undefined));
@@ -195,7 +195,7 @@ for(const k of ["skip","trade","order","first"]){
 // without editing a property, the week's return, the available chips or cash.
 const {catalog,detectHiddenCombos,evaluateCombo}=model;
 assert.equal(catalog.length,30);
-assert.equal(catalog.filter(c=>c.mult!=null).length,20);
+assert.equal(catalog.filter(c=>c.mult!=null).length,21);
 const examples=JSON.parse(src("combo-examples.json"));
 for(const c of catalog){
   const {seed,actions}=examples[c.id];
@@ -228,10 +228,52 @@ const fishTeam=["漁船団（2号店）","缶詰工場","生活雑貨店"].map((
   stage:["raw","mid","sale"][i],buyRatio:.99
 }));
 assert.equal(evaluateCombo(fishTeam,{},null,{}).mult,2.65);
-assert.equal(evaluateCombo(fishTeam,null,null,{},false).mult,2.65);
+assert.equal(evaluateCombo(fishTeam,null,null,{},model.catalog14).mult,2.65);
 assert.equal(evaluateCombo(fishTeam,{seafood:{}},null,{}).mult,2.85);
 assert(evaluateCombo(fishTeam,null,null,{}).requiresAllProfit);
-assert.equal(detectHiddenCombos(fishTeam,{},false).some(c=>c.id==="seafood"),false);
+assert.equal(detectHiddenCombos(fishTeam,{},model.catalog14).some(c=>c.id==="seafood"),false);
+assert.equal(model.economyRev({rules:"1.5"}),3);
+assert.equal(model.economyRev(start("16")),4);
+assert.equal(model.catalog15.filter(c=>c.mult).length,20);
+assert.deepEqual(catalog.map(c=>c.id),model.catalog15.map(c=>c.id));
+const grownTeam=fishTeam.map((p,i)=>({...p,title:"日用品店",sector:"service",stage:"sale",type:"growth",buyRatio:.95,asset:250,acquiredAsset:220,efficiency:1}));
+const hasCombo=(team,id,pool)=>detectHiddenCombos(team,{},pool).some(c=>c.id===id);
+for(const id of ["small-growth","deep-value"]){
+  assert(hasCombo(grownTeam,id));
+  assert(!hasCombo(grownTeam,id,model.catalog15));
+}
+assert(!hasCombo(grownTeam,"size-small"));
+assert(!hasCombo([{...grownTeam[0],acquiredAsset:221},...grownTeam.slice(1)],"small-growth"));
+assert(!hasCombo([{...grownTeam[0],buyRatio:.95001},...grownTeam.slice(1)],"deep-value"));
+assert.equal(model.cloneProperty(grownTeam[0]).acquiredAsset,220);
+const low=grownTeam.map(p=>({...p,type:"stable"}));
+assert.equal(evaluateCombo(low,{},null,{}).mult,1.5);
+assert.equal(evaluateCombo(low,null,null,{}).id,"deep-value");
+assert.equal(evaluateCombo(low,{"deep-value":{}},null,{}).mult,1.65);
+assert.notEqual(evaluateCombo(low,null,null,{},model.catalog15).id,"deep-value");
+// Play the two examples from the review notes under both sets of rules.
+for(const old of [false,true]){
+  const setup=seed=>old?{...start(seed),rules:"1.5",economyRev:3}:start(seed);
+  const island=generateGame("13");
+  const first=closeWeek(operate(setup("13"),island,3),island).history[0];
+  assert.equal(first.matched.includes("small-growth"),!old);
+  if(!old)assert.equal(first.mult,1.65);
+  const g=generateGame("45");
+  let s=setup("45");
+  for(const [week,title] of ["リゾートホテル","海水浴場","祭り劇場"].entries()){
+    if(week)s=plan({...s,week},g);
+    const offer=g.turns[week].market.find(p=>p.title.endsWith("・"+title));
+    const b=operate(s,g,offer.id);
+    const a=balanced(b,portfolio(b,g).list.slice(-3));
+    assert(allocation(a,g).valid);
+    s=closeWeek(a,g);
+  }
+  const h=s.history[2];
+  assert.equal(h.matched.filter(id=>id==="deep-value").length,1);
+  assert.equal(s.discoveries["deep-value"].mult,old?null:1.65);
+  assert.equal(h.combo?.id==="deep-value",!old);
+  if(!old)assert.equal(h.mult,1.65);
+}
 console.log("30 discovery examples OK");
 
 // Minimal DOM double for event wiring, rendering and reloading. No browser required.
@@ -250,6 +292,9 @@ assert(els.app.innerHTML.includes("3件とも黒字が条件"));
 assert(els.app.innerHTML.includes("勢い →")&&els.app.innerHTML.includes("運輸に期待"));
 click("compare");
 assert.equal(els.modal.innerHTML.split('data-do="inspect:').length,5);
+for(const [r,label] of [[.95,"95.0%"],[.95001,"95%超"],[.951,"95.1%"],[.98,"98.0%"],[.98001,"98%超"]]){
+  assert.equal(play("ratioLabel("+r+")"),label);
+}
 click("inspect:4");
 assert(els.modal.innerHTML.includes("割安　95.0%")&&els.modal.innerHTML.includes("比較に戻る"));
 click("compare");click("inspect:3");click("buy:3");click("closeWeek");
@@ -323,4 +368,11 @@ click("album:unknown");
 assert(!els.modal.innerHTML.includes("造船王国")&&els.modal.innerHTML.includes("ヒントを見る"));
 click("album:normal");
 assert(els.modal.innerHTML.includes("観光満喫"));
+play('album=readAlbum({album:{"deep-value":{},"small-growth":{}}});s.rules="1.5"');
+click("album:deep-value");
+assert(els.modal.innerHTML.includes("v1.5")&&els.modal.innerHTML.includes("200万円以下の成長型")&&!els.modal.innerHTML.includes("追加16種"));
+assert(play('discoveryPanel({found:[{id:"deep-value"}]}).includes("記念")'));
+play('s.rules="1.6"');
+click("album:found");
+assert(els.modal.innerHTML.includes("220万円以下の成長型")&&els.modal.innerHTML.includes("×1.65"));
 console.log("OK");

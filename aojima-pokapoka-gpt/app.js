@@ -147,7 +147,13 @@ function market(p){
   </section>`;
 }
 const sizeLabel=p=>p.asset<=SIZE_SMALL_MAX?"小型":p.asset>=SIZE_LARGE_MIN?"大型":"中型";
-const ratioLabel=r=>r>VALUE_MAX&&r<VALUE_MAX+.0005?"98%超":(r*100).toFixed(1)+"%";
+function ratioLabel(r){
+  const rounded=(r*100).toFixed(1);
+  for(const limit of [DEEP_MAX,VALUE_MAX]){
+    if(r>limit&&rounded===(limit*100).toFixed(1))return (limit*100)+"%超";
+  }
+  return rounded+"%";
+}
 const efficiencyLabel=p=>p.efficiency<1.05&&p.efficiency>=1.0495?"105%未満":(p.efficiency*100).toFixed(1)+"%";
 function valuation(p,price){
   const r=price==null?p.buyRatio:price/p.asset;
@@ -176,6 +182,7 @@ function propDetails(p,price){
   return `${scene(p)}<p>${place(p)} ・ ${sector(p)} ・ ${propType(p).name}</p>
   <div class="details">
     ${lineItem("資産価値 ・ "+sizeLabel(p),money(p.asset))}
+    ${price==null&&p.acquiredAsset!=null&&p.type==="growth"&&s.rules===currentRules?lineItem("取得時の資産価値",money(p.acquiredAsset)):""}
     ${valuation(p,price)}
     ${lineItem("運営効率",efficiencyLabel(p))}
     ${lineItem("業種の勢い",m>=.03?"上向き ↗":m<=-.03?"下向き ↘":"横ばい")}
@@ -400,7 +407,7 @@ function guide(){
     <p>割安の印は購入額が取得時の資産価値の98%以下。安く買えた分は総資産に反映されます。毎週の収益率には直接加算されません。</p>
    </details>
    <details open><summary>コンボと連携</summary>
-   <p>星印の図鑑に隠しコンボを収集。条件を満たせば同時に複数を発見できます。収益20種と、倍率のない記念10種があります。収益コンボは赤字でも登録され、利益倍率には別途黒字条件があります。</p>
+   <p>星印の図鑑に隠しコンボを収集。条件を満たせば同時に複数を発見できます。${catalogFor(s)===catalog14?"この回で発見できるのは収益14種です。":s.rules==="1.5"?"収益20種と記念10種があります。":"収益21種と記念9種があります。"}収益コンボは赤字でも登録され、利益倍率には別途黒字条件があります。</p>
    <p>3件の中で最大の倍率だけを黒字の運用益に適用。最低配分が1・2・3枚以上の順に上乗せ分が60・80・100%になります。</p>
    <p>農業＋工業＋小売で×2.65。農業＋（工業か運輸）＋（観光か小売）で×2.5。いずれも3件黒字が必要です。</p>
    <p>同業種か同地域で×1.5。同地域は連続で×1.35、×1.2に低下。ほかに同じ型や3種類の型などもあります。</p>
@@ -408,6 +415,8 @@ function guide(){
    ${btn("album","隠しコンボ図鑑　"+collectionSize()+"/"+catalog.length)}${btn("close","ゲームに戻る","primary")}`)
 }
 const albumHints={
+  "small-growth":"小さな看板に、島の明日を託そう。",
+  "deep-value":"値札の下に眠る価値を、三軒続けて見抜いた。",
   seafood:"朝の水揚げが、夕方には島じゅうの食卓へ。",
   shipyard:"山で掘り出した鉄が、島の海を渡る船に。",
   garp:"育ち盛りの店にも、買い時がある。",
@@ -474,11 +483,12 @@ function stampCard(c,opened){
 }
 function showAlbum(tab="all"){
   const filters=[["all","すべて"],["found","発見済み"],["unknown","未発見"],["normal","通常"]];
-  const selected=byComboId[tab];
+  const entries=s.rules==="1.5"?catalog15:catalog;
+  const selected=entries.find(c=>c.id===tab);
   if(selected)tab="found";
   const visible=c=>tab==="all"||(tab==="found"?!!album[c.id]:!album[c.id]);
   const groups=[invest,industry,locality,manage].map(category=>{
-    const all=catalog.filter(c=>c.category===category);
+    const all=entries.filter(c=>c.category===category);
     const list=all.filter(visible);
     if(!list.length)return "";
     if(selected)list.sort((a,b)=>Number(b===selected)-Number(a===selected));
@@ -493,7 +503,7 @@ function showAlbum(tab="all"){
     <div class="album-tabs">${filters.map(([id,title])=>`<button class="mini" data-do="album:${id}" aria-pressed="${id===tab}">${title}</button>`).join("")}</div>
     ${tab==="normal"?"<small>通常コンボは収集率の対象外。黒字の運用益に最高倍率の1種類だけを適用します。</small>"+general:
       `<small>番号を押すと条件や記録、未発見ならヒントが開きます。「記念」は倍率なし。予告は今回発見した収益コンボだけです。</small>
-      ${s.rules===currentRules?"":'<small class="neg">旧ルールで進行中。追加16種は新しいゲームから発見できます。</small>'}
+      ${s.rules===currentRules?"":s.rules==="1.5"?'<small class="neg">この回はv1.5の条件と倍率です。新ルールは次のゲームから。</small>':'<small class="neg">旧ルールで進行中。追加16種は新しいゲームから発見できます。</small>'}
       ${groups.map(x=>x.html).join("")||(tab==="unknown"?"全30種を集めました！":"まだ発見がありません。まずは3件で決算してみましょう。")}
       <small>同時成立も1種ずつ記録。最高週間増減は成立した週の総資産の増減です。倍率が付かなかった週も含みます。</small>`}
     ${btn("close","ゲームに戻る","teal")}`);
@@ -501,7 +511,7 @@ function showAlbum(tab="all"){
 function discoveryPanel(h){
   if(!h.found?.length)return "";
   return `<section class="discoveries">${h.found.map(x=>{
-    const c=byComboId[x.id];
+    const c=catalogFor(s).find(item=>item.id===x.id);
     if(!c)return "";
     const fresh=h.newStamps?.includes(c.id);
     const result=c.mult==null?"記念":h.combo?.id===c.id&&h.mult>1?"適用 "+multText(h.mult):"成立 "+multText(c.mult)+"・適用なし";

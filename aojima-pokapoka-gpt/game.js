@@ -6,10 +6,10 @@ const worth = (list,cash) => cash + sum(list.map(p=>p.asset));
 const tired = [0,0,.04,.12];
 const stages = ["小さな船着き場","朝市オープン","風車が完成","定期船が就航","港まつり開催"];
 // Display releases can change independently of saved rule sets and score tables.
-const appVersion="1.5", currentRules="1.5", currentEconomyRev=3;
-const economyRev=x=>x.economyRev??(x.rules===currentRules?3:["1.1","1.2"].includes(x.rules)?2:1);
-const modern=s=>s.rules==="1.2"||s.rules===currentRules;
-const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.2"?"1.2〜1.4":x.rules==="1.1"?"1.1":"1.0")+"ルール）");
+const appVersion="1.6", currentRules="1.6", currentEconomyRev=4;
+const economyRev=x=>x.economyRev??(x.rules===currentRules?currentEconomyRev:x.rules==="1.5"?3:["1.1","1.2"].includes(x.rules)?2:1);
+const modern=s=>["1.2","1.5",currentRules].includes(s.rules);
+const versionLabel=x=>appVersion+(x.rules===currentRules?"":"（v"+(x.rules==="1.5"?"1.5":x.rules==="1.2"?"1.2〜1.4":x.rules==="1.1"?"1.1":"1.0")+"ルール）");
 const cThreshold=s=>modern(s)?1600:1700;
 const gradeFor=(s,total)=>rankFor(Math.round(total),cThreshold(s));
 function start(seed) {
@@ -53,7 +53,7 @@ function groups(list) {
   return out;
 }
 function comboFor(s,g,team,preview=true) {
-  return evaluateCombo(team,preview?s.discoveries:null,s,g.turns[s.week],s.rules===currentRules);
+  return evaluateCombo(team,preview?s.discoveries:null,s,g.turns[s.week],catalogFor(s));
 }
 function suggest(s,g,list,must,goal="combo"){
   const options=groups(list).filter(team=>must==null||team.some(p=>p.id===must));
@@ -167,10 +167,10 @@ function closeWeek(s,g){
     return {...p,asset:p.asset+(r?.growth||0),fatigue:clamp(p.fatigue+(r?1:-2),0,3)};
   });
   const discoveries={...s.discoveries};
-  const expanded=s.rules===currentRules;
+  const pool=catalogFor(s);
   const notes=teamNotes(team,rows);
-  const matches=detectHiddenCombos(team,t,expanded);
-  if(expanded)matches.push(...collectStamps(s,g,team,list,rows,net,notes));
+  const matches=detectHiddenCombos(team,t,pool);
+  if(pool!==catalog14)matches.push(...collectStamps(s,g,team,list,rows,net,notes));
   const found=matches.filter(c=>!discoveries[c.id]);
   found.forEach(c=>discoveries[c.id]=c);
   const region=team.length===3&&team.every(p=>p.region===team[0].region)?team[0].region:null;
