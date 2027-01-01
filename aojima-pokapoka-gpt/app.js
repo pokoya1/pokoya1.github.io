@@ -73,6 +73,10 @@ function hero(p){
     ${btn("port",`港 Lv.${level+1}　★ ${s.stamps}/8　›`,"harbor")}
   </section>`;
 }
+function trend(id){
+  const m=g.turns[s.week].momentum[id];
+  return m>=MOMENTUM_COMBO_MIN?"↗":m<=-MOMENTUM_COMBO_MIN?"↘":"→";
+}
 function order(a){
   const o=s.order, n=a?.count||0, name=sectorById(o.target).name;
   const guaranteed=o.reward+(o.portBonus||0);
@@ -80,14 +84,22 @@ function order(a){
   const sellingTarget=s.owned.some(p=>p.sector===o.target&&s.sell.includes(p.id));
   const status=a?(n>=o.n?"達成予定":n+"/"+o.n+"枚"):"";
   return `<div class="box order"><div class="row"><h2>${icon("star")}島からの依頼</h2><span class="tag">達成時 ＋${money(guaranteed)}</span></div>
-   <p><strong>${name}に合計${o.n}枚以上</strong>　${status}</p>
+   <p class="order-goal"><strong>${name}に合計${o.n}枚以上</strong><span class="trend">勢い ${trend(o.target)}</span>${status?`<b>${status}</b>`:""}</p>
    ${o.profitBonus?`<div>さらに${name}の合計運用益が黒字なら <b class="pos">＋${money(o.profitBonus)}</b></div>`:""}
    <small>${o.portBonus?"達成分に港の発展祝い10万円を含みます。":"達成で★を獲得。2つ集めると港が成長！"}</small>
    ${unavailable?`<div class="muted">${a?"対象なし。市場で売買を見直せます。" :sellingTarget?"対象物件を売却予定です。購入か売却取消で挑戦できます。":"市場の★が付いた物件を買うと挑戦できます。"}</div>`:""}
    ${a?`<span class="progress"><i style="width:${Math.min(100,n/o.n*100)}%"></i></span>`:""}</div>`
 }
+function headlines(t){
+  // Summarize what the player can already read in the local paper and tavern.
+  const area=REGIONS.find(r=>t.local.startsWith(r.place));
+  const tip=SECTORS.find(x=>t.rumor.includes(x.rumor));
+  const local=area?area.place+(t.local.includes("好調")?"が好調か":"が不調か"):"各地とも穏やか";
+  return `<span class="brief"><span>地方紙　<b>${local}</b></span>${tip?`<span>酒場の噂　<b>${tip.name}に期待</b></span>`:""}</span>`;
+}
 function ticker(){
-  return btn("news",`<b>${icon("news")}蒼島新聞</b><span>${g.turns[s.week].newspaper.replace("【速報】","")}</span><em>地方紙・噂</em>${icon("right")}`,"ticker")
+  const t=g.turns[s.week];
+  return btn("news",`<b>${icon("news")}蒼島新聞</b><span class="headlines">${t.newspaper.replace("【速報】","")}${headlines(t)}</span>${icon("right")}`,"ticker")
 }
 function forecast(p,list){
   const price=marketPrice(p,list);
@@ -105,7 +117,7 @@ function card(p,book){
       <div class="meta">${icon("pin")}${place(p)} ・ ${propType(p).name}</div>
       <div class="price">${icon("coin")}購入額 <b class="money">${fmt(price)}</b>万円</div>
       <div class="prospect ${best&&combo.mult>=2?"hot":""}"><span>${price>=book.cash?"資金不足":best?combo.name.replace("コンボ",""):"詳細を見る"}</span><b>${price<book.cash&&best?"最大"+multText(combo.mult):"›"}</b></div>
-      ${price<book.cash&&combo?.requiresAllProfit?'<small class="condition">3件とも黒字が条件</small>':""}
+      <small class="condition ${combo?.requiresAllProfit?"strict":""}">${price>=book.cash?"":combo?.requiresAllProfit?"3件とも黒字が条件":best?"合計で黒字が条件":"業種の勢い "+trend(p.sector)}</small>
     </div>`,"card")
 }
 function wear(p){return p.fatigue>=2?`<span class="neg">疲れ −${Math.round(tired[p.fatigue]*100)}pt</span>`:p.fatigue?"疲れ 1/3":"元気"}
@@ -162,6 +174,7 @@ function operation(){
   const pay=groupBonus(a.list,a.team);
   const selected=a.list.find(p=>p.id===swap);
   const canSwap=a.list.length>3;
+  const movable=movableChips(s,a);
   return `<div class="row section"><h2>${icon("bag")}運用する${a.required}件</h2>${btn("back","‹ 市場に戻る","mini")}</div>
     <div class="plan">
     <div class="stack">
@@ -170,15 +183,15 @@ function operation(){
       ${a.list.map(p=>{
         const i=s.ids.indexOf(p.id);
         const locked=swap!==null&&i<0&&!s.ids.includes(swap)&&p.id!==swap;
-        return `<div class="pick ${i>=0?"active":""} ${swap===p.id?"chosen":""}">${btn("select:"+p.id,`${canSwap?`<span class="check">${swap===p.id?"●":"⇄"}</span>`:""}${sprite(p)}<span>${nameOf(p)} ${p.sector===s.order.target?"★":""}<small>${sector(p)}・${place(p)}・${wear(p)}</small></span>`,"choose",!canSwap||locked,p.title+(i>=0?" 運用中":" 休み")+(canSwap?" 入替":""))}
-        ${i<0?btn("select:"+p.id,swap===p.id?"取消":swap!==null?"選択":"入替","mini",locked):`<div class="counter">${btn("minus:"+i,"−","",s.chips[i]<=1,p.title+"を1枚減らす")}<b>${s.chips[i]}</b>${btn("plus:"+i,"＋","",s.chips[i]>=a.max||a.reserve===0,p.title+"を1枚増やす")}</div>`}</div>`
+        return `<div class="pick ${i>=0?"active":""} ${swap===p.id?"chosen":""}">${btn("select:"+p.id,`${canSwap?`<span class="check">${swap===p.id?"●":"⇄"}</span>`:""}${sprite(p)}<span>${nameOf(p)} ${p.sector===s.order.target?"★":""}<small>${sector(p)}${trend(p.sector)}・${place(p)}・${wear(p)}</small></span>`,"choose",!canSwap||locked,p.title+(i>=0?" 運用中":" 休み")+(canSwap?" 入替":""))}
+        ${i<0?btn("select:"+p.id,swap===p.id?"取消":swap!==null?"選択":"入替","mini",locked):`<div class="counter">${btn("minus:"+i,"−",movable[i]?"movable":"",s.chips[i]<=1,p.title+"を1枚減らす"+(movable[i]?"（移動可）":""))}<b>${s.chips[i]}</b>${btn("plus:"+i,"＋","",s.chips[i]>=a.max||a.reserve===0,p.title+"を1枚増やす")}</div>`}</div>`
       }).join("")}
-      <small>「−」でチップを戻し、別の物件の「＋」で移せます。</small>
+      <small class="transfer">${movable.some(Boolean)?"<b>黄色の「−」</b>は、依頼の達成状況とコンボ効率を保って1枚戻せます。移動先は「＋」で選択。":"「−」でチップを戻し、別の物件の「＋」で移せます。"}${a.reserve?" 残り "+a.reserve+"枚。":""}</small>
     </div>
     <div class="sticky stack">
       <div class="row"><h3>残り ${a.reserve} / ${CHIPS+s.carry} 枚</h3><small>1枚 ${money(a.cash/10)}</small></div>
       <div class="details"><div class="row"><b>${c?.type==="none"||!c?"分散投資":c.name}</b><b class="pos">${multText(effectiveMult(c?.mult||1,s.chips))}</b></div>
-      <small>${c?.requiresAllProfit?"3件とも黒字が条件。":""}${c?.mult>1?"各3枚以上で倍率を最大化。":""}黒字なら連携分も加算（基準 ${money(pay.amount)}）。</small></div>
+      <small>${c?.requiresAllProfit?"3件とも黒字が条件。":""}${c?.mult>1?`上乗せ効率 <b>${Math.round(comboEffectiveness(s.chips)*100)}%</b>（各3枚で最大）。`:""}黒字なら連携分も加算（基準 ${money(pay.amount)}）。</small></div>
       ${order(a)}
       <small>${s.week===7?"最終週の残りは運用せずに終了。":"残り3枚まで翌週に持ち越せます。"}</small>
       ${btn("closeWeek",msg,"primary full",!a.valid||swap!==null)}
@@ -196,6 +209,22 @@ function graph(){
     <polyline fill="none" stroke="#007769" stroke-width="3" points="${pts}"/>
     ${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#007769"/><g font-size="11" text-anchor="middle" fill="#193c4d"><text x="${x(i)}" y="${y(v)-9}">${fmt(v)}</text><text x="${x(i)}" y="145">${i?i+"週":"開始"}</text></g>`).join("")}</svg>`
 }
+function review(h){
+  const v=h.review;
+  if(!v)return "";
+  const d=Math.round(h.total)-Math.round(v.total);
+  const label=v.goal==="order"?"依頼優先":"均等配分";
+  return `<details class="details review"><summary>${label}と比べる　${d===0?"同額":signed(d)}</summary>
+    <small>同じ物件・同じ使用枚数で、今週の配分だけを変えた試算です。</small>
+    <div class="review-grid">
+      <b>物件</b><b>今回</b><b>${label}</b>
+      ${h.rows.map((r,i)=>`<span>${nameOf(r)}</span><span>${r.chips}枚</span><span>${v.chips[i]}枚</span>`).join("")}
+      <span>調整後の利益</span><span>${signed(h.gain)}</span><span>${signed(v.gain)}</span>
+      <span>依頼報酬</span><span>${money(h.reward)}</span><span>${money(v.reward)}</span>
+      <b>総資産</b><b>${money(h.total)}</b><b>${money(v.total)}</b>
+    </div><small>差は表示した総資産の差額。翌週以降への影響は含みません。</small>
+  </details>`;
+}
 function breakdown(h){
   return `<div class="details">
    ${h.bought?`<small>購入　${h.bought}</small>`:""}${h.sold.length?`<p>売却　${h.sold.join("、")}</p>`:""}
@@ -206,19 +235,20 @@ function breakdown(h){
    ${Math.abs(h.gain-h.net-h.extra)>.01?delta("利益上限・現金下限の調整",h.gain-h.net-h.extra):""}
    ${delta("物件の成長",h.growth)}
    ${delta("依頼報酬",h.reward)}
-   ${h.baseReward&&s.rules==="1.1"?`<small>達成 ${money(h.baseReward)} ・ 黒字加算 ${money(h.profitBonus)}${h.portBonus?" ・ 港の発展祝い "+money(h.portBonus):""}<br>${sectorById(h.target).name}の合計運用益 ${signed(h.targetNet)}</small>`:""}
+   ${h.baseReward&&s.rules?`<small>達成 ${money(h.baseReward)} ・ 黒字加算 ${money(h.profitBonus)}${h.portBonus?" ・ 港の発展祝い "+money(h.portBonus):""}<br>${sectorById(h.target).name}の合計運用益 ${signed(h.targetNet)}</small>`:""}
    ${lineItem("決算後の総資産",money(h.total))}
-  </div>`
+  </div>${review(h)}`
 }
 function report(){
   const h=s.history.at(-1),diff=h.total-h.before,final=s.phase==="final";
-  const grade=rankFor(Math.round(h.total));
+  const grade=gradeFor(s,h.total);
   const best=Math.max(h.total,...records.filter(r=>r.seed===s.seed&&r.rules===s.rules).map(r=>r.score));
   const level=Math.floor(s.stamps/2);
   return `<section class="box report stack">
     ${final?`<h2>${icon("cup")} ${grade.rank}</h2>
      <div class="big">${money(h.total)}</div>
      <div class="center">開始から ${signed(h.total-1300)} ・ 依頼 ${s.stamps}/8回</div>
+     ${s.stamps===8?'<div class="festival">★ 依頼を全週達成！　港まつり開催</div>':""}
      <p class="verdict">${grade.comment}</p>
      ${graph()}<p class="center">${h.total>=best?"この島の自己ベスト！":"この島の最高記録 "+money(best)}</p>
      <div class="horizontal">${btn("retry","同じ島で再挑戦","primary")}${btn("random","別の島へ","teal")}</div>${btn("share","結果と島のリンクをコピー")}${btn("picture","成績カードを作る（PNG）")}`:""}
@@ -227,12 +257,12 @@ function report(){
     <div class="center">${h.combo?.type!=="none"&&h.combo?h.combo.name:"分散投資"}　${multText(h.mult)}</div>
     ${h.failed?"<p>全件黒字の条件を満たせず、倍率はつきませんでした。</p>":h.net<=0?"<p>運用益が出なかったため、コンボと連携の加算はありません。</p>":""}
     ${h.reward?`<p class="order box">★ 依頼達成！ ＋${money(h.reward)} ${s.stamps%2===0?"｜ "+stages[level]+"！":""}</p>`:""}
-    ${h.baseReward&&!h.profitBonus&&s.rules==="1.1"?"<small>依頼業種の合計運用益が黒字に届かず、黒字加算はありません。</small>":""}
+    ${h.baseReward&&!h.profitBonus&&s.rules?"<small>依頼業種の合計運用益が黒字に届かず、黒字加算はありません。</small>":""}
     ${h.found.map(c=>`<p class="pos">新発見！ ${c.name}　${multText(c.mult)}<br><small>${c.desc}</small></p>`).join("")}
     ${!final?btn("next",`第${s.week+2}週へ進む ${icon("arrow")}`,"primary"):""}
     ${breakdown(h)}
     <details class="details"><summary>新聞の予想と実際の相場を比べる</summary>
-     <p>${g.turns[s.week].newspaper}</p>
+     <p>${g.turns[s.week].newspaper}</p>${headlines(g.turns[s.week])}
      ${FACTORS.map((f,i)=>lineItem(f.name,Math.abs(g.turns[s.week].factors[i])<.25?"穏やか":g.turns[s.week].factors[i]>0?f.pos:f.neg)).join("")}
      <h3>業種ごとの騰落率</h3>
      ${SECTORS.map(x=>lineItem(x.name,pct(h.sectors[x.id]),color(h.sectors[x.id]))).join("")}
@@ -248,7 +278,7 @@ function render(){
   $("nav").innerHTML=[["guide","book","遊び方"],["records","cup","記録"],["menu","menu","メニュー"]].map(([a,k,n])=>`<button data-do="${a}" aria-label="${n}">${icon(k)}<span>${n}</span></button>`).join("");
   const p=portfolio(s,g),active=["operate","market"].includes(s.phase);
   $("app").innerHTML=hero(p)+(active?ticker()+(s.phase==="market"?market(p):operation()):report())+
-    `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 1.1${s.rules?"":"（この回は旧報酬）"}　／　架空の投資ゲームです<br>金額は項目ごとに四捨五入するため、合計に差が出ることがあります。</div>`;
+    `<div class="foot">島番号 ${esc(s.seed)}　・　${saved?"自動保存済み":"保存不可（この画面のみ）"}<br>蒼島ぽかぽか商会 GPT版 1.2${s.rules===currentRules?"":"（この回は v"+(s.rules==="1.1"?"1.1":"1.0")+" ルール）"}　／　架空の投資ゲームです<br>金額は項目ごとに四捨五入するため、合計に差が出ることがあります。</div>`;
   paint()
 }
 function paper(){
@@ -256,14 +286,14 @@ function paper(){
   pop("第"+(s.week+1)+"週の島だより",`<h3>蒼島新聞</h3><p>${t.newspaper}</p><h3>地方紙</h3><p>${t.local}</p><h3>酒場の噂</h3><p>${t.rumor}</p>
    <small>どの情報も外れることがあります。新聞は最も大きい要因の方向を約7割の確率で報じます。</small>
    <div class="details"><b>業種の勢い ${prev?"／ 前週の業種騰落率":""}</b>
-   ${SECTORS.map(x=>lineItem(x.name+" "+(t.momentum[x.id]>=.03?"↗":t.momentum[x.id]<=-.03?"↘":"→"),prev?pct(prev.sectors[x.id]):"開始時")).join("")}</div>
+   ${SECTORS.map(x=>lineItem(x.name+" "+trend(x.id),prev?pct(prev.sectors[x.id]):"開始時")).join("")}</div>
    <div class="details"><b>地域別の保有状況</b>${REGIONS.map(x=>lineItem(x.place+" ・ "+portfolio(s,g).list.filter(p=>p.region===x.id).length+"件","地域 "+multText(effectiveRegionMult(x.id,s)))).join("")}</div>
    ${btn("close","戻る","primary")}`)
 }
 function guide(){
-  pop("遊び方",`<p>商会の目標は8週間で総資産（現金＋物件）を増やすこと。4,100万円でS級です。</p>
-   <div class="details stack"><b>① 新聞を読んで物件を1件購入</b><p>買わずに運用もできます。売却は保有物件から。売買は決算まで変更できます。</p>
-   <b>② 物件を最大3件選んで配分</b><p>1枚で手元の現金の10%を運用。毎週10枚に持ち越し分を足します。依頼達成で基本報酬。${s.rules?"対象業種の運用益が合計で黒字なら追加報酬。★2つごとに港が発展し、10万円のお祝いも受け取れます。":"今回は旧版の定額報酬です。"}</p>
+  pop("遊び方",`<p>商会の目標は8週間で総資産（現金＋物件）を増やすこと。C級は${money(cThreshold(s))}、B級は2,400万円、A級は3,100万円、S級は4,100万円からです。</p>
+   <div class="details stack"><b>① 新聞を読んで物件を1件購入</b><p>買わずに運用もできます。売却は評価額の85%。資金が足りないときや、同じ地域に物件が偏ったときに検討しましょう。売買は決算まで変更できます。</p>
+   <b>② 物件を最大3件選んで配分</b><p>業種の勢い（↗・→・↘）や新聞、噂がヒントです。黄色の「−」で1枚戻し、別の物件の「＋」で移せます。対象業種の黒字は保証されません。1枚で手元の現金の10%を運用。毎週10枚に持ち越し分を足します。依頼達成で基本報酬。${s.rules?"対象業種の運用益が合計で黒字なら追加報酬。★2つごとに港が発展し、10万円のお祝いも受け取れます。":"今回は旧版の定額報酬です。"}</p>
    <b>③ 決算して翌週へ</b><p>好調な物件は価値も上昇。続けて使うと疲れが1段階ずつたまり、2で収益率−4ポイント、3で−12ポイント。休むと2段階回復します。</p></div>
    <details open><summary>コンボと連携</summary>
    <p>3件の中で最大の倍率だけを黒字の運用益に適用。最低配分が1・2・3枚以上の順に上乗せ分が60・80・100%になります。</p>
@@ -276,7 +306,7 @@ function recordView(){
   pop("商会の記録",`<h3>今回の総資産</h3>${s.history.length?graph():"<p>決算すると推移が表示されます。</p>"}
    ${s.history.map((h,i)=>`<details><summary>第${i+1}週　${signed(h.total-h.before)}</summary>${breakdown(h)}</details>`).join("")}
    <h3>歴代ベスト10</h3>
-   ${records.length?records.slice(0,10).map((r,i)=>lineItem((i+1)+"位　島 "+esc(r.seed)+(r.rules?"":"（旧）"),money(r.score))).join(""):"<p>8週間遊ぶと記録が残ります。</p>"}
+   ${records.length?records.slice(0,10).map((r,i)=>lineItem((i+1)+"位　島 "+esc(r.seed)+(r.rules===currentRules?"":"（旧）"),money(r.score))).join(""):"<p>8週間遊ぶと記録が残ります。</p>"}
    ${btn("album","隠しコンボ図鑑")}${btn("close","戻る","primary")}`)
 }
 function menu(){
@@ -303,7 +333,7 @@ function restart(){
 async function share(){
   const url=location.origin+location.pathname+"?seed="+encodeURIComponent(s.seed);
   const h=s.history.at(-1);
-  const text=s.phase==="final"?`蒼島ぽかぽか商会 GPT版 ${s.rules||"1.0"}｜${money(h.total)}・${rankFor(Math.round(h.total)).grade}・依頼${s.stamps}/8回\n${url}`:url;
+  const text=s.phase==="final"?`蒼島ぽかぽか商会 GPT版 ${s.rules||"1.0"}｜${money(h.total)}・${gradeFor(s,h.total).grade}・依頼${s.stamps}/8回\n${url}`:url;
   try{await navigator.clipboard.writeText(text);$("modal").close();notice("コピーしました")}
   catch{pop("長押ししてコピー",`<p>${esc(text)}</p>`)}
 }
@@ -359,7 +389,7 @@ function action([act,arg]){
       return change(s,false)
     }
     case "closeWeek":{
-      const next=closeWeek(s,g);
+      const next=settleWithReview(s,g);
       const last=next.history.at(-1);
       playCoinSound(last.total>last.before,last.total-last.before>350);
       if(next.phase==="final"){
@@ -420,9 +450,9 @@ function resultCard(){
     ctx.fillStyle=color;ctx.fillText(text,x,y,1000-x);
   }
   label("蒼島ぽかぽか商会  GPT版 "+(s.rules||"1.0"),55,305,43,"#007769");
-  label(rankFor(Math.round(h.total)).rank,55,383,46);
+  label(gradeFor(s,h.total).rank,55,383,46);
   label(money(h.total),55,489,90);
-  label("依頼達成 "+s.stamps+"/8回　発見した隠しコンボ "+Object.keys(s.discoveries).length+"/14",55,546,29);
+  label("依頼達成 "+s.stamps+"/8回　隠しコンボ　今回 "+Object.keys(s.discoveries).length+"種（通算 "+Object.keys(album).length+"/14）",55,546,29);
   const values=[1300,...s.history.map(x=>x.total)];
   const min=Math.min(...values),max=Math.max(...values);
   ctx.strokeStyle="#007769";ctx.lineWidth=8;ctx.beginPath();

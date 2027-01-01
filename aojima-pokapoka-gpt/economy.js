@@ -700,11 +700,11 @@ function cloneProperty(p){
              : (p.asset ? p.price / p.asset : 1),
            fatigue:0 };
 }
-function rankFor(score){
+function rankFor(score, cLine=1600){
   if (score >= 4100) return {grade:"S級", title:"伝説の買収王", rank:"S級・伝説の買収王", comment:"島の物件ネットワークはあなたの手の中。資金が降ってくる音が止まらない。"};
   if (score >= 3100) return {grade:"A級", title:"島を動かす大商人", rank:"A級・島を動かす大商人", comment:"集めた物件同士が呼び合う、見事なネットワークだった。"};
   if (score >= 2400) return {grade:"B級", title:"頼れる商会のまとめ役", rank:"B級・頼れる商会のまとめ役", comment:"堅実に版図を広げた。あとは疲弊の管理と、噂に乗る勇気だ。"};
-  if (score >= 1700) return {grade:"C級", title:"港町の商人", rank:"C級・港町の商人", comment:"まずまずの商い。同業種・同地域で固めるとボーナスが跳ねるよ。"};
+  if (score >= cLine) return {grade:"C級", title:"港町の商人", rank:"C級・港町の商人", comment:"まずまずの商い。同業種・同地域で固めるとボーナスが跳ねるよ。"};
   return {grade:"D級", title:"見習い商人", rank:"D級・見習い商人", comment:"島の相場は甘くない。序盤の安い物件を集めて、同じシードで再挑戦してみよう。"};
 }
 function spriteHTML(src, cls){

@@ -5,7 +5,7 @@ const vm=require("node:vm");
 const {join}=require("node:path");
 const src=file=>readFileSync(join(__dirname,file),"utf8");
 const core=["economy.js","game.js"].map(src).join("\n");
-const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness}")();
+const model=new Function(core+"\nreturn {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth,applyGainCap,comboEffectiveness,gradeFor,settleWithReview,movableChips,comboFor,effectiveMult}")();
 const {start,plan,portfolio,operate,balanced,suggest,allocation,closeWeek,generateGame,marketPrice,worth}=model;
 assert.equal(model.applyGainCap(400,1000),310);
 assert.equal(model.comboEffectiveness([3,3,4]),1);
@@ -30,6 +30,48 @@ const oldPlan=plan({...legacy,week:1,stamps:1},legacyGame);
 assert.deepEqual(oldPlan.order,{target:oldPlan.order.target,n:oldPlan.order.n,reward:10*oldPlan.order.n+3});
 const oldReport=closeWeek(operate(oldPlan,legacyGame,null),legacyGame).history.at(-1);
 assert.equal(oldReport.portBonus+oldReport.profitBonus,0);
+// Older games retain both C cutoffs and reward formulas.
+for(const rules of [undefined,"1.1","1.2"]){
+  const state={...legacy,rules};
+  const line=rules==="1.2"?1600:1700;
+  assert.equal(model.gradeFor(state,line-.51).grade,"D級");
+  assert.equal(model.gradeFor(state,line-.5).grade,"C級");
+  assert.equal(model.gradeFor(state,2400).grade,"B級");
+  const o=plan({...state,week:1,stamps:1},legacyGame).order;
+  assert.equal(o.reward,rules?3*o.n+1:10*o.n+3);
+  assert.equal(o.portBonus,rules?10:undefined);
+}
+// Same holdings and market for both team suggestions. Buy from cards 2–4
+// to include weeks where the supply chain isn't already available.
+function checkTeams(){
+  let eligible=0,changed=0,better=0;
+  for(let i=0;i<1000;i++){
+    const seed=String(i),g=generateGame(seed);
+    let s=start(seed);
+    for(let week=0;week<8;week++){
+      if(week)s=plan({...s,week},g);
+      const buy=g.turns[week].market.slice(1).find(p=>marketPrice(p,s.owned)<s.cash);
+      const a=operate(s,g,buy?.id??null);
+      const {list}=portfolio(a,g);
+      const matches=t=>t.filter(p=>p.sector===s.order.target).length;
+      if(matches(list)>=2){
+        eligible++;
+        const old=suggest({...a,rules:"1.1"},g,list,null,"order");
+        const now=suggest(a,g,list,null,"order");
+        const mult=t=>model.effectiveMult(model.comboFor(a,g,t)?.mult||1,balanced(a,t,"order").chips);
+        if(old.some((p,j)=>p!==now[j])){
+          changed++;
+          assert(matches(now)>=2);
+          if(mult(now)>mult(old))better++;
+        }
+      }
+      s=closeWeek(a,g);
+    }
+  }
+  assert(better>0);
+  console.log("Repeated target",{eligible,changed,better});
+}
+checkTeams();
 function run(seed,strategy){
   const g=generateGame(seed);
   let s=start(seed);
@@ -52,6 +94,30 @@ function run(seed,strategy){
     assert.equal(q.reserve+b.chips.reduce((a,c)=>a+c),10+s.carry);
     assert(!allocation({...b,chips:b.chips.map(()=>1)},g).valid);
     const next=closeWeek(b,g);
+    if(Number(seed)<100){
+      const withReview=model.settleWithReview(b,g);
+      const record=withReview.history.at(-1);
+      if(record.review){
+        const {chips,total,gain,reward}=record.review;
+        const alt={...b,chips};
+        assert.equal(allocation(alt,g).reserve,q.reserve);
+        const h=closeWeek(alt,g).history.at(-1);
+        assert.deepEqual([total,gain,reward],[h.total,h.gain,h.reward]);
+        delete record.review;
+      }
+      assert.deepEqual(withReview,next);
+      model.movableChips(b,q).forEach((canMove,i)=>{
+        if(!canMove)return;
+        for(let j=0;j<b.chips.length;j++){
+          if(i===j||b.chips[j]>=q.max)continue;
+          const chips=b.chips.slice();chips[i]--;chips[j]++;
+          const moved=allocation({...b,chips},g);
+          assert(moved.valid);
+          assert(q.count<s.order.n||moved.count>=s.order.n);
+          assert(model.comboEffectiveness(chips)>=model.comboEffectiveness(b.chips));
+        }
+      });
+    }
     if(seed==="0")assert.deepEqual(next,closeWeek(JSON.parse(JSON.stringify(b)),generateGame(seed)));
     if(strategy==="order")assert.equal(next.stamps,w+1);
     const h=next.history.at(-1);
@@ -89,6 +155,10 @@ for(const f of ["economy.js","game.js","art.js","app.js"])vm.runInContext(src(f)
 const play=x=>vm.runInContext(x,env);
 const click=x=>play('action('+JSON.stringify(x.split(":"))+')');
 assert(els.app.innerHTML.includes("3件とも黒字が条件"));
+assert(els.app.innerHTML.includes("勢い →")&&els.app.innerHTML.includes("運輸に期待"));
+click("buy:2");click("minus:0");click("plus:1");click("closeWeek");
+assert(els.app.innerHTML.includes("依頼優先と比べる"));
+click("retry");click("restart");
 for(const act of ["guide","album","menu","records","port","news","holdings","owned:0","close","detail:2","buy:2","back","skip","back"])click(act);
 for(let w=0;w<8;w++){
   if(w)click("next");

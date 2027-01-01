@@ -4,8 +4,8 @@ const {readFileSync}=require("node:fs");
 const {join}=require("node:path");
 const dir=process.argv[2]||__dirname,first=Number(process.argv[3]||0),n=Number(process.argv[4]||1000);
 const core=["economy.js","game.js"].map(f=>readFileSync(join(dir,f),"utf8")).join("\n");
-const {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,NEWS_TEXT,sectorById,regionById}=
-  new Function(core+"\nreturn {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,NEWS_TEXT,sectorById,regionById}")();
+const {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById}=
+  new Function(core+"\nreturn {start,plan,generateGame,marketPrice,operate,allocation,closeWeek,rankFor,NEWS_TEXT,sectorById,regionById}")();
 
 // Only public clues. One point for each positive signal, minus one per negative.
 // Direction from headlines, not the hidden factor or realized sector return.
@@ -36,25 +36,40 @@ function run(seed,mode){
       const {team,max}=allocation(b,g);
       const scores=team.map(p=>signal(p,t));
       const best=scores.indexOf(Math.max(...scores));
-      const weak=Math.max(...scores.filter((_,i)=>target(team[i])))<scores[best];
-      // Skip the request only if every target trails the best by at least two.
-      if(mode==="news"||(weak&&team.every((p,i)=>!target(p)||scores[i]<=scores[best]-2))){
+      const weak=team.every((p,i)=>!target(p)||scores[i]<=scores[best]-2);
+      if(mode==="news"||(weak&&mode==="mixed")){
         b.chips=team.map(()=>2);
         b.chips[best]=max;
         if(team.length===2)b.chips[1-best]=3;
+      }else if(mode==="spread"&&weak){
+        b.chips=team.map((_,i)=>i===best?(team.length===3?4:7):3);
+      }else if(mode==="read"||mode==="reverse"){
+        // Move one chip only when this retains both the order and combo efficiency.
+        const floor=team.length===3?Math.min(...b.chips):3;
+        const direction=mode==="read"?1:-1;
+        let move,edge=0;
+        for(let i=0;i<team.length;i++)for(let j=0;j<team.length;j++){
+          if(b.chips[i]<=floor||b.chips[j]>=max)continue;
+          if(target(team[i])&&!target(team[j])&&allocation(b,g).count<=s.order.n)continue;
+          const gain=direction*(scores[j]-scores[i]);
+          if(gain>edge){edge=gain;move=[i,j]}
+        }
+        if(move){b.chips[move[0]]--;b.chips[move[1]]++}
       }
     }
+    if(!allocation(b,g).valid)throw Error("Invalid allocation");
     s=closeWeek(b,g);
+    if(["order","read","reverse"].includes(mode)&&s.stamps!==week+1)throw Error("Missed order");
   }
   return {total:s.history.at(-1).total,stamps:s.stamps};
 }
-const strategies=["order","news","mixed"];
+const strategies=["order","news","mixed","spread","read","reverse"];
 const results=strategies.map(k=>Array.from({length:n},(_,i)=>run(String(first+i),k)));
 for(const [j,rows] of results.entries()){
   const a=rows.map(x=>x.total).sort((x,y)=>x-y);
   console.log(strategies[j],{
     median:Math.round((a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2),
-    S:a.filter(x=>Math.round(x)>=4100).length,D:a.filter(x=>Math.round(x)<1700).length,
+    S:a.filter(x=>Math.round(x)>=4100).length,D:a.filter(x=>rankFor(Math.round(x)).grade==="D級").length,
     stamps:(rows.reduce((v,r)=>v+r.stamps,0)/n).toFixed(2),
     vsOrder:["gt","eq","lt"].map((_,k)=>rows.filter((r,i)=>Math.sign(Math.round(r.total)-Math.round(results[0][i].total))===1-k).length)
   });

@@ -5,10 +5,13 @@ const sum = a => a.reduce((x,y)=>x+y,0);
 const worth = (list,cash) => cash + sum(list.map(p=>p.asset));
 const tired = [0,0,.04,.12];
 const stages = ["小さな船着き場","朝市オープン","風車が完成","定期船が就航","港まつり開催"];
+const currentRules="1.2";
+const cThreshold=s=>s.rules===currentRules?1600:1700;
+const gradeFor=(s,total)=>rankFor(Math.round(total),cThreshold(s));
 function start(seed) {
   const island = generateGame(seed);
   return plan({
-    seed, rules:"1.1", cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
+    seed, rules:currentRules, cash:INITIAL_FUNDS, owned:island.initialOwned.map(cloneProperty),
     week:0, history:[], carry:0, streak:0, region:null, discoveries:{}, stamps:0
   }, island);
 }
@@ -20,7 +23,7 @@ function plan(s,g){
   const target = random.pick(sectors);
   const n = random.pick([4,5,6]);
   // A game already in progress keeps its original payouts until the next start.
-  const order = s.rules==="1.1"
+  const order = s.rules==="1.1"||s.rules===currentRules
     ? {target,n,reward:3*n+s.week,profitBonus:6*n+2*s.week,portBonus:s.stamps%2?10:0}
     : {target,n,reward:10*n+3*s.week};
   return {...s, phase:"market", order, sell:[], buy:null, ids:[], chips:[]};
@@ -50,18 +53,24 @@ function comboFor(s,g,team,preview=true) {
 }
 function suggest(s,g,list,must,goal="combo"){
   const options=groups(list).filter(team=>must==null||team.some(p=>p.id===must));
-  const score=team=>{
-    const mult=comboFor(s,g,team)?.mult||1;
-    const order=team.some(p=>p.sector===s.order.target);
+  // Compare the multiplier after allocating the requested chips. A second
+  // target only helps if the actual combination benefits from it.
+  let best,top=-Infinity;
+  for(const team of options){
+    const meets=team.some(p=>p.sector===s.order.target);
+    let mult=comboFor(s,g,team)?.mult||1;
+    if(goal==="order"&&meets&&s.rules===currentRules){
+      mult=effectiveMult(mult,balanced(s,team,"order").chips);
+    }
     const wear=sum(team.map(p=>tired[p.fatigue]));
-    return mult + (order?(goal==="order"?5:0.03):0) - wear*(goal==="rest"?30:0.05)
-      + groupBonus(list,team).amount/100000;
-  };
-  return options.sort((a,b)=>score(b)-score(a))[0];
+    const score=mult+(meets?(goal==="order"?5:0.03):0)-wear*(goal==="rest"?30:0.05)
+      +groupBonus(list,team).amount/100000;
+    if(score>top){top=score;best=team}
+  }
+  return best;
 }
-function balanced(s,team,goal="combo"){
+function balanced(s,team,goal="combo",total=CHIPS+s.carry){
   const ids=team.map(p=>p.id);
-  const total=CHIPS+s.carry;
   const chips=team.map((_,i)=>Math.floor(total/team.length)+Number(i<total%team.length));
   if(goal==="order"){
     const isTarget=team.map(p=>p.sector===s.order.target);
@@ -70,6 +79,7 @@ function balanced(s,team,goal="combo"){
     // Two targets already have at least six chips. Move only the shortfall.
     while(k>=0 && count<s.order.n){
       const top=Math.max(...chips.map((n,i)=>isTarget[i]?0:n));
+      if(top<=1)break;
       const j=chips.findIndex((n,i)=>!isTarget[i]&&n===top);
       chips[j]--; chips[k]++; count++;
     }
@@ -144,4 +154,33 @@ function closeWeek(s,g){
     sectors:t.sectorReturns,regions:t.regionMods};
   return {...s,cash:newCash,owned,region,streak,discoveries,carry,stamps:s.stamps+Number(fulfilled),
     history:[...s.history,record],phase:w===TURNS-1?"final":"report",buy:null,sell:[],ids:[],chips:[]};
+}
+
+// Only needs current allocations, never the week's result. A chip marked here
+// can be moved to any other slot that still has capacity.
+function movableChips(s,a){
+  const floor=a.team.length===3?Math.min(3,...s.chips):1;
+  return a.team.map((p,i)=>s.chips[i]>floor &&
+    (p.sector!==s.order.target||a.count>s.order.n) &&
+    s.chips.some((n,j)=>j!==i&&n<a.max));
+}
+
+// An alternative settlement is calculated only after the player commits.
+// Keep exactly the same purchases, team, draws and unspent chips.
+function settleWithReview(s,g){
+  const next=closeWeek(s,g);
+  const {team,reserve}=allocation(s,g);
+  const used=sum(s.chips);
+  for(const goal of ["order","combo"]){
+    const {chips}=balanced(s,team,goal,used);
+    if(chips.every((n,i)=>n===s.chips[i]))continue;
+    const alt={...s,chips};
+    const a=allocation(alt,g);
+    if(!a.valid||a.reserve!==reserve||(goal==="order"&&a.count<s.order.n))continue;
+    const reference=closeWeek(alt,g).history.at(-1);
+    next.history.at(-1).review={goal,chips,total:reference.total,
+      gain:reference.gain,reward:reference.reward};
+    break;
+  }
+  return next;
 }
